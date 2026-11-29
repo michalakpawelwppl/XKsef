@@ -40,7 +40,7 @@ public sealed partial class BrowserAuthenticationTests
         using var response = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{created.Id}/approve", new ApproveSalesInvoiceRequest(created.Version, created.Revision), tenantId: tenant);
         Assert.True(response.StatusCode == HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
         var approved = (await response.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
-        Assert.Equal((int)SalesInvoiceStatus.Approved, approved.Status); Assert.Equal(created.Revision + 1, approved.Revision); Assert.NotEqual(created.Version, approved.Version);
+        Assert.Equal((int)DocumentStatus.Approved, approved.DocumentStatus); Assert.Equal(created.Revision + 1, approved.Revision); Assert.NotEqual(created.Version, approved.Version);
         Assert.NotNull(approved.Approval); Assert.Equal(f.UserId, approved.Approval.ApprovedBy); Assert.Equal(expectedTime, approved.Approval.ApprovedAt);
         Assert.Equal(created.Revision, approved.Approval.SourceRevision); Assert.Equal(approved.Revision, approved.Approval.ApprovedRevision);
         using (var scope = f.Scope())
@@ -90,7 +90,7 @@ public sealed partial class BrowserAuthenticationTests
         using var errors = JsonDocument.Parse(await response.Content.ReadAsStringAsync()); Assert.True(errors.RootElement.GetProperty("issues").GetArrayLength() > 1);
         using var read = await browser.SendAsync(HttpMethod.Get, $"/api/sales-invoices/{created.Id}", tenantId: tenant);
         var actual = (await read.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
-        Assert.Equal(created.Version, actual.Version); Assert.Equal(created.Revision, actual.Revision); Assert.Equal(0, actual.Status); Assert.Null(actual.Approval);
+        Assert.Equal(created.Version, actual.Version); Assert.Equal(created.Revision, actual.Revision); Assert.Equal(0, actual.DocumentStatus); Assert.Null(actual.Approval);
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public sealed partial class BrowserAuthenticationTests
         await Assert.ThrowsAsync<SalesInvoiceConflictException>(() => delayed);
         using var check = f.Scope(); var db = check.ServiceProvider.GetRequiredService<AppDbContext>();
         var actual = (await check.ServiceProvider.GetRequiredService<ISalesInvoiceService>().GetAsync(tenant, created.Id))!;
-        Assert.Equal(approvalWins ? SalesInvoiceStatus.Approved : SalesInvoiceStatus.Draft, actual.Status);
+        Assert.Equal(approvalWins ? DocumentStatus.Approved : DocumentStatus.Draft, actual.DocumentStatus);
         Assert.Equal(approvalWins ? created.Draft.Notes : "Edycja", actual.Notes);
         Assert.Equal(approvalWins ? 1 : 0, await db.Set<SalesInvoiceApproval>().CountAsync(x => x.TenantId == tenant));
         Assert.Equal(created.Revision + 1, actual.Revision); Assert.Equal(1, actual.Lines[0].Ordinal);
@@ -184,7 +184,7 @@ public sealed partial class BrowserAuthenticationTests
         await Assert.ThrowsAsync<IOException>(() => service.ApproveAsync(tenant, created.Id, f.UserId, Convert.FromBase64String(created.Version), created.Revision));
         using var check = f.Scope(); var db = check.ServiceProvider.GetRequiredService<AppDbContext>();
         var actual = await db.SalesInvoices.AsNoTracking().SingleAsync(x => x.TenantId == tenant && x.Id == created.Id);
-        Assert.Equal(SalesInvoiceStatus.Draft, actual.Status); Assert.Equal(created.Revision, actual.Revision);
+        Assert.Equal(DocumentStatus.Draft, actual.DocumentStatus); Assert.Equal(created.Revision, actual.Revision);
         Assert.Equal(created.Version, Convert.ToBase64String(actual.RowVersion));
         Assert.False(await db.Set<SalesInvoiceApproval>().AnyAsync(x => x.TenantId == tenant));
     }

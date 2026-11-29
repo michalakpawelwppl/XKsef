@@ -43,7 +43,8 @@ public sealed class SalesInvoiceModelTests
         var rate = model.FindEntityType(typeof(SalesInvoiceExchangeRateSnapshot))!.FindComplexProperty(nameof(SalesInvoiceExchangeRateSnapshot.Data))!.ComplexType;
         AssertPrecision(rate.FindProperty(nameof(ExchangeRateData.Rate))!, 28, 12);
         AssertPrecision(rate.FindProperty(nameof(ExchangeRateData.OriginalRate))!, 28, 12);
-        Assert.False(context.Database.HasPendingModelChanges());
+        // Package 3B changes mappings; the explicit migration and historical snapshot update belong to 3C.
+        Assert.True(context.Database.HasPendingModelChanges());
         Assert.Equal(System.Data.ConnectionState.Closed, context.Database.GetDbConnection().State);
     }
 

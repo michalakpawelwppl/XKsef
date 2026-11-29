@@ -12,7 +12,8 @@ public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITen
     public async Task<SalesInvoice> CreateAsync(Guid tenantId, string userId, SalesInvoiceDraft draft, CancellationToken cancellationToken = default)
     {
         var prepared = await PrepareAsync(tenantId, draft, null, cancellationToken);
-        var invoice = SalesInvoice.Create(tenantId, prepared, userId, clock.GetUtcNow(), calculator);
+        var required = await tenants.GetDefaultIsKsefRequiredAsync(tenantId, cancellationToken);
+        var invoice = SalesInvoice.Create(tenantId, prepared, userId, clock.GetUtcNow(), calculator, required);
         await repository.AddAsync(invoice, cancellationToken);
         return invoice;
     }
@@ -75,7 +76,7 @@ public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITen
     {
         var invoice = await repository.GetAsync(tenantId, id, true, cancellationToken) ?? throw new KeyNotFoundException();
         if (version is null || version.Length != 8) throw Invalid("version", "Podaj wersję dokumentu (8 bajtów, Base64).");
-        if (!invoice.RowVersion.SequenceEqual(version) || invoice.Status != SalesInvoiceStatus.Draft) throw new SalesInvoiceConflictException();
+        if (!invoice.RowVersion.SequenceEqual(version) || invoice.DocumentStatus != DocumentStatus.Draft) throw new SalesInvoiceConflictException();
         return invoice;
     }
 

@@ -15,7 +15,7 @@ public sealed record ApprovedSalesInvoiceDisclosure(string? Version, IReadOnlyLi
 public sealed record ApprovedSalesInvoiceMetadata(int? SourceStatus, string? SourceRowVersion, DateTimeOffset? CreatedAt,
     DateTimeOffset? UpdatedAt, IReadOnlyList<ApprovedExchangeRateHistory>? ExchangeRateHistory,
     IReadOnlyList<ApprovedSalesInvoiceIssue>? MissingData,
-    string? InvoiceNumber, string? KsefNumber, Guid? FinalNumberReservationId);
+    string? InvoiceNumber, string? KsefNumber, Guid? FinalNumberReservationId, bool? IsKsefRequired = null);
 
 public sealed record SalesInvoiceApprovalSnapshot(Guid TenantId, Guid InvoiceId, Guid ApprovalId,
     int SourceRevision, string ApprovedBy, DateTimeOffset ApprovedAt, int? ModelVersion,

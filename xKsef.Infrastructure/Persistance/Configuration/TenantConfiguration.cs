@@ -12,6 +12,8 @@ public sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
 
         builder.HasKey(x => x.Id);
 
+        builder.Property(x => x.DefaultIsKsefRequired).HasDefaultValue(true);
+
         builder.Property(x => x.Name).IsRequired().HasMaxLength(200);
 
         builder.Property(x => x.IsActive).IsRequired().HasDefaultValue(true);

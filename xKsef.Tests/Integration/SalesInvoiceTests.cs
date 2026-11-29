@@ -41,7 +41,7 @@ public sealed partial class BrowserAuthenticationTests
         await using var f = await Fixture.CreateAsync(); var tenant = await f.CreateTenantAsync(); var browser = f.Browser();
         using var login = await browser.LoginAsync(); await browser.CsrfAsync();
         var created = await CreateSalesAsync(browser, tenant);
-        Assert.Equal(0, created.Status); Assert.True(created.CalculationComplete); Assert.Equal(1, created.Revision);
+        Assert.Equal(0, created.DocumentStatus); Assert.True(created.CalculationComplete); Assert.Equal(1, created.Revision);
         Assert.Equal(125.15m, created.Totals.Net!.Value.Value); Assert.Equal(8, Convert.FromBase64String(created.Version).Length);
         var id = created.Draft.Lines[0].Id; var firstVersion = created.Version;
         foreach (var method in new[] { 0, 1, 2, 3 })
@@ -187,7 +187,7 @@ public sealed partial class BrowserAuthenticationTests
         using var stale = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{created.Id}", new UpdateSalesInvoiceRequest(created.Version, created.Draft), tenantId: tenant);
         Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
         using var scope = f.Scope(); var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        await db.SalesInvoices.Where(x => x.Id == created.Id && x.TenantId == tenant).ExecuteUpdateAsync(setters => setters.SetProperty(x => x.Status, SalesInvoiceStatus.Approved));
+        await db.SalesInvoices.Where(x => x.Id == created.Id && x.TenantId == tenant).ExecuteUpdateAsync(setters => setters.SetProperty(x => x.DocumentStatus, DocumentStatus.Approved));
         var current = await scope.ServiceProvider.GetRequiredService<ISalesInvoiceService>().GetAsync(tenant, created.Id);
         using var approved = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{created.Id}", new UpdateSalesInvoiceRequest(Convert.ToBase64String(current!.RowVersion), created.Draft), tenantId: tenant);
         Assert.Equal(HttpStatusCode.Conflict, approved.StatusCode);

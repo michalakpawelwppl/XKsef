@@ -49,11 +49,8 @@ public sealed class AppDbContext : IdentityDbContext<ApplicationUser>
     private void GuardApprovalHistory()
     {
         ChangeTracker.DetectChanges();
-        if (ChangeTracker.Entries<SalesInvoiceApproval>().Any(x => x.State == EntityState.Modified || x.State == EntityState.Deleted
-            && !ChangeTracker.Entries<SalesInvoice>().Any(invoice => invoice.Entity.TenantId == x.Entity.TenantId && invoice.Entity.Id == x.Entity.SalesInvoiceId
-                && invoice.State == EntityState.Modified && invoice.OriginalValues.GetValue<SalesInvoiceStatus>(nameof(SalesInvoice.Status)) == SalesInvoiceStatus.Approved
-                && invoice.Entity.Status == SalesInvoiceStatus.Draft && invoice.Entity.Approvals.Count == 0)))
-            throw new InvalidOperationException("Zatwierdzony snapshot jest niezmienny; usunięcie wymaga cofnięcia zatwierdzenia.");
+        if (ChangeTracker.Entries<SalesInvoiceApproval>().Any(x => x.State is EntityState.Modified or EntityState.Deleted))
+            throw new InvalidOperationException("Historia zatwierdzeń jest niezmienna.");
     }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -61,6 +58,7 @@ public sealed class AppDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         if (Database.IsSqlServer())
         {
+            modelBuilder.Entity<SalesInvoice>().ToTable(table => table.HasCheckConstraint("CK_SalesInvoices_ActionReasonsJson", "ISJSON([ActionReasons]) = 1"));
             modelBuilder.Entity<SalesInvoice>().ToTable(table => table.HasCheckConstraint("CK_SalesInvoices_Fa3Json", "ISJSON([Fa3]) = 1 AND JSON_VALUE([Fa3], '$.Version') IS NOT NULL AND JSON_VALUE([Fa3], '$.Version') = '1'"));
             modelBuilder.Entity<SalesInvoiceLine>().ToTable(table => table.HasCheckConstraint("CK_SalesInvoiceLines_Annex15Json", "ISJSON([Annex15]) = 1"));
             modelBuilder.Entity<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberSeriesRevision>().ToTable(table => table.HasCheckConstraint("CK_InvoiceNumberSeriesHistory_Json", "ISJSON([Configuration]) = 1"));

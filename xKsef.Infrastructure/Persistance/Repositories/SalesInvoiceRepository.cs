@@ -49,7 +49,7 @@ public sealed class SalesInvoiceRepository(AppDbContext context) : ISalesInvoice
         context.ChangeTracker.Clear();
         var invoice = await GetAsync(tenantId, id, true, cancellationToken) ?? throw new KeyNotFoundException();
         if (expectedVersion is null || expectedVersion.Length != 8 || !invoice.RowVersion.SequenceEqual(expectedVersion)
-            || await context.Set<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberReservation>().AnyAsync(x => x.TenantId == tenantId && x.InvoiceId == id, cancellationToken))
+            || await context.Set<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberReservation>().AnyAsync(x => x.TenantId == tenantId && x.InvoiceId == id && x.HoldsNumber, cancellationToken))
             throw new SalesInvoiceConflictException();
         invoice.Unapprove(expectedRevision, actor, now);
         context.Entry(invoice).Property(x => x.RowVersion).OriginalValue = expectedVersion;
@@ -68,7 +68,7 @@ public sealed class SalesInvoiceRepository(AppDbContext context) : ISalesInvoice
             context.ChangeTracker.DetectChanges();
             // Move persisted ordinals out of the final range before swapping/inserting rows.
             // Both this staging update and the aggregate's optimistic version check roll back together.
-            if (invoice.Status == SalesInvoiceStatus.Draft)
+            if (invoice.DocumentStatus == DocumentStatus.Draft)
             {
                 await context.Set<SalesInvoiceParticipant>().Where(x => x.TenantId == invoice.TenantId && x.SalesInvoiceId == invoice.Id)
                     .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.Ordinal, x => x.Ordinal + 100), cancellationToken);
@@ -90,7 +90,7 @@ public sealed class SalesInvoiceRepository(AppDbContext context) : ISalesInvoice
             await transaction.CommitAsync(cancellationToken);
         }
         catch (DbUpdateConcurrencyException) { throw new SalesInvoiceConflictException(); }
-        catch (DbUpdateException exception) when (invoice.Status == SalesInvoiceStatus.Approved
+        catch (DbUpdateException exception) when (invoice.DocumentStatus == DocumentStatus.Approved
             && exception.InnerException is SqlException { Number: 2601 or 2627 } sql
             && sql.Message.Contains("IX_SalesInvoiceApprovals_TenantId_SalesInvoiceId", StringComparison.Ordinal))
         {
@@ -103,10 +103,10 @@ public sealed class SalesInvoiceRepository(AppDbContext context) : ISalesInvoice
     public async Task<SalesInvoiceListPage> ListDraftsAsync(Guid tenantId, int page, int pageSize, CancellationToken cancellationToken)
     {
         Guard(tenantId);
-        var query = context.SalesInvoices.AsNoTracking().Where(x => x.TenantId == tenantId && x.Status == SalesInvoiceStatus.Draft);
+        var query = context.SalesInvoices.AsNoTracking().Where(x => x.TenantId == tenantId && x.DocumentStatus == DocumentStatus.Draft);
         var count = await query.CountAsync(cancellationToken);
         var items = await query.OrderByDescending(x => x.UpdatedAt).ThenBy(x => x.Id).Skip(checked((page - 1) * pageSize)).Take(pageSize)
-            .Select(x => new SalesInvoiceListItem(x.Id, x.Status, x.PlannedIssueDate, x.Currency, x.NetAmount, x.VatAmount, x.GrossAmount, x.UpdatedAt, x.Revision)).ToListAsync(cancellationToken);
+            .Select(x => new SalesInvoiceListItem(x.Id, x.DocumentStatus, x.PlannedIssueDate, x.Currency, x.NetAmount, x.VatAmount, x.GrossAmount, x.UpdatedAt, x.Revision)).ToListAsync(cancellationToken);
         return new(items, count, page, pageSize);
     }
     private static void Guard(Guid tenantId) { if (tenantId == Guid.Empty) throw new ArgumentException("Nieprawidłowy tenant."); }

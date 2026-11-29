@@ -315,6 +315,7 @@ public sealed class KsefTokenContextTests
     {
         public int Reads { get; private set; }
         public string? ServerNip { get; init; } = Nip;
+        public Task<bool> GetDefaultIsKsefRequiredAsync(Guid tenantId, CancellationToken cancellationToken = default) => Task.FromResult(true);
         public Task<TaxEntity?> GetTaxEntityAsync(Guid tenantId, CancellationToken cancellationToken = default)
         {
             Assert.Equal(expectedTenant, tenantId);

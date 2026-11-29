@@ -1,6 +1,5 @@
 namespace xKsef.Domain.SalesInvoices;
 
-public enum SalesInvoiceStatus { Draft = 0, Approved = 1, Processing = 2, Issued = 3, Rejected = 4, Cancelled = 5 }
 public enum SalesInvoiceKind { Vat = 0, Advance = 1, Final = 2, Correction = 3, AdvanceCorrection = 4, FinalCorrection = 5, Simplified = 6 }
 public enum VatCalculationMethod { PerLineNet = 0, PerLineGross = 1, ByNetTotals = 2, ByGrossTotals = 3 }
 public enum PriceBasis { Net = 0, Gross = 1 }

@@ -85,6 +85,6 @@ public sealed partial class BrowserAuthenticationTests
         using var scope = f.Scope(); var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         Assert.False(await db.Set<SalesInvoiceApproval>().AnyAsync(x => x.TenantId == tenant && x.SalesInvoiceId == created.Id));
         var saved = await db.SalesInvoices.AsNoTracking().SingleAsync(x => x.TenantId == tenant && x.Id == created.Id);
-        Assert.Equal(created.Revision, saved.Revision); Assert.Equal(SalesInvoiceStatus.Draft, saved.Status); Assert.Equal(created.Version, Convert.ToBase64String(saved.RowVersion));
+        Assert.Equal(created.Revision, saved.Revision); Assert.Equal(DocumentStatus.Draft, saved.DocumentStatus); Assert.Equal(created.Version, Convert.ToBase64String(saved.RowVersion));
     }
 }

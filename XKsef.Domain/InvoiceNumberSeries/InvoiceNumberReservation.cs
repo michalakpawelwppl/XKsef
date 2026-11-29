@@ -1,3 +1,5 @@
+using xKsef.Domain.SalesInvoices;
+
 namespace xKsef.Domain.InvoiceNumberSeries;
 
 public enum InvoiceNumberReservationState { Active = 0, Finalized = 1, Released = 2, Blocked = 3 }
@@ -43,16 +45,31 @@ public sealed class InvoiceNumberReservation
     public string? EvidenceId { get; private set; }
     public DateTimeOffset? ConfirmedAt { get; private set; }
     public string? KsefNumber { get; private set; }
+    public InvoiceIssueMode? LocalIssueMode { get; private set; }
     public byte[] RowVersion { get; private set; } = [];
 
     public void Block(string actor, DateTimeOffset now, string reason)
     {
+        ValidateBlock(actor, reason);
         if (State == InvoiceNumberReservationState.Blocked) return;
-        if (State != InvoiceNumberReservationState.Active) throw Conflict();
-        if (string.IsNullOrWhiteSpace(actor) || actor.Length > 450 || string.IsNullOrWhiteSpace(reason) || reason.Length > 1000) throw new ArgumentException("Podaj użytkownika i przyczynę niepewności.");
         State = InvoiceNumberReservationState.Blocked; BlockedAt = now; BlockedBy = actor; UncertaintyReason = reason;
     }
-    public void Resolve(VerifiedInvoiceIssuanceOutcome outcome, bool finalize, string actor, DateTimeOffset now)
+
+    public void ValidateBlock(string actor, string reason)
+    {
+        if (State is not (InvoiceNumberReservationState.Active or InvoiceNumberReservationState.Blocked)) throw Conflict();
+        if (string.IsNullOrWhiteSpace(actor) || actor.Length > 450 || string.IsNullOrWhiteSpace(reason) || reason.Length > 1000) throw new ArgumentException("Podaj użytkownika i przyczynę niepewności.");
+    }
+    internal void FinalizeLocally(InvoiceIssueMode mode, string actor, DateTimeOffset now)
+    {
+        if (State != InvoiceNumberReservationState.Active || string.IsNullOrWhiteSpace(actor) || actor.Length > 450
+            || mode is not (InvoiceIssueMode.Offline24 or InvoiceIssueMode.OfflineMaintenance or InvoiceIssueMode.OfflineFailure or InvoiceIssueMode.TotalFailure or InvoiceIssueMode.OutsideKsef)) throw Conflict();
+        LocalIssueMode = mode;
+        State = InvoiceNumberReservationState.Finalized; HoldsNumber = true; EvidenceId = "LocalIssuance"; ConfirmedAt = now.ToUniversalTime();
+        ResolvedAt = now.ToUniversalTime(); ResolvedBy = actor;
+    }
+
+    public void ValidateResolution(VerifiedInvoiceIssuanceOutcome outcome, bool finalize, string actor)
     {
         if (outcome.TenantId != TenantId || outcome.InvoiceId != InvoiceId || outcome.OperationId != OperationId || outcome.ReservationId != Id || outcome.ApprovalId != ApprovalId || outcome.InvoiceNumber != FullNumber) throw Conflict();
         if (outcome.Kind != (finalize ? InvoiceIssuanceOutcomeKind.Accepted : InvoiceIssuanceOutcomeKind.DefinitelyNotAccepted)) throw Conflict();
@@ -63,6 +80,12 @@ public sealed class InvoiceNumberReservation
             if (State == target && EvidenceId == outcome.EvidenceId && KsefNumber == outcome.KsefNumber && ConfirmedAt == outcome.ConfirmedAt) return;
             throw Conflict();
         }
+    }
+    public void Resolve(VerifiedInvoiceIssuanceOutcome outcome, bool finalize, string actor, DateTimeOffset now)
+    {
+        ValidateResolution(outcome, finalize, actor);
+        if (State is InvoiceNumberReservationState.Finalized or InvoiceNumberReservationState.Released) return;
+        var target = finalize ? InvoiceNumberReservationState.Finalized : InvoiceNumberReservationState.Released;
         State = target; HoldsNumber = finalize; EvidenceId = outcome.EvidenceId; KsefNumber = outcome.KsefNumber; ConfirmedAt = outcome.ConfirmedAt;
         ResolvedAt = now; ResolvedBy = actor;
     }

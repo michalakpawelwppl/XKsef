@@ -26,7 +26,7 @@ internal sealed class InvoiceNumberReservationConfiguration : IEntityTypeConfigu
         b.ToTable("InvoiceNumberReservations", t =>
         {
             t.HasCheckConstraint("CK_InvoiceNumberReservations_Values", "[NumericValue] > 0 AND [Period] BETWEEN 0 AND 9999 AND [State] BETWEEN 0 AND 3 AND (([State] = 2 AND [HoldsNumber] = 0) OR ([State] <> 2 AND [HoldsNumber] = 1))");
-            t.HasCheckConstraint("CK_InvoiceNumberReservations_Resolution", "([State] IN (0,3) AND [EvidenceId] IS NULL AND [KsefNumber] IS NULL AND [ResolvedAt] IS NULL AND [ResolvedBy] IS NULL AND [ConfirmedAt] IS NULL) OR ([State] IN (1,2) AND [EvidenceId] IS NOT NULL AND [ResolvedAt] IS NOT NULL AND [ResolvedBy] IS NOT NULL AND [ConfirmedAt] IS NOT NULL AND (([State] = 1 AND [KsefNumber] IS NOT NULL) OR ([State] = 2 AND [KsefNumber] IS NULL)))");
+            t.HasCheckConstraint("CK_InvoiceNumberReservations_Resolution", "([State] IN (0,3) AND [LocalIssueMode] IS NULL AND [EvidenceId] IS NULL AND [KsefNumber] IS NULL AND [ResolvedAt] IS NULL AND [ResolvedBy] IS NULL AND [ConfirmedAt] IS NULL) OR ([State] IN (1,2) AND [EvidenceId] IS NOT NULL AND [ResolvedAt] IS NOT NULL AND [ResolvedBy] IS NOT NULL AND [ConfirmedAt] IS NOT NULL AND (([State] = 1 AND (([LocalIssueMode] IS NULL AND [KsefNumber] IS NOT NULL) OR ([LocalIssueMode] IS NOT NULL AND [LocalIssueMode] BETWEEN 1 AND 5 AND [KsefNumber] IS NULL))) OR ([State] = 2 AND [KsefNumber] IS NULL AND [LocalIssueMode] IS NULL)))");
         });
         b.HasKey(x => x.Id); b.Property(x => x.Id).ValueGeneratedNever();
         b.HasAlternateKey(x => new { x.TenantId, x.InvoiceId, x.Id });

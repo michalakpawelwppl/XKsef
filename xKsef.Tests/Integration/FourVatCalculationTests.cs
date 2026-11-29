@@ -96,7 +96,7 @@ public sealed partial class BrowserAuthenticationTests
         Assert.Equal(saved.Totals.Net.Value.Value, saved.LineResults.Sum(x => x.Net!.Value.Value));
         Assert.Equal(saved.Totals.Vat.Value.Value, saved.LineResults.Sum(x => x.Vat!.Value.Value));
         Assert.Equal(saved.Totals.Gross.Value.Value, saved.LineResults.Sum(x => x.Gross!.Value.Value));
-        Assert.Equal(prices, saved.Draft.Lines.Select(x => x.UnitPrice!.Value.Value)); Assert.Equal(0, saved.Status);
+        Assert.Equal(prices, saved.Draft.Lines.Select(x => x.UnitPrice!.Value.Value)); Assert.Equal(0, saved.DocumentStatus);
         Assert.Null(saved.Approval); Assert.Null(saved.InvoiceNumber); Assert.Null(saved.KsefNumber);
     }
 }

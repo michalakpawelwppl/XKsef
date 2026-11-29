@@ -41,9 +41,14 @@ internal sealed class SalesInvoiceConfiguration : IEntityTypeConfiguration<Sales
     {
         b.ToTable("SalesInvoices", t =>
         {
-            t.HasCheckConstraint("CK_SalesInvoices_Status", "[Status] BETWEEN 0 AND 5");
+            t.HasCheckConstraint("CK_SalesInvoices_Status", "[DocumentStatus] BETWEEN 0 AND 3");
+            t.HasCheckConstraint("CK_SalesInvoices_StateMatrix", StateMatrixSql());
+            t.HasCheckConstraint("CK_SalesInvoices_NumberState", "([DocumentStatus] IN (0,1) AND [InvoiceNumber] IS NULL AND [KsefNumber] IS NULL) OR ([DocumentStatus] IN (2,3) AND [InvoiceNumber] IS NOT NULL AND LEN([InvoiceNumber]) > 0)");
+            t.HasCheckConstraint("CK_SalesInvoices_AcceptedNumber", "([KsefStatus] = 3 AND [KsefNumber] IS NOT NULL AND LEN([KsefNumber]) > 0) OR (([KsefStatus] IS NULL OR [KsefStatus] <> 3) AND [KsefNumber] IS NULL)");
+            t.HasCheckConstraint("CK_SalesInvoices_ApprovalState", "([DocumentStatus] = 0 AND [CurrentApprovalId] IS NULL) OR ([DocumentStatus] <> 0 AND [CurrentApprovalId] IS NOT NULL)");
+            t.HasCheckConstraint("CK_SalesInvoices_UncertainOperation", "[HasUncertainOutcome] = 0 OR ([ActiveOperationId] IS NOT NULL AND [KsefStatus] IS NOT NULL AND [KsefStatus] IN (2,5) AND [SubmissionMode] IS NOT NULL AND [DocumentStatus] IN (1,2))");
             t.HasCheckConstraint("CK_SalesInvoices_SettlementAmounts", "[SettlementAmounts] IS NULL OR ISJSON([SettlementAmounts]) = 1");
-            t.HasCheckConstraint("CK_SalesInvoices_FinalNumber", "([FinalNumberReservationId] IS NULL AND [InvoiceNumber] IS NULL AND [NormalizedInvoiceNumber] IS NULL AND [KsefNumber] IS NULL) OR ([FinalNumberReservationId] IS NOT NULL AND [InvoiceNumber] IS NOT NULL AND [NormalizedInvoiceNumber] IS NOT NULL AND [KsefNumber] IS NOT NULL)");
+            t.HasCheckConstraint("CK_SalesInvoices_FinalNumber", "([FinalNumberReservationId] IS NULL AND [InvoiceNumber] IS NULL AND [NormalizedInvoiceNumber] IS NULL AND [KsefNumber] IS NULL) OR ([FinalNumberReservationId] IS NOT NULL AND [InvoiceNumber] IS NOT NULL AND [NormalizedInvoiceNumber] IS NOT NULL )");
             t.HasCheckConstraint("CK_SalesInvoices_Kind", "[Kind] BETWEEN 0 AND 6");
             t.HasCheckConstraint("CK_SalesInvoices_VatMethod", "[VatMethod] BETWEEN 0 AND 3");
             t.HasCheckConstraint("CK_SalesInvoices_ModelVersion", "[ModelVersion] IN (1,2)");
@@ -51,10 +56,18 @@ internal sealed class SalesInvoiceConfiguration : IEntityTypeConfiguration<Sales
             t.HasCheckConstraint("CK_SalesInvoices_DiscountBasis", "[GlobalDiscountBasis] IN (0,1)");
             t.HasCheckConstraint("CK_SalesInvoices_PdfLanguage", "[PdfLanguage] BETWEEN 0 AND 2");
         });
+        b.Property(x => x.DocumentStatus).HasConversion<int>();
+        b.Property(x => x.KsefStatus).HasConversion<int>(); b.Property(x => x.InvoiceIssueMode).HasConversion<int>();
+        b.Property(x => x.SubmissionMode).HasConversion<int>(); SalesInvoiceJson.Map(b.Property(x => x.ActionReasons));
+        b.Property(x => x.ResumeKsefStatus).HasConversion<int>();
+        b.Property(x => x.OriginalIssueMode).HasConversion<int>();
+        b.Property(x => x.PendingInvoiceNumber).HasMaxLength(100);
         b.HasKey(x => x.Id); b.Property(x => x.Id).ValueGeneratedNever(); b.HasAlternateKey(x => new { x.TenantId, x.Id });
         b.HasOne<Tenant>().WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<SalesInvoiceApproval>().WithMany().HasForeignKey(x => new { x.TenantId, x.Id, x.CurrentApprovalId }).HasPrincipalKey(x => new { x.TenantId, x.SalesInvoiceId, x.Id }).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberSeries>().WithMany().HasForeignKey(x => new { x.TenantId, x.NumberSeriesId }).HasPrincipalKey(x => new { x.TenantId, x.Id }).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberReservation>().WithMany().HasForeignKey(x => new { x.TenantId, x.Id, x.FinalNumberReservationId }).HasPrincipalKey(x => new { x.TenantId, x.InvoiceId, x.Id }).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberReservation>().WithMany().HasForeignKey(x => new { x.TenantId, x.Id, x.PendingNumberReservationId }).HasPrincipalKey(x => new { x.TenantId, x.InvoiceId, x.Id }).OnDelete(DeleteBehavior.Restrict);
         b.Property(x => x.InvoiceNumber).HasMaxLength(100); b.Property(x => x.KsefNumber).HasMaxLength(100);
         b.Property(x => x.NormalizedInvoiceNumber).HasMaxLength(100).UseCollation("Latin1_General_100_BIN2");
         b.HasIndex(x => new { x.TenantId, x.NormalizedInvoiceNumber }).IsUnique().HasFilter("[NormalizedInvoiceNumber] IS NOT NULL");
@@ -76,7 +89,7 @@ internal sealed class SalesInvoiceConfiguration : IEntityTypeConfiguration<Sales
         b.Property(x => x.CreatedAt).HasColumnType("datetimeoffset"); b.Property(x => x.UpdatedAt).HasColumnType("datetimeoffset");
         b.Property(x => x.RowVersion).IsRowVersion(); b.Property(x => x.Revision).IsConcurrencyToken();
         SalesInvoiceJson.Map(b.Property(x => x.GlobalDiscount)); SalesInvoiceJson.Money(b);
-        b.HasIndex(x => new { x.TenantId, x.Status, x.PlannedIssueDate, x.Id });
+        b.HasIndex(x => new { x.TenantId, x.DocumentStatus, x.PlannedIssueDate, x.Id });
         b.HasMany(x => x.Lines).WithOne().HasForeignKey(x => new { x.TenantId, x.SalesInvoiceId }).HasPrincipalKey(x => new { x.TenantId, x.Id }).OnDelete(DeleteBehavior.Cascade);
         b.HasMany(x => x.Parties).WithOne().HasForeignKey(x => new { x.TenantId, x.SalesInvoiceId }).HasPrincipalKey(x => new { x.TenantId, x.Id }).OnDelete(DeleteBehavior.Cascade);
         b.HasMany(x => x.TaxSummaries).WithOne().HasForeignKey(x => new { x.TenantId, x.SalesInvoiceId }).HasPrincipalKey(x => new { x.TenantId, x.Id }).OnDelete(DeleteBehavior.Cascade);
@@ -88,6 +101,18 @@ internal sealed class SalesInvoiceConfiguration : IEntityTypeConfiguration<Sales
         b.HasOne(x => x.Details).WithOne().HasForeignKey<SalesInvoiceDetails>(x => new { x.TenantId, x.SalesInvoiceId }).HasPrincipalKey<SalesInvoice>(x => new { x.TenantId, x.Id }).OnDelete(DeleteBehavior.Cascade);
         foreach (var navigation in new[] { nameof(SalesInvoice.Lines), nameof(SalesInvoice.Parties), nameof(SalesInvoice.TaxSummaries), nameof(SalesInvoice.ExchangeRates), nameof(SalesInvoice.References), nameof(SalesInvoice.Approvals) })
             b.Navigation(navigation).UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+
+    private static string StateMatrixSql()
+    {
+        var combinations = from document in Enum.GetValues<DocumentStatus>()
+                           from ksef in new KsefStatus?[] { null }.Concat(Enum.GetValues<KsefStatus>().Select(x => (KsefStatus?)x))
+                           from mode in new InvoiceIssueMode?[] { null }.Concat(Enum.GetValues<InvoiceIssueMode>().Select(x => (InvoiceIssueMode?)x))
+                           from required in new[] { false, true }
+                           where SalesInvoiceState.IsValid(document, ksef, mode, required, document is DocumentStatus.Issued or DocumentStatus.Cancelled ? "number" : null, ksef == KsefStatus.Accepted ? "ksef" : null)
+                           select $"([DocumentStatus] = {(int)document} AND [IsKsefRequired] = {(required ? 1 : 0)} AND {(ksef is null ? "[KsefStatus] IS NULL" : $"([KsefStatus] IS NOT NULL AND [KsefStatus] = {(int)ksef})")} AND {(mode is null ? "[InvoiceIssueMode] IS NULL" : $"([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = {(int)mode})")})";
+        // Explicit IS NOT NULL guards prevent SQL CHECK's UNKNOWN result from accepting an invalid tuple.
+        return string.Join(" OR ", combinations);
     }
 }
 
@@ -101,7 +126,7 @@ internal sealed class SalesInvoiceApprovalConfiguration : IEntityTypeConfigurati
         });
         b.HasKey(x => x.Id); b.Property(x => x.Id).ValueGeneratedNever();
         b.HasIndex(x => new { x.TenantId, x.SalesInvoiceId, x.ApprovedRevision }).IsUnique();
-        b.HasIndex(x => new { x.TenantId, x.SalesInvoiceId }).IsUnique();
+
         b.Property(x => x.ApprovedBy).HasMaxLength(450).IsRequired();
         b.Property(x => x.ApprovedAt).HasColumnType("datetimeoffset");
         b.Property(x => x.SnapshotJson).IsRequired();

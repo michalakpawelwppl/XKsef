@@ -1,6 +1,6 @@
 namespace xKsef.Domain.SalesInvoices;
 
-/// <summary>The current approval, removed only when safely returning the invoice to Draft.</summary>
+/// <summary>Immutable approval history; SalesInvoice.CurrentApprovalId identifies the active approval.</summary>
 public sealed class SalesInvoiceApproval
 {
     private SalesInvoiceApproval() { }

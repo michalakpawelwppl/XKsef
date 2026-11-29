@@ -36,13 +36,14 @@ public sealed class SalesInvoiceApprovalTests
         var invoice = Invoice(); var repository = new Repository(invoice); var service = Service(repository);
         var source = JsonSerializer.Serialize(invoice.ToDraft()); var revision = invoice.Revision;
         var approved = await service.ApproveAsync(invoice.TenantId, invoice.Id, "approver", invoice.RowVersion, revision);
-        Assert.Same(invoice, approved); Assert.Equal(SalesInvoiceStatus.Approved, approved.Status); Assert.Equal(revision + 1, approved.Revision);
+        Assert.Same(invoice, approved); Assert.Equal(DocumentStatus.Approved, approved.DocumentStatus); Assert.Equal(revision + 1, approved.Revision);
         var history = Assert.Single(approved.Approvals);
         Assert.Equal(source, JsonSerializer.Serialize(invoice.ToDraft()));
         Assert.Equal(revision, history.SourceRevision); Assert.Equal(approved.Revision, history.ApprovedRevision);
         Assert.Equal("approver", history.ApprovedBy); Assert.Equal(Now, history.ApprovedAt);
         Assert.Equal("approver", approved.UpdatedBy); Assert.Equal(Now, approved.UpdatedAt); Assert.Equal(1, repository.Saves);
         var snapshot = new SalesInvoiceApprovalSnapshotReader().Read(history);
+        Assert.Equal(invoice.IsKsefRequired, snapshot.Metadata!.IsKsefRequired);
         Assert.Equal(revision, snapshot.SourceRevision); Assert.Equal(0, snapshot.Metadata!.SourceStatus); Assert.Equal(invoice.GrossAmount, snapshot.Calculations!.Totals!.Gross!.Value.Value);
         Assert.Throws<SalesInvoiceConflictException>(() => approved.UpdateDraft(approved.ToDraft(), "editor", Now, new()));
         await Assert.ThrowsAsync<SalesInvoiceConflictException>(() => service.ApproveAsync(invoice.TenantId, invoice.Id, "approver", invoice.RowVersion, invoice.Revision));
@@ -72,7 +73,7 @@ public sealed class SalesInvoiceApprovalTests
     {
         var invoice = Invoice(); var repository = new Repository(invoice);
         await Assert.ThrowsAsync<SalesInvoiceConflictException>(() => Service(repository).ApproveAsync(invoice.TenantId, invoice.Id, "user", staleVersion ? new byte[] { 1, 0, 0, 0, 0, 0, 0, 0 } : invoice.RowVersion, staleVersion ? invoice.Revision : invoice.Revision - 1));
-        Assert.Equal(SalesInvoiceStatus.Draft, invoice.Status); Assert.Empty(invoice.Approvals); Assert.Equal(0, repository.Saves);
+        Assert.Equal(DocumentStatus.Draft, invoice.DocumentStatus); Assert.Empty(invoice.Approvals); Assert.Equal(0, repository.Saves);
     }
 
     [Fact]
@@ -84,14 +85,14 @@ public sealed class SalesInvoiceApprovalTests
     }
 
     [Theory]
-    [InlineData(SalesInvoiceStatus.Approved)]
-    [InlineData(SalesInvoiceStatus.Processing)]
-    [InlineData(SalesInvoiceStatus.Issued)]
-    [InlineData(SalesInvoiceStatus.Rejected)]
-    [InlineData(SalesInvoiceStatus.Cancelled)]
-    public void DomainTransitionOnlyAllowsDraft(SalesInvoiceStatus status)
+    [InlineData(DocumentStatus.Approved)]
+    [InlineData((DocumentStatus)100)]
+    [InlineData(DocumentStatus.Issued)]
+    [InlineData((DocumentStatus)101)]
+    [InlineData(DocumentStatus.Cancelled)]
+    public void DomainTransitionOnlyAllowsDraft(DocumentStatus status)
     {
-        var invoice = Invoice(); typeof(SalesInvoice).GetProperty(nameof(SalesInvoice.Status))!.SetValue(invoice, status);
+        var invoice = Invoice(); typeof(SalesInvoice).GetProperty(nameof(SalesInvoice.DocumentStatus))!.SetValue(invoice, status);
         Assert.Throws<SalesInvoiceConflictException>(() => invoice.Approve(invoice.Revision, "user", Now, "{}")); Assert.Empty(invoice.Approvals);
     }
 

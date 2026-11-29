@@ -32,17 +32,17 @@ public static partial class SalesInvoiceContractMapper
     {
         var draft = invoice.ToDraft();
         var missingData = SalesInvoiceCalculator.GetMissingData(draft);
-        var approval = invoice.Approvals.OrderBy(x => x.ApprovedRevision).LastOrDefault();
-        return new(invoice.Id, (int)invoice.Status, invoice.Revision, Convert.ToBase64String(invoice.RowVersion), Draft(draft), invoice.CalculationComplete, invoice.CalculationVersion,
+        var approval = invoice.Approvals.SingleOrDefault(x => x.Id == invoice.CurrentApprovalId);
+        return new(invoice.Id, (int)invoice.DocumentStatus, invoice.Revision, Convert.ToBase64String(invoice.RowVersion), Draft(draft), invoice.CalculationComplete, invoice.CalculationVersion,
             new(Exact(invoice.NetAmount), Exact(invoice.VatAmount), Exact(invoice.GrossAmount), Exact(invoice.VatAmountPln), invoice.GlobalDiscountAmount),
             invoice.Lines.OrderBy(x => x.Ordinal).Select(x => new SalesInvoiceLineResultDto(x.Id, Exact(x.NetAmount), Exact(x.VatAmount), Exact(x.GrossAmount), Exact(x.VatAmountPln), x.GlobalDiscountAllocation, x.VatRoundingAdjustment, (int?)x.VatAmountOrigin, Exact(x.VatBaseRoundingAdjustment))).ToArray(),
             invoice.TaxSummaries.OrderBy(x => x.TaxCode, StringComparer.Ordinal).Select(x => new SalesInvoiceTaxSummaryDto(x.TaxCode, x.NetAmount, x.VatAmount, x.GrossAmount, x.VatAmountPln, x.CalculationDetails is not { } details ? null : new(details.Version, (int)details.Method, (int)details.Basis, details.TaxBase, details.Rate))).ToArray(),
             invoice.ExchangeRates.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).Select(x => new ExchangeRateHistoryDto(Rate(x.Data), x.IsCurrent, x.CreatedAt, x.CreatedBy)).ToArray(),
             missingData.Select(x => new SalesInvoiceIssueDto(x.Path, x.Code, x.Message)).ToArray(), invoice.CreatedAt, invoice.UpdatedAt,
             approval is null ? null : new(approval.Id, approval.ApprovedBy, approval.ApprovedAt, approval.SourceRevision, approval.ApprovedRevision), invoice.InvoiceNumber, invoice.KsefNumber, invoice.FinalNumberReservationId, SalesInvoiceFa3Validator.Decisions(draft).Select(x => State(x.Path, x.Decision)).ToArray(),
-            invoice.SettlementAmounts is not { } settlement ? null : new(Exact(settlement.ChargesTotal), Exact(settlement.DeductionsTotal), Exact(settlement.AmountDue), Exact(settlement.Overpayment)));
+            invoice.SettlementAmounts is not { } settlement ? null : new(Exact(settlement.ChargesTotal), Exact(settlement.DeductionsTotal), Exact(settlement.AmountDue), Exact(settlement.Overpayment)), (int?)invoice.KsefStatus, (int?)invoice.InvoiceIssueMode, invoice.IsKsefRequired);
     }
-    public static SalesInvoiceListDto ToDto(SalesInvoiceListPage page) => new(page.Items.Select(x => new SalesInvoiceListItemDto(x.Id, (int)x.Status, x.PlannedIssueDate, x.Currency, Exact(x.NetAmount), Exact(x.VatAmount), Exact(x.GrossAmount), x.UpdatedAt, x.Revision)).ToArray(), page.TotalCount, page.Page, page.PageSize);
+    public static SalesInvoiceListDto ToDto(SalesInvoiceListPage page) => new(page.Items.Select(x => new SalesInvoiceListItemDto(x.Id, (int)x.DocumentStatus, x.PlannedIssueDate, x.Currency, Exact(x.NetAmount), Exact(x.VatAmount), Exact(x.GrossAmount), x.UpdatedAt, x.Revision)).ToArray(), page.TotalCount, page.Page, page.PageSize);
     private static SalesInvoiceDraftDto Draft(SalesInvoiceDraft x) => new()
     {
         ModelVersion = x.ModelVersion, IssuePlace = x.IssuePlace, SaleDateMode = (int?)x.SaleDateMode, SalePeriod = x.SalePeriod is null ? null : new(x.SalePeriod.From, x.SalePeriod.To), Participants = x.Participants.Select(Participant).ToArray(), Fa3 = Fa3(x.Fa3), NumberSeriesId = x.NumberSeriesId, Kind = (int)x.Kind, PlannedIssueDate = x.PlannedIssueDate, SaleDate = x.SaleDate, Currency = x.Currency, VatMethod = (int)x.VatMethod, GlobalDiscount = Discount(x.GlobalDiscount), GlobalDiscountBasis = (int)x.GlobalDiscountBasis, PdfLanguage = (int)x.PdfLanguage, Notes = x.Notes,

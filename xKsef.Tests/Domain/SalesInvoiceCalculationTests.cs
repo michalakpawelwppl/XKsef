@@ -220,11 +220,11 @@ public sealed class SalesInvoiceCalculationTests
     }
 
     [Theory]
-    [InlineData(SalesInvoiceStatus.Approved)][InlineData(SalesInvoiceStatus.Issued)]
-    public void DraftCommandsCannotModifyOtherStatuses(SalesInvoiceStatus status)
+    [InlineData(DocumentStatus.Approved)][InlineData(DocumentStatus.Issued)]
+    public void DraftCommandsCannotModifyOtherStatuses(DocumentStatus status)
     {
         var invoice = SalesInvoice.Create(Guid.NewGuid(), new(), "user", DateTimeOffset.UtcNow, _calculator);
-        typeof(SalesInvoice).GetProperty(nameof(SalesInvoice.Status))!.SetValue(invoice, status);
+        typeof(SalesInvoice).GetProperty(nameof(SalesInvoice.DocumentStatus))!.SetValue(invoice, status);
         Assert.Throws<SalesInvoiceConflictException>(() => invoice.UpdateDraft(new(), "user", DateTimeOffset.UtcNow, _calculator));
     }
 

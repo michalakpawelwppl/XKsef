@@ -83,7 +83,7 @@ public sealed partial class BrowserAuthenticationTests
         using var request = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{invoice.Id}/reserve-number", tenantId: tenant); Assert.Equal(HttpStatusCode.NotFound, request.StatusCode);
         using var scope = f.Scope(); var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         Assert.Equal(2, (await db.Set<InvoiceNumberCounter>().SingleAsync(x => x.TenantId == tenant)).NextValue);
-        var actual = await db.SalesInvoices.SingleAsync(x => x.TenantId == tenant); Assert.Equal(SalesInvoiceStatus.Approved, actual.Status); Assert.Null(actual.InvoiceNumber); Assert.Null(actual.KsefNumber);
+        var actual = await db.SalesInvoices.SingleAsync(x => x.TenantId == tenant); Assert.Equal(DocumentStatus.Approved, actual.DocumentStatus); Assert.Null(actual.InvoiceNumber); Assert.Null(actual.KsefNumber);
     }
 
     [Fact]
@@ -175,7 +175,7 @@ public sealed partial class BrowserAuthenticationTests
         var replay = await NumberActionAsync(f, s => s.FinalizeAsync(tenant, reservation.InvoiceId, reservation.OperationId, f.UserId), outcomes); Assert.Equal(finalized, replay);
         using var scope = f.Scope(); var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var invoice = await db.SalesInvoices.AsNoTracking().SingleAsync(x => x.Id == reservation.InvoiceId);
-        Assert.Equal(reservation.FullNumber, invoice.InvoiceNumber); Assert.Equal(reservation.Id, invoice.FinalNumberReservationId); Assert.NotNull(invoice.KsefNumber); Assert.Equal(SalesInvoiceStatus.Approved, invoice.Status);
+        Assert.Equal(reservation.FullNumber, invoice.InvoiceNumber); Assert.Equal(reservation.Id, invoice.FinalNumberReservationId); Assert.NotNull(invoice.KsefNumber); Assert.Equal(DocumentStatus.Issued, invoice.DocumentStatus); Assert.Equal(KsefStatus.Accepted, invoice.KsefStatus);
         outcomes.Value = outcomes.Value! with { KsefNumber = "TEST-ONLY-CONTRADICTION" };
         await Assert.ThrowsAsync<InvoiceNumberingConflictException>(() => NumberActionAsync(f, s => s.FinalizeAsync(tenant, reservation.InvoiceId, reservation.OperationId, f.UserId), outcomes));
         await Assert.ThrowsAsync<InvoiceNumberingConflictException>(() => ResolveTestNumberAsync(f, tenant, finalized, false));

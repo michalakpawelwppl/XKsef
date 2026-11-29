@@ -2,7 +2,7 @@ using xKsef.Domain.SalesInvoices.Calculation;
 
 namespace xKsef.Domain.SalesInvoices;
 
-public sealed class SalesInvoice
+public sealed partial class SalesInvoice
 {
     private readonly List<SalesInvoiceLine> _lines = [];
     private readonly List<SalesInvoicePartySnapshot> _parties = [];
@@ -25,7 +25,7 @@ public sealed class SalesInvoice
     public string? InvoiceNumber { get; private set; }
     public string? NormalizedInvoiceNumber { get; private set; }
     public string? KsefNumber { get; private set; }
-    public SalesInvoiceStatus Status { get; private set; }
+    public DocumentStatus DocumentStatus { get; private set; }
     public SalesInvoiceKind Kind { get; private set; }
     public DateOnly? PlannedIssueDate { get; private set; }
     public DateOnly? SaleDate { get; private set; }
@@ -60,52 +60,47 @@ public sealed class SalesInvoice
     // The application service validates this exact aggregate before invoking the transition.
     public void Approve(int expectedRevision, string actor, DateTimeOffset now, string snapshotJson, Guid? approvalId = null)
     {
-        if (Status != SalesInvoiceStatus.Draft || Revision != expectedRevision) throw new SalesInvoiceConflictException();
+        if (DocumentStatus != DocumentStatus.Draft || Revision != expectedRevision) throw new SalesInvoiceConflictException();
         if (string.IsNullOrWhiteSpace(actor) || actor.Length > 450) throw new ArgumentException("Nieprawidłowy użytkownik.");
         if (string.IsNullOrWhiteSpace(snapshotJson)) throw new ArgumentException("Brak snapshotu zatwierdzanego dokumentu.");
         if (!SalesInvoiceCalculator.Supports(VatMethod)) throw new SalesInvoiceValidationException([new("vatMethod", "VatMethodNotImplemented", "Wybrana metoda VAT nie jest jeszcze obsługiwana.")]);
         if (!CalculationComplete) throw new SalesInvoiceValidationException([new("totals", "CalculationIncomplete", "Nie można zatwierdzić faktury bez kompletnych obliczeń.")]);
-        if (approvalId == Guid.Empty || _approvals.Count != 0) throw new SalesInvoiceConflictException();
+        if (approvalId == Guid.Empty || CurrentApprovalId is not null || _approvals.Any(x => x.Id == approvalId)) throw new SalesInvoiceConflictException();
         var approvedRevision = checked(Revision + 1);
         _approvals.Add(new(TenantId, Id, actor, now, Revision, approvedRevision, snapshotJson, approvalId ?? Guid.NewGuid()));
-        Status = SalesInvoiceStatus.Approved; Revision = approvedRevision; UpdatedBy = actor; UpdatedAt = now;
+        CurrentApprovalId = _approvals[^1].Id; KsefStatus = IsKsefRequired ? global::xKsef.Domain.SalesInvoices.KsefStatus.Pending : global::xKsef.Domain.SalesInvoices.KsefStatus.NotRequired;
+        DocumentStatus = DocumentStatus.Approved; Revision = approvedRevision; UpdatedBy = actor; UpdatedAt = now.ToUniversalTime();
     }
 
     public void Unapprove(int expectedRevision, string actor, DateTimeOffset now)
     {
-        if (Status != SalesInvoiceStatus.Approved || Revision != expectedRevision || InvoiceNumber is not null || KsefNumber is not null || FinalNumberReservationId is not null) throw new SalesInvoiceConflictException();
+        if (DocumentStatus != DocumentStatus.Approved || Revision != expectedRevision || InvoiceNumber is not null || KsefNumber is not null || FinalNumberReservationId is not null || ActiveOperationId is not null || PendingNumberReservationId is not null || HasUncertainOutcome || KsefStatus == global::xKsef.Domain.SalesInvoices.KsefStatus.Processing) throw new SalesInvoiceConflictException();
         if (string.IsNullOrWhiteSpace(actor) || actor.Length > 450) throw new ArgumentException("Nieprawidłowy użytkownik.");
-        // The repository must hold the numbering lock and verify no issuing operation has ever started.
-        _approvals.Clear(); Status = SalesInvoiceStatus.Draft; Revision = checked(Revision + 1); UpdatedBy = actor; UpdatedAt = now;
+        // The repository holds the numbering lock and rejects active/unresolved reservations.
+        var revision = checked(Revision + 1);
+        var reasons = Array.AsReadOnly(ActionReasons.Select(x => x.ResolvedAt is null ? x with { ResolvedAt = now.ToUniversalTime() } : x).ToArray());
+        CurrentApprovalId = null; KsefStatus = null; InvoiceIssueMode = null; ResumeKsefStatus = null; ActionReasons = reasons;
+        DocumentStatus = DocumentStatus.Draft; Revision = revision; UpdatedBy = actor; UpdatedAt = now.ToUniversalTime();
     }
 
-    public static SalesInvoice Create(Guid tenantId, SalesInvoiceDraft draft, string actor, DateTimeOffset now, SalesInvoiceCalculator calculator)
+    public static SalesInvoice Create(Guid tenantId, SalesInvoiceDraft draft, string actor, DateTimeOffset now, SalesInvoiceCalculator calculator, bool isKsefRequired = true)
     {
         if (tenantId == Guid.Empty || string.IsNullOrWhiteSpace(actor) || actor.Length > 450) throw new ArgumentException("Nieprawidłowy tenant lub użytkownik.");
-        var invoice = new SalesInvoice { Id = Guid.NewGuid(), TenantId = tenantId, CreatedAt = now, CreatedBy = actor };
+        var invoice = new SalesInvoice { Id = Guid.NewGuid(), TenantId = tenantId, IsKsefRequired = isKsefRequired, CreatedAt = now.ToUniversalTime(), CreatedBy = actor };
         invoice.UpdateDraft(draft, actor, now, calculator);
         return invoice;
     }
 
-    public void FinalizeNumber(Guid approvalId, Guid reservationId, string number, string ksefNumber, string actor, DateTimeOffset now)
-    {
-        if (InvoiceNumber is not null)
-        {
-            if (FinalNumberReservationId == reservationId && InvoiceNumber == number && KsefNumber == ksefNumber) return;
-            throw new SalesInvoiceConflictException();
-        }
-        if (Status != SalesInvoiceStatus.Approved || _approvals.OrderBy(x => x.ApprovedRevision).LastOrDefault()?.Id != approvalId) throw new SalesInvoiceConflictException();
-        if (reservationId == Guid.Empty || string.IsNullOrWhiteSpace(number) || number.Length > 100 || string.IsNullOrWhiteSpace(ksefNumber) || ksefNumber.Length > 100 || string.IsNullOrWhiteSpace(actor) || actor.Length > 450) throw new ArgumentException("Nieprawidłowe dane finalizacji numeru.");
-        var revision = checked(Revision + 1);
-        FinalNumberReservationId = reservationId; InvoiceNumber = number; NormalizedInvoiceNumber = number.ToUpperInvariant(); KsefNumber = ksefNumber;
-        Revision = revision; UpdatedBy = actor; UpdatedAt = now;
-        // The issuing process, when implemented, owns the separate transition to Issued.
-    }
-
     public void UpdateDraft(SalesInvoiceDraft draft, string actor, DateTimeOffset now, SalesInvoiceCalculator calculator)
     {
-        if (Status != SalesInvoiceStatus.Draft) throw new SalesInvoiceConflictException();
+        if (DocumentStatus != DocumentStatus.Draft) throw new SalesInvoiceConflictException();
+        ApplyBusinessData(draft, actor, now, calculator);
+    }
+
+    private void ApplyBusinessData(SalesInvoiceDraft draft, string actor, DateTimeOffset now, SalesInvoiceCalculator calculator)
+    {
         if (string.IsNullOrWhiteSpace(actor) || actor.Length > 450) throw new ArgumentException("Nieprawidłowy użytkownik.");
+        var nextRevision = checked(Revision + 1);
         SalesInvoiceValidator.Validate(draft);
         var previous = Details is null ? null : ToDraft();
         var normalized = SalesInvoiceFa3Audit.Stamp(draft.Normalize(), previous, actor, now);
@@ -117,7 +112,7 @@ public sealed class SalesInvoice
         Fa3 = normalized.Fa3.Freeze();
         Currency = normalized.Currency; VatMethod = normalized.VatMethod; GlobalDiscount = normalized.GlobalDiscount;
         GlobalDiscountBasis = normalized.GlobalDiscountBasis; PdfLanguage = normalized.PdfLanguage; Notes = normalized.Notes;
-        UpdatedAt = now; UpdatedBy = actor; Revision = checked(Revision + 1);
+        UpdatedAt = now.ToUniversalTime(); UpdatedBy = actor; Revision = nextRevision;
         CalculationVersion = InvoiceCalculationResult.AlgorithmVersion; CalculationComplete = result.IsComplete;
         NetAmount = result.Net; VatAmount = result.Vat; GrossAmount = result.Gross; VatAmountPln = result.VatPln; GlobalDiscountAmount = result.GlobalDiscountAmount;
         SettlementAmounts = settlement;

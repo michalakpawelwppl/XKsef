@@ -194,6 +194,7 @@ public sealed class KsefCredentialPreferenceTests
         public int Writes { get; private set; }
         public Task<IReadOnlyList<TenantDto>> GetUserTenantsAsync(string userId, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<TenantDto>>(userId == User ? Active.Select(t => new TenantDto(t, "Tenant", "Admin")).ToArray() : []);
+        public Task<bool> GetDefaultIsKsefRequiredAsync(Guid tenantId, CancellationToken cancellationToken = default) => Task.FromResult(true);
         public Task<TaxEntity?> GetTaxEntityAsync(Guid tenantId, CancellationToken cancellationToken = default) => Task.FromResult<TaxEntity?>(Active.Contains(tenantId) ? new() { Nip = Nip } : null);
         public Task<Guid?> GetPreferredKsefCredentialIdAsync(Guid tenantId, string userId, CancellationToken cancellationToken = default)
         {

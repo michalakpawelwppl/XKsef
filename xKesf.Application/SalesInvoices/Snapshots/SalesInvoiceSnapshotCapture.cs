@@ -42,9 +42,9 @@ internal static class SalesInvoiceSnapshotCapture
     internal static SalesInvoiceApprovalSnapshot Capture(SalesInvoice invoice, Guid approvalId, string actor, DateTimeOffset now, InvoiceCalculationResult validatedCalculations)
     {
         var input = Input(invoice); var calculations = Calculations(invoice, validatedCalculations);
-        var metadata = new ApprovedSalesInvoiceMetadata((int)invoice.Status, Convert.ToBase64String(invoice.RowVersion), invoice.CreatedAt, invoice.UpdatedAt,
+        var metadata = new ApprovedSalesInvoiceMetadata((int)invoice.DocumentStatus, Convert.ToBase64String(invoice.RowVersion), invoice.CreatedAt, invoice.UpdatedAt,
             Array.AsReadOnly(invoice.ExchangeRates.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).Select(x => new ApprovedExchangeRateHistory(Copy<ApprovedExchangeRate>(x.Data), x.IsCurrent, x.CreatedAt, x.CreatedBy)).ToArray()),
-            Array.AsReadOnly(Array.Empty<ApprovedSalesInvoiceIssue>()), invoice.InvoiceNumber, invoice.KsefNumber, invoice.FinalNumberReservationId);
+            Array.AsReadOnly(Array.Empty<ApprovedSalesInvoiceIssue>()), invoice.InvoiceNumber, invoice.KsefNumber, invoice.FinalNumberReservationId, invoice.IsKsefRequired);
         return new(invoice.TenantId, invoice.Id, approvalId, invoice.Revision, actor, now, invoice.ModelVersion, invoice.CalculationVersion,
             ProjectionVersion, RulesVersion, input, calculations, SalesInvoiceSnapshotDisclosure.Create(input, calculations), metadata);
     }

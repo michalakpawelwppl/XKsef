@@ -3,7 +3,7 @@ using xKsef.Domain.SalesInvoices;
 namespace xKsef.Application.SalesInvoices;
 
 public sealed record SalesInvoiceListPage(IReadOnlyList<SalesInvoiceListItem> Items, int TotalCount, int Page, int PageSize);
-public sealed record SalesInvoiceListItem(Guid Id, SalesInvoiceStatus Status, DateOnly? PlannedIssueDate, string Currency, decimal? NetAmount, decimal? VatAmount, decimal? GrossAmount, DateTimeOffset UpdatedAt, int Revision);
+public sealed record SalesInvoiceListItem(Guid Id, DocumentStatus DocumentStatus, DateOnly? PlannedIssueDate, string Currency, decimal? NetAmount, decimal? VatAmount, decimal? GrossAmount, DateTimeOffset UpdatedAt, int Revision);
 
 public interface ISalesInvoiceRepository
 {

@@ -106,7 +106,7 @@ public sealed class SalesInvoiceFa3Tests
         Assert.Equal(1, invoice.Revision); Assert.Null(invoice.GrossAmount);
         Assert.Contains(new SalesInvoiceIssuanceValidator(new()).Validate(invoice).Errors, x => x.Code == "QualificationUnresolved");
         Assert.Throws<SalesInvoiceValidationException>(() => invoice.Approve(invoice.Revision, "user", Now, "{}"));
-        Assert.Equal(SalesInvoiceStatus.Draft, invoice.Status); Assert.Empty(invoice.Approvals);
+        Assert.Equal(DocumentStatus.Draft, invoice.DocumentStatus); Assert.Empty(invoice.Approvals);
     }
 
     [Fact]

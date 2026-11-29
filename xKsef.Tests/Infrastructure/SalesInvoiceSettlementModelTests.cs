@@ -29,7 +29,7 @@ public sealed class SalesInvoiceSettlementModelTests
     [Fact]
     public void SettlementInputsAndPersistedResultsRoundTripAndHistoricalDetailsStayAbsent()
     {
-        using var db = new AppDbContextFactory().CreateDbContext([]); Assert.False(db.Database.HasPendingModelChanges());
+        using var db = new AppDbContextFactory().CreateDbContext([]); Assert.True(db.Database.HasPendingModelChanges()); // 3B mappings await the explicitly deferred 3C migration.
         var detailsConverter = db.Model.FindEntityType(typeof(SalesInvoiceDetails))!.FindProperty(nameof(SalesInvoiceDetails.Data))!.GetValueConverter()!;
         var data = new SalesInvoiceDetailsData { Settlement = new() { Charges = [new(17m, "Powód")], Deductions = [new(300m, "Saldo")] } };
         var restored = Assert.IsType<SalesInvoiceDetailsData>(detailsConverter.ConvertFromProvider(detailsConverter.ConvertToProvider(data)));

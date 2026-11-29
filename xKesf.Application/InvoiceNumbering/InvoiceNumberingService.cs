@@ -6,7 +6,7 @@ using NumberSeries = xKsef.Domain.InvoiceNumberSeries.InvoiceNumberSeries;
 
 namespace xKsef.Application.InvoiceNumbering;
 
-public sealed record ReserveInvoiceNumberCommand(Guid InvoiceId, Guid ApprovalId, Guid OperationId, string InvoiceVersion);
+public sealed record ReserveInvoiceNumberCommand(Guid InvoiceId, Guid ApprovalId, Guid OperationId, string InvoiceVersion, OnlineRetryPermission? Retry = null);
 public sealed record InvoiceNumberReservationResult(Guid Id, Guid InvoiceId, Guid ApprovalId, Guid OperationId, Guid SeriesId, int Period, long NumericValue, string FullNumber, DateOnly IssueDate, InvoiceNumberReservationState State, string Decision, string Version);
 
 public interface IInvoiceIssuanceOutcomeSource
@@ -52,9 +52,9 @@ public sealed class InvoiceNumberingService(IInvoiceNumberingRepository reposito
                 return existing;
             }
             var invoice = await repository.GetInvoiceAsync(tenant, command.InvoiceId, ct) ?? throw new KeyNotFoundException();
-            if (invoice.Status != SalesInvoiceStatus.Approved || invoice.InvoiceNumber is not null || !invoice.RowVersion.SequenceEqual(Version(command.InvoiceVersion))) throw Conflict("InvoiceVersionConflict", "Faktura nie jest aktualnym zatwierdzonym dokumentem bez numeru ostatecznego.");
-            var approval = invoice.Approvals.OrderBy(x => x.ApprovedRevision).LastOrDefault();
-            if (approval?.Id != command.ApprovalId || approval.ApprovedRevision != invoice.Revision) throw Conflict("ApprovalConflict", "Rezerwacja wymaga bieżącej zatwierdzonej rewizji.");
+            if (invoice.DocumentStatus != DocumentStatus.Approved || invoice.InvoiceNumber is not null || !invoice.RowVersion.SequenceEqual(Version(command.InvoiceVersion))) throw Conflict("InvoiceVersionConflict", "Faktura nie jest aktualnym zatwierdzonym dokumentem bez numeru ostatecznego.");
+            var approval = invoice.Approvals.SingleOrDefault(x => x.Id == invoice.CurrentApprovalId);
+            if (approval?.Id != command.ApprovalId) throw Conflict("ApprovalConflict", "Rezerwacja wymaga bieżącej zatwierdzonej rewizji.");
             var snapshot = snapshots.Read(approval);
             if (invoice.NumberSeriesId is not { } seriesId || snapshot.Input?.NumberSeriesId != seriesId || snapshot.Input?.PlannedIssueDate != invoice.PlannedIssueDate || invoice.PlannedIssueDate is not { } issueDate)
                 throw Conflict("ApprovalConflict", "Seria i data muszą pochodzić z zatwierdzonego dokumentu.");
@@ -96,6 +96,7 @@ public sealed class InvoiceNumberingService(IInvoiceNumberingRepository reposito
             }
             var reservation = new InvoiceNumberReservation(tenant, invoice.Id, approval.Id, approval.ApprovedRevision, command.InvoiceVersion, seriesId, series.Revision, period, chosen.Value,
                 InvoiceNumberFormat.Render(series.Configuration, chosen.Value, issueDate), issueDate, command.OperationId, actor, clock.GetUtcNow(), decision);
+            invoice.BeginOnline(reservation, actor, clock.GetUtcNow(), command.Retry);
             repository.AddReservation(reservation); return reservation;
         }, cancellationToken));
 
@@ -103,6 +104,9 @@ public sealed class InvoiceNumberingService(IInvoiceNumberingRepository reposito
         => Result(await ExecuteAsync(tenant, actor, async ct =>
         {
             var reservation = await LoadAsync(tenant, invoice, operation, ct);
+            reservation.ValidateBlock(actor, reason);
+            var document = await repository.GetInvoiceAsync(tenant, invoice, ct) ?? throw new KeyNotFoundException();
+            document.MarkUncertain(operation, actor, clock.GetUtcNow());
             reservation.Block(actor, clock.GetUtcNow(), reason); return reservation;
         }, cancellationToken));
 
@@ -116,12 +120,11 @@ public sealed class InvoiceNumberingService(IInvoiceNumberingRepository reposito
         {
             var reservation = await LoadAsync(tenant, invoiceId, operation, ct);
             var outcome = await outcomes.GetVerifiedOutcomeAsync(tenant, operation, ct) ?? throw Conflict("OutcomeUnavailable", "Brak wiarygodnego potwierdzenia wyniku wystawienia. Numer pozostaje zajęty.");
+            reservation.ValidateResolution(outcome, finalize, actor);
+            var invoice = await repository.GetInvoiceAsync(tenant, invoiceId, ct) ?? throw new KeyNotFoundException();
+            if (reservation.State is not (InvoiceNumberReservationState.Finalized or InvoiceNumberReservationState.Released))
+                invoice.ConfirmOutcome(outcome, actor, clock.GetUtcNow());
             reservation.Resolve(outcome, finalize, actor, clock.GetUtcNow());
-            if (finalize)
-            {
-                var invoice = await repository.GetInvoiceAsync(tenant, invoiceId, ct) ?? throw new KeyNotFoundException();
-                invoice.FinalizeNumber(reservation.ApprovalId, reservation.Id, reservation.FullNumber, outcome.KsefNumber!, actor, clock.GetUtcNow());
-            }
             return reservation;
         }, cancellationToken));
 

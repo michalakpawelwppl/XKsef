@@ -9,7 +9,7 @@ public sealed class SalesInvoiceApprovalSnapshotWriter : ISalesInvoiceApprovalSn
     public string Write(SalesInvoice invoice, Guid approvalId, string approvedBy, DateTimeOffset approvedAt, InvoiceCalculationResult? validatedCalculations = null)
     {
         ArgumentNullException.ThrowIfNull(invoice);
-        if (invoice.Status != SalesInvoiceStatus.Draft || approvalId == Guid.Empty || string.IsNullOrWhiteSpace(approvedBy))
+        if (invoice.DocumentStatus != DocumentStatus.Draft || approvalId == Guid.Empty || string.IsNullOrWhiteSpace(approvedBy))
             throw new SalesInvoiceApprovalSnapshotException("SnapshotIdentityMismatch", "Nieprawidłowe dane zatwierdzenia snapshotu.");
         if (invoice.References.Count != 0) throw new SalesInvoiceApprovalSnapshotException("SnapshotReferencesUnsupported", "Zwykła faktura VAT nie obsługuje jeszcze powiązań korekt i zaliczek.");
         // Production passes the exact result already checked by issuance validation; direct callers are validated here.
@@ -33,6 +33,7 @@ public static class ApprovedSalesInvoiceComparison
     public static bool Matches(SalesInvoice invoice, SalesInvoiceApprovalSnapshot document)
     {
         if (document.TenantId != invoice.TenantId || document.InvoiceId != invoice.Id) return false;
+        if (document.Metadata?.IsKsefRequired is { } required && required != invoice.IsKsefRequired) return false;
         // The aggregate stores the discount input, not its exact calculated amount. Its input is compared below;
         // the applied amount is captured from validated inputs and must never be recomputed during numbering.
         var persisted = document.Calculations is { Lines: not null } c

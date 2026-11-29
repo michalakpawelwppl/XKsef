@@ -55,7 +55,7 @@ public sealed partial class BrowserAuthenticationTests
         Assert.Equal(updated.Id, Assert.Single((await list.Content.ReadFromJsonAsync<InvoiceNumberSeriesDto[]>())!).Id);
         using var invoiceRead = await browser.SendAsync(HttpMethod.Get, $"/api/sales-invoices/{invoice.Id}", tenantId: tenant);
         var unchanged = (await invoiceRead.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
-        Assert.Equal(invoice.Version, unchanged.Version); Assert.Equal(invoice.Status, unchanged.Status);
+        Assert.Equal(invoice.Version, unchanged.Version); Assert.Equal(invoice.DocumentStatus, unchanged.DocumentStatus);
         using var scope = f.Scope(); Assert.False(await scope.ServiceProvider.GetRequiredService<AppDbContext>().Invoices.AnyAsync(x => x.TenantId == tenant));
     }
 

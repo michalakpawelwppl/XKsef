@@ -66,6 +66,9 @@ public sealed class TenantService : ITenantService
             .Join(_dbContext.Tenants.Where(t => t.IsActive), ut => ut.TenantId, t => t.Id, (ut, t) => new TenantDto(t.Id, t.Name, ut.Role))
             .ToListAsync(cancellationToken);
     }
+    public async Task<bool> GetDefaultIsKsefRequiredAsync(Guid tenantId, CancellationToken cancellationToken = default)
+        => await _dbContext.Tenants.Where(x => x.Id == tenantId && x.IsActive).Select(x => (bool?)x.DefaultIsKsefRequired).SingleOrDefaultAsync(cancellationToken) ?? throw new KeyNotFoundException();
+
     public async Task<TaxEntity?> GetTaxEntityAsync(Guid tenantId, CancellationToken cancellationToken = default)
     {
         if (tenantId == Guid.Empty)
