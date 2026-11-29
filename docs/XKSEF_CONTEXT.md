@@ -1,6 +1,6 @@
 # xKsef — kontekst techniczny projektu
 
-Aktualizacja po etapie 2: 29.11.2026. Gałąź `master`, HEAD przed aktualizacją `ac445325ee709f4647ae15d35c927c450622b4e0`. Commit etapu 1 zmienił tylko dokumentację; stan kodu pozostaje zgodny z analizowanym `760aa4a5f099c9e1290b1e819532c1aca9594e3a`.
+Aktualizacja etapu 3, pakiet 3A: 29.11.2026. Gałąź master, HEAD przed aktualizacją 7f37443bfaf52738b9950ab79220f66905eec6ad. Commity etapów 1–2 dotyczyły dokumentacji; stan kodu pozostaje zgodny z analizowanym 760aa4a5f099c9e1290b1e819532c1aca9594e3a. Dokumentacja 3A przygotowana, oczekuje na akceptację użytkownika i commit; nie wykonano commita 3A.
 
 Obecność implementacji lub testów nie oznacza potwierdzenia działania produkcyjnego, zgodności podatkowej ani przejścia testów podczas tej aktualizacji.
 
@@ -9,7 +9,7 @@ Obecność implementacji lub testów nie oznacza potwierdzenia działania produk
 xKsef jest wielodostępową aplikacją .NET 10 do integracji z KSeF. Istnieją klienci WPF i React, API, odczyt/import faktur, kartoteka kontrahentów i backend projektów standardowych faktur sprzedaży.
 
 - Kod, kontrakty, konfiguracje EF i migracje opisują obecną implementację.
-- [SalesInvoiceFunctionalSpecification.md](SalesInvoiceFunctionalSpecification.md), wersja 2.1 z 29.11.2026, zachowuje wymagania v2.0 i dodaje 24 zaakceptowane decyzje etapu 2 (§26, numery 2.1–2.24). Nowe decyzje mają pierwszeństwo w rozstrzygniętych kwestiach; w pozostałym zakresie sekcje 20–24 przeważają nad starszymi zapisami.
+- [SalesInvoiceFunctionalSpecification.md](SalesInvoiceFunctionalSpecification.md), wersja 2.2 z 29.11.2026, zachowuje wymagania v2.0 i 24 decyzje etapu 2 (§26); dodaje 71 zaakceptowanych decyzji etapu 3 (§27, podetapy 3.1–3.9). W zmienionych kwestiach pierwszeństwo mają decyzje etapu 3, następnie etapu 2, a w pozostałym zakresie sekcje 20–24 przed starszymi zapisami. Są to wymagania docelowe, nie opis wykonanej implementacji.
 - [SalesInvoiceImplementationPlan.md](SalesInvoiceImplementationPlan.md) określa zaakceptowaną kolejność 17 etapów; nie zmienia wymagań.
 - Starsze analizy i [SALES_INVOICE_STAGE1.md](SALES_INVOICE_STAGE1.md) są materiałami historycznymi. Ich opisy braków i wyniki testów wymagają odniesienia do daty i HEAD.
 - FA(3), przepisy i zasady KSeF wymagają niezależnej weryfikacji przed odpowiednimi etapami. Specyfikacja funkcjonalna nie potwierdza zgodności prawnej.
@@ -101,7 +101,7 @@ Ograniczenia:
 - Cofnięcie zatwierdzenia jest blokowane po każdej rezerwacji, także zwolnionej; wymaga dostosowania do odrzucenia online.
 - Brak lease edycji, trwałej kolejki wystawiania i pełnej obsługi nieznanego wyniku. Pobieranie historii numerów i serializacja operacji całego tenanta wymagają późniejszych pomiarów wydajności.
 
-## 8. Obliczenia i rozbieżności ze specyfikacją v2.1
+## 8. Obliczenia i rozbieżności ze specyfikacją v2.2
 
 `SalesInvoiceCalculator` i `FinancialMath` używają decimal, dokładnych operacji wspartych BigInteger, kontroli utraty precyzji, AwayFromZero i największych reszt. ExactDecimal i snapshoty zachowują liczby jako dokładne teksty dziesiętne. SQL: ilość decimal(22,6), cena decimal(22,8), kwoty decimal(18,2), kurs decimal(28,12).
 
@@ -145,7 +145,7 @@ Brak generatora XML sprzedaży z agregatu, uruchomieniowej walidacji jego ekspor
 
 ## 11. Aktualny etap i testy
 
-Etap 1 zakończony: dokumentacja w commicie ac44532; przesłanie do GitHub potwierdził użytkownik. Etap 2 zakończony po niniejszej aktualizacji dokumentacji: zapisano wszystkie 24 zaakceptowane decyzje techniczne. Następne zadanie to etap 3 — dostosowanie modelu domenowego, statusów i kontraktów API — do rozpoczęcia dopiero po zleceniu użytkownika. Backend Draft/Approved, snapshoty i numeracja istnieją, ale nie oznacza to ukończenia modelu/kalkulatora aktualnej specyfikacji. W tym zadaniu nie zmieniono kodu ani baz i nie rozpoczęto etapu 3.
+Etapy 1 i 2 zakończone: dokumentacja odpowiednio w commitach ac44532 i 7f37443. Etap 3 — dostosowanie modelu domenowego, statusów i kontraktów — jest w trakcie realizacji. Projektowanie techniczne etapu 3 zakończono; wszystkie 71 decyzji zapisano w specyfikacji 2.2. Pakiet 3A: dokumentacja przygotowana, oczekuje na akceptację użytkownika i commit. Pakiety 3B–3F nie rozpoczęły się. Następny po odbiorze 3A jest 3B; nie rozpoczynać go w ramach zadania 3A. Backend Draft/Approved, snapshoty i numeracja istnieją, ale nie oznacza to ukończenia nowego modelu ani kalkulatora. W pakiecie 3A nie zmieniono kodu, testów ani bazy danych.
 
 Kolejność wskazuje plan 17 etapów. Pierwszeństwo mają faktury standardowe; VAT marża to etap 16, korekty/zaliczki/rozliczeniowe etap 17. Techniczna naprawa offline z etapu 15 nie jest fakturą korygującą etapu 17.
 
@@ -163,21 +163,37 @@ Wcześniej ustalony wynik bazowy przed implementacją (nie nowy przebieg tej akt
 
 W przebiegu bazowym 0 niepowodzeń i 0 pominięć runnera; 7 live wyłączono z zakresu (2 rzeczywiste GUS i 5 E2E korzystających z roboczej bazy). Kompilacje .NET i React/TypeScript przeszły z opisanymi wcześniej ostrzeżeniami. Baza dotyczy kodu 760aa4a, nie dowodzi zgodności z nowymi decyzjami. Podczas niniejszej aktualizacji nie uruchamiano testów, kompilacji ani usług.
 
-### Uzgodniony cel techniczny — jeszcze nie implementacja
+### Projektowanie etapu 3 i kolejność pakietów
 
-Pełna treść [24 decyzji](SalesInvoiceFunctionalSpecification.md#26-zaakceptowane-decyzje-techniczne-etapu-2) oraz ich [mapa etapów](SalesInvoiceImplementationPlan.md#4-mapa-decyzji-etapu-2) są nadrzędne wobec dawnych rekomendacji. Nie uzgadniać ponownie zaakceptowanych wariantów.
+Szczegóły określają [specyfikacja 2.2 — §27](SalesInvoiceFunctionalSpecification.md#27-zaakceptowane-decyzje-projektowe-etapu-3), wcześniejsze [24 decyzje etapu 2](SalesInvoiceFunctionalSpecification.md#26-zaakceptowane-decyzje-techniczne-etapu-2) oraz [plan pakietów i mapa decyzji](SalesInvoiceImplementationPlan.md#6-pakiety-realizacyjne-etapu-3). Nie uzgadniać ponownie zaakceptowanych wariantów; nie przedstawiać ich jako wdrożonych.
 
-- 2.1–2.2: wariant B dla usuwania wyłącznie zweryfikowanych testowych własnych faktur i dzieci, po kopii, analizie zależności i potwierdzeniu zakresu; zachować inne dane, historię migracji, realne dokumenty/numery i analizować liczniki. Nowe migracje; wersja kalkulatora zachowana, brak automatycznego przeliczania wystawionej historii. Teraz żadnych operacji danych.
-- 2.3–2.4 i 2.13: niezależne DocumentStatus, nullable KsefStatus/InvoiceIssueMode i IsKsefRequired. Nowy Draft z oboma polami nullable null. Nieznany wynik to Processing + trwała operacja, ewentualnie ActionRequired z blokadami, bez Unknown. Potwierdzone odrzucenie online z tymczasowym numerem: Approved/Rejected, zwolnienie rezerwacji, dopiero „Popraw fakturę” → Draft, bez automatycznego retry treści.
-- 2.5–2.9: walidacja integralności oddzielona od biznesowej, częściowe wyniki/null bez pozornych końcowych sum. Błędny rabat globalny zachowany, pozycje oznaczone jako przed nim; najbliższa osiągalna kwota tylko po akceptacji. Kalkulatory backend/frontend z dokładną arytmetyką, preferowane decimal.js po weryfikacji; ExactDecimal, wspólne JSON testowe i nadrzędny backend. Atomowy zapis wejścia/wyników i wersji, bez przeliczenia przy odczycie.
-- 2.10–2.12: model mieszany SQL/relacje/typowany JSON bez nieuzasadnionego przenoszenia JSON do tabel. Selektywne wersjonowanie historii bez uniwersalnego silnika wszystkich wersji. Pełne GET/PUT dokumentu, osobne pliki i operacje biznesowe, proste DTO list, historia/szczegóły wysyłki na żądanie; autosave całego dokumentu.
-- 2.14–2.16: informacyjne ostrzeżenia nie zatrzymują automatu; nowe wymagające akceptacji zatrzymują i powiadamiają. Zbiorcza akceptacja kodów/parametrów w snapshocie, bez osobnej tabeli. Selektywna historia operacji ręcznych/automatycznych, nie każdego zapisu Draft; pełne przed/po dozwolonej edycji OutsideKsef, odrębna historia wysyłki.
-- 2.17 i 2.24: React generuje trwałe GUID pozycji i faktury przed zapisem; otwarcie formularza nie tworzy rekordu. Kolejność niezależna od ID, kopie mają nowe ID, backend kontroluje własność/unikalność i generuje ID dokumentów tworzonych bez React.
-- 2.18–2.19: ostatecznie wariant B, niezależne uprawnienia operacyjne per tenant; wcześniejsze grupy uprawnień wycofane, bez pełnego UI administracji. Rozdzielone struktury wewnętrzne/publiczne i dedykowane jawne modele XML/PDF, nie samo filtrowanie flagi; testy nieujawniania danych marży.
-- 2.20–2.21: zapisać zatwierdzającego, użyć jego aktualnego ważnego źródła dla tenanta bez trwałego związania z certyfikatem/tokenem i bez zastępowania użytkownika. Weryfikować xKsef/KSeF. Odbiorcy: zatwierdzający, dodatkowi tenantowi, po utracie dostępu administratorzy; deduplikacja, brak nadawania praw powiadomieniem. Szczegóły w etapie 14; praca CredentialService bez sesji Windows nadal niepotwierdzona.
-- 2.22–2.23: blokada licznika zamiast tenanta, wspólna dla współdzielonego licznika, brak transakcji SQL podczas HTTP. Nieznany wynik blokuje dalsze numery tego licznika, nie innych. Trwałe OperationId biznesowe odporne na restart/wiele instancji; ten sam ID z innymi danymi odrzucany. Zwykły zapis Draft nadal z kontrolą wersji.
+| Pakiet | Zakres | Stan |
+|---|---|---|
+| 3A | Dokumentacja: specyfikacja 2.2, plan i kontekst | Przygotowana; oczekuje na akceptację użytkownika i commit |
+| 3B | Model domenowy, statusy, przejścia, podstawowe kontrakty i testy domenowe | Nierozpoczęty; następny po odbiorze 3A |
+| 3C | Persystencja, historia, snapshoty, migracje i testy | Nierozpoczęty |
+| 3D | Idempotencja, współbieżność, atomowość i testy | Nierozpoczęty |
+| 3E | Uprawnienia, serwisy aplikacyjne, API i testy | Nierozpoczęty |
+| 3F | Pełna regresja, zgodność, bezpieczeństwo i odbiór etapu | Nierozpoczęty |
 
-Pozostają otwarte bramki: dokładne przejścia/kontrakt tworzenia etapu 3, bezpieczna procedura migracji/usunięcia wyłącznie testowych danych, wykonalność i zgodność algorytmów/alokacji, przydatność decimal.js, precyzja kursów/XML, mapowanie FA(3)/UU_ID, prawo trybów i napraw offline, CredentialService po restarcie, załączniki (bezpieczeństwo, limity, retencja, dostęp), szczegóły ról/MPP, kalendarze, przyczyna ręcznego kursu, domyślne sekcje kopiowania i przyszłe rozrachunki. Pozostałe otwarte kwestie analiz zachowują ważność; nie traktować akceptacji wariantu jako rozstrzygnięcia wykonalności lub prawa.
+Docelowo obowiązują niezależne statusy i IsKsefRequired, kontrolowane przejścia agregatu, niezmienność wystawionych dokumentów oraz szczególne reguły OutsideKsef i napraw offline. Cofnięcie zatwierdzenia zachowuje historię; ponowienie bez edycji po potwierdzonym odrzuceniu dopuszcza wyłącznie wskazane wyjątki techniczne (3.1.12). Błędy merytoryczne i nierozpoznane wymagają powrotu do Draft. Wynik nieznany wymaga uzgodnienia trwałej operacji, nie nowej wysyłki ani zwolnienia numeru. ActionRequired zawiera wiele ustrukturyzowanych przyczyn; jego wznowienie ma określone ograniczenia. Akceptacja KSeF jest końcowa, pobranie UPO jest osobnym procesem.
+
+Projekt rozdziela agregat biznesowy, czysty kalkulator, wspólną walidację, wersjonowane snapshoty i historię operacji. Kontrakty obejmują pełne GET/PUT, RowVersion, ExactDecimal, ProblemDetails i allowedActions. Role z nadpisaniami Inherit/Allow/Deny realizują niezależne uprawnienia operacyjne; read jest warunkiem korzystania z pozostałych. Operacje mają trwałe tenantowe OperationId, znormalizowany hash danych i kontrolowany replay. Nowe migracje zachowują historię; ewentualne usuwanie wyłącznie zweryfikowanych testowych danych odbywa się przez migrację EF Core po wymaganych zabezpieczeniach, bez odrębnego skryptu SQL. Te uzgodnienia nie oznaczają ich implementacji w obecnym kodzie.
+
+Etap 3 obejmuje tylko potrzebne fundamenty, bez nieużywanych modeli i atrap przyszłych procesów. Kalkulator pozostaje w etapie 4, kartoteki w 5–6, formularz i autosave/lease w 7–10, XML/XSD/PDF w 11, wystawianie/kolejka/offline w 12–15. Projektowane listy serwerowe, zaznaczenie między stronami, trwałe zestawy i operacje zbiorcze realizować z odpowiednimi późniejszymi funkcjami; nie dopisywać ich UI w 3A ani automatycznie do etapu 3. Po każdym pakiecie weryfikacja, właściwe testy (bez testów aplikacji w 3A), raport i commit po akceptacji; niewielkie konieczne przesunięcia zakresu najpierw przedstawić z uzasadnieniem.
+
+### Nadal otwarte bramki
+
+Zakończenie projektowania nie stanowi dowodu wykonalności ani zgodności prawnej. Macierz statusów i docelowe kontrakty są uzgodnione, lecz wymagają implementacji i testów. Nadal otwarte pozostają:
+
+- Prawna dopuszczalność edycji/anulowania OutsideKsef i późniejszej wysyłki, w tym moment zmiany IsKsefRequired; szczegółowe granice korekty technicznej offline, terminy/QR i reguły trybów.
+- Obsługa niepewnych wyników: weryfikacja API KSeF/SDK i mechanizmów uzgadniania; brak zgody na automatyczne ponowienie przy wyniku nieznanym.
+- Dopuszczalność i dokładność algorytmów VAT, wykonalność alokacji globalnego rabatu przy mieszanych metodach, decimal.js, precyzja kursów/XML i ograniczenia FA(3), mapowanie UU_ID.
+- Automatyczne wystawianie bez zalogowanego użytkownika, dostępność CredentialService, DPAPI CurrentUser i certyfikatów po restarcie, bezpieczeństwo i model uruchamiania usług oraz konfiguracja powiadomień. Nie zmieniać ochrony poświadczeń ani architektury bez osobnej zgody.
+- Generowanie roboczych i historycznych PDF; migracja istniejących danych i snapshotów zatwierdzeń, bezpieczna identyfikacja i procedura ewentualnego usunięcia wyłącznie testowych danych, analiza zależności, kopia i weryfikacja liczników.
+- Docelowy magazyn załączników, bezpieczeństwo, limity, retencja i dostęp; szczegóły ról podmiotów/MPP, kalendarze, przyczyna ręcznego kursu, domyślne sekcje kopiowania i przyszłe rozrachunki; dalsza analiza marży oraz kolejnych typów.
+
+Pozostałe nierozstrzygnięte kwestie specyfikacji i historycznych analiz zachowują ważność. Samo wymienienie bramki lub akceptacja kierunku nie zamyka jej.
 
 ## 12. Zasady dalszej pracy
 

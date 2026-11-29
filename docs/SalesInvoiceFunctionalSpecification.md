@@ -1,8 +1,8 @@
 # xKsef — specyfikacja funkcjonalna faktur sprzedaży
 
-Wersja 2.1 — 2026-11-29. Zakres: uzgodnienia funkcjonalne; przed implementacją wymagana weryfikacja FA(3), prawa i istniejącego kodu. Pierwszy obsługiwany typ: faktura podstawowa. Korekty, zaliczki i rozliczenia stanowią dalsze rozszerzenia.
+Wersja 2.2 — 2026-11-29. Zakres: uzgodnienia funkcjonalne; przed implementacją wymagana weryfikacja FA(3), prawa i istniejącego kodu. Pierwszy obsługiwany typ: faktura podstawowa. Korekty, zaliczki i rozliczenia stanowią dalsze rozszerzenia.
 
-Wersja 2.1 zachowuje wymagania v2.0 i włącza 24 zaakceptowane decyzje techniczne etapu 2 w rozdziale 26 (numery 2.1–2.24). Decyzje te mają pierwszeństwo w rozstrzygniętych kwestiach; pozostałe wymagania i bramki prawne pozostają w mocy. Opisują rozwiązanie docelowe, nie stan już zaimplementowanego kodu.
+Wersja 2.2 zachowuje wcześniejsze wymagania i 24 decyzje etapu 2 (§26), dodając 71 zaakceptowanych decyzji etapu 3 (§27, podetapy 3.1–3.9). Nowe decyzje mają pierwszeństwo w zmienionych kwestiach, następnie decyzje etapu 2, a w pozostałym zakresie §20–24 przed starszymi zapisami. Projektowanie techniczne etapu 3 zakończono; to model docelowy, nie implementacja. Pakiet 3A przygotowuje dokumentację do akceptacji i commita; 3B–3F nie rozpoczęto. Otwarte bramki prawne i techniczne pozostają w mocy.
 
 ## 1. Formularz
 - Osobna strona React, stały nagłówek, menu i dolny pasek operacji; przewijana treść.
@@ -63,18 +63,18 @@ Wersja 2.1 zachowuje wymagania v2.0 i włącza 24 zaakceptowane decyzje technicz
 
 ## 9. Statusy i wystawianie
 - DocumentStatus: Draft (projekt), Approved (zatwierdzona), Issued (wystawiona), Cancelled (anulowana).
-- Niezależny nullable KsefStatus: NotRequired, Pending, Processing, Accepted, Rejected, ActionRequired; niezależne nullable InvoiceIssueMode i logiczne IsKsefRequired (2.3). Nowy Draft ma KsefStatus=null i InvoiceIssueMode=null. Status dokumentu nie przesądza o prawnej dacie wystawienia; kombinacje i przejścia zostaną określone w etapie 3.
-- Draft bez numeru i wysyłki. Approved bez numeru do planowanego dnia; cofnięcie zatwierdzenia umożliwia edycję.
+- Niezależny nullable KsefStatus: NotRequired, Pending, Processing, Accepted, Rejected, ActionRequired; niezależne nullable InvoiceIssueMode i logiczne IsKsefRequired (2.3, 3.1.1–3.1.15). Nowy Draft ma KsefStatus=null i InvoiceIssueMode=null. Status dokumentu nie przesądza o prawnej dacie wystawienia; przejścia określają decyzje 3.1.
+- Draft bez ostatecznego numeru i wysyłki. IsKsefRequired domyślnie z tenanta (nowy tenant true), bez aktualizacji istniejących dokumentów po zmianie ustawienia. Zatwierdzenie: Approved/Pending/null przy obowiązku KSeF lub Approved/NotRequired/null bez niego, bez finalnych numerów (3.1.1–3.1.2). Cofnięcie według 3.1.9 przywraca Draft/null/null, zachowuje historię i wycofuje oczekujące zadania.
 - Online preferowany; pozostałe tryby zgodnie z sekcją 23. System proponuje tryb, waliduje i audytuje decyzję. Automatyczny online domyślny, opcjonalny ręczny. Harmonogram per tenant, domyślnie 08:00, w planowanym dniu.
 - Kolejność: planowana data, czas zatwierdzenia, ID; ręczne wystawienie może wyprzedzić kolejkę.
 - Automatyczne przejście online→offline wyłącznie po analizie i ponowieniach, z opt-in tenanta (domyślnie wyłączone). Gdy wyłączone, ponawiać online w tym samym dniu; po końcu dnia ActionRequired, bez automatycznego wystawienia następnego dnia ze starą datą. Offline obowiązkowe automatyczne ponowienia rejestracji.
 - Jeden przycisk Wystaw. Dziś: natychmiastowy proces. Przyszłość: jeden dialog z datą, informacją o rozpoczęciu wystawiania i nadawania numeru w tym dniu oraz warunkową informacją o próbie wysyłki do KSeF. Trzy przyciski: Anuluj (bez zmian), Wystaw z datą bieżącą (zmiana daty, przeliczenie i walidacja), Zatwierdź wystawienie z datą przyszłą (zapis Approved, bez numeru i wysyłki). Bez osobnego przycisku zatwierdzania na formularzu.
-- Zapisz projekt oraz Zapisz i zamknij zapisują Draft. Wystawienie/zatwierdzenie nie wymaga wcześniejszego ręcznego zapisu.
+- Zapisz projekt oraz Zapisz i zamknij zapisują Draft. Wystawienie/zatwierdzenie nie wymaga wcześniejszego ręcznego zapisu. Każde wystawienie przechodzi przez Approved i snapshot zatwierdzenia; natychmiastowe wymaga prawa wystawiania, bez dodatkowego prawa zatwierdzania do przyszłego wystawienia (3.1.3). Operacje połączone wymagają także praw tworzenia/edycji; nieudana walidacja przed zatwierdzeniem nie zapisuje automatycznie zmian (3.3.6).
 
 ## 10. Numeracja
 - Numer nigdy nie jest ręcznie edytowany. Aktywna seria domyślna per typ, możliwość wyboru innej aktywnej; jedna seria może współdzielić licznik wielu typów. Domyślnie FV dla podstawowych/zaliczkowych/rozliczeniowych, FK dla korekt.
 - Nazwa/prefiks, format i liczba cyfr, reset roczny lub brak resetu, aktywność, numer początkowy domyślnie 1 (niezmienny po pierwszym użyciu w okresie). Zmiana formatu działa na przyszłość bez resetu i duplikatów, z historią. Użytej serii nie usuwać.
-- Online: rezerwacja tymczasowa, finalizacja po akceptacji KSeF; potwierdzone odrzucenie zwalnia rezerwację, nieznany wynik utrzymuje. Offline: numer nieodwracalnie użyty przy wystawieniu, ponowienia z tym samym numerem. Lokalnie bez KSeF: numer przy wystawieniu.
+- Nowa online: tymczasowa rezerwacja, podczas wysyłki Approved/Processing/Online; przyjęcie atomowo finalizuje rezerwację/numer, zapisuje numer KSeF i Issued/Accepted/Online (3.1.4). Odrzucenie zwalnia tylko tymczasową rezerwację, nieznany wynik ją utrzymuje. Offline: numer nieodwracalny przy wystawieniu, ponowienia z tym samym numerem (3.1.5). OutsideKsef/TotalFailure: numer finalny przy wystawieniu (3.1.6–3.1.7). Późniejsza wysyłka OutsideKsef nie zwalnia finalnego numeru nawet po odrzuceniu (3.1.8).
 - Ostrzeżenie przy dacie wcześniejszej niż ostatnia prawnie wystawiona faktura serii (uwzględnić nieodwracalnie użyte numery offline), bez bezwzględnego zakazu takiej daty. Nowe istotne ostrzeżenie chronologii w automacie wymaga decyzji użytkownika według 2.14–2.15.
 - Draft: swobodna zmiana serii; Approved: cofnięcie zatwierdzenia; podczas wysyłki blokada. Wyjątek dla edytowalnych lokalnych Issued opisany poniżej.
 
@@ -93,6 +93,7 @@ Wersja 2.1 zachowuje wymagania v2.0 i włącza 24 zaakceptowane decyzje technicz
 - **Warunek wdrożenia:** prawna dopuszczalność edycji, anulowania, zmiany daty/numeracji i późniejszej wysyłki, szczególnie gdy dokument przekazano nabywcy; offline jest nieedytowalna i nieanulowalna. Sam brak wysyłki nie dowodzi dopuszczalności. Nie wdrażać bez rozstrzygnięcia.
 
 ## 13. Walidacja
+- Wspólny wynik walidacji domeny/Application/API zawiera stabilny kod, poziom, komunikat i parametry, wskazanie pola lub LineId oraz wymóg akceptacji (3.2.3). Kontrakt błędów HTTP określa 3.3.5; błędy biznesowe Draft mogą towarzyszyć poprawnej odpowiedzi zapisu. Uprawnienia i współbieżność są weryfikowane odrębnie.
 - Na bieżąco, centralna lista błędów/ostrzeżeń/informacji z przejściem do pola, rozwinięciem sekcji i wskazaniem komórki. Bez czerwonych błędów na nietkniętym pustym formularzu i bez API per klawisz.
 - Draft może być niekompletny lub niepoprawny biznesowo, również z niepoprawną ilością lub rabatem; integralność, zakresy techniczne, bezpieczeństwo i kontrola wersji obowiązują. Poprawne pozycje zachowują wyniki, nieobliczalne wyniki mają null, bez częściowej sumy przedstawianej jako końcowa; CalculationComplete pozostaje (2.5–2.6). Approved wymaga walidacji możliwej w chwili zatwierdzenia z wyjątkiem przyszłego kursu z §21; wystawienie ponownej walidacji. Backend autorytatywny.
 - Ostrzeżenia akceptuje się zbiorczo, bez osobnych potwierdzeń i uzasadnień. Snapshot zatwierdzenia zachowuje kody i istotne parametry, nie sam tekst komunikatu (2.15). Walidator rozróżnia informacyjne i wymagające akceptacji: nowe informacyjne nie blokują automatu, wymagające akceptacji wstrzymują go i powodują powiadomienie/interwencję (2.14). Nowa istotna chronologia numeracji wymaga decyzji; sama zmiana kartoteki przy zatwierdzonym snapshocie nie blokuje. Przyczyna ręcznego kursu pozostaje osobnym zagadnieniem do doprecyzowania.
@@ -100,7 +101,7 @@ Wersja 2.1 zachowuje wymagania v2.0 i włącza 24 zaakceptowane decyzje technicz
 ## 14. Zapis, współbieżność i usuwanie
 - Autosave Draft oraz odrębnego projektu korekty technicznej po pierwszym ręcznym zapisie, debounce proponowane 5 s, tylko gdy wystąpiły zmiany, na serwerze, nie localStorage; zapis całego dokumentu biznesowego w jednym PUT z kontrolą wersji (2.12). Błąd nie usuwa danych formularza.
 - Blokada edycji między użytkownikami i kartami (lease, proponowane odnowienie 30 s, wygaśnięcie 120 s); inne sesje tylko odczyt. Utrata blokady uniemożliwia zapis, zachowuje lokalne dane. Niezależna kontrola wersji backendu.
-- Fizyczne usuwanie wyłącznie Draft, z potwierdzeniem i uprawnieniem; Approved po cofnięciu, Issued/Cancelled nigdy. Blokada innej sesji uniemożliwia usunięcie. Usunąć własne dzieci i załączniki, nie kartoteki. Bez kosza i wpływu na numerację.
+- Fizyczne usuwanie wyłącznie Draft, z potwierdzeniem, uprawnieniem i RowVersion; Approved po dozwolonym cofnięciu, Issued/Cancelled nigdy. Blokada innej sesji uniemożliwia usunięcie. Usunąć integralne dzieci projektu i kontrolowanie pliki, nie kartoteki/konfigurację numeracji; zachować historię biznesową i rejestr idempotencji (3.7.9). Bez kosza i wpływu na rzeczywiście wykorzystaną numerację. Powtórzenie OperationId tworzenia nie odtwarza usuniętego projektu (3.6.7).
 
 ## 15. Podgląd
 - PDF i roboczy XML również dla niezapisanego projektu, generowanie backendowe, osobne niemodalne okno, odświeżenie, druk/pobranie. Projekt z oznaczeniem „PROJEKT – FAKTURA NIEWYSTAWIONA”, bez faktycznego numeru, numeru KSeF i QR; podgląd nie zapisuje ani nie wysyła.
@@ -153,9 +154,12 @@ Wersja 2.1 zachowuje wymagania v2.0 i włącza 24 zaakceptowane decyzje technicz
 - Pliki dodawać/usuwać tylko w Draft; Approved po cofnięciu; Issued niezmienne nawet gdy edytowalne poza KSeF. Kopia zaawansowana pozwala wybrać konkretne pliki, domyślnie wyłączone, zachować widoczność i uprawnienia. Załącznik strukturalny FA(3): ręczny lub import XLSX/CSV, edytowalny, bez szablonów; sprawdzić uprawnienie i schemat. Kopia zaawansowana opcjonalna, domyślnie wyłączona, ponowna walidacja.
 
 ## 23. Tryby wystawienia, odrzucenia i kolejka — reguły nadrzędne
+- Późniejsza wysyłka OutsideKsef zachowuje Issued i finalny numer także po odrzuceniu; InvoiceIssueMode pozostaje OutsideKsef do akceptacji, tryb docelowy jest zapisany w operacji. Dopiero akceptacja zmienia tryb; zachować pierwotny w historii. Moment zmiany IsKsefRequired wymaga nadal analizy prawnej (3.1.8).
+- Offline24/OfflineMaintenance/OfflineFailure: jedna transakcja nadaje nieodwracalny numer, aktualizuje licznik, zapisuje Issued/Pending, tryb, snapshot wystawienia, pierwotny XML/hash, trwałe zadanie wysyłki i historię (3.1.5). TotalFailure jest odrębny: Issued/NotRequired/TotalFailure przy IsKsefRequired=true, finalny numer i snapshot/podstawa trybu, bez zadania wysyłki, edycji i anulowania; legalność pozostaje bramką (3.1.6).
+- ActionRequired zachowuje wiele ustrukturyzowanych przyczyn i polityki wznowienia (3.1.10–3.1.11). Automat wznawia planowane wystawienie online po ustaniu wszystkich przejściowych przyczyn i rewalidacji tylko w zaplanowanym dniu; nowa akceptacja ostrzeżeń, błędy biznesowe i upływ daty wymagają decyzji. Limit dnia nie dotyczy obowiązkowej wysyłki już wystawionych offline ani uzgadniania nieznanego wyniku; uzgadnianie nie jest ponowną wysyłką.
 - InvoiceIssueMode nullable i niezależny od obu statusów, nowy Draft bez trybu (2.3). Wartości: Online, Offline24, OfflineMaintenance, OfflineFailure, TotalFailure, OutsideKsef. Rozróżniać ogłoszoną awarię/niedostępność od błędu komunikacji. Terminy robocze do potwierdzenia: offline24 następny dzień roboczy, niedostępność następny roboczy po zakończeniu, awaria 7 dni roboczych po zakończeniu, awaria całkowita bez późniejszej wysyłki. Uwzględnić zmiany terminów wskutek kolejnych zdarzeń.
 - Offline wystawiona: zakaz edycji i anulowania (zastępuje wszystkie wcześniejsze odmienne ustalenia), obowiązkowa wysyłka tam gdzie wymagana. Zachować pierwotny XML i hash. Po odrzuceniu wyłącznie korekta techniczna zgodna z przepisami, nie merytoryczna; błędy merytoryczne obsługiwać fakturą korygującą po rejestracji pierwotnej. Zachować wersje XML i powiązania/hash. Szczegółowe warunki API i prawne zweryfikować.
-- Potwierdzone odrzucenie online z tymczasowym numerem: DocumentStatus=Approved, KsefStatus=Rejected, zwolnienie rezerwacji i zachowanie historii/przyczyny. Dopiero „Popraw fakturę” przywraca Draft; ponowne wystawienie wymaga nowej rezerwacji. Brak automatycznego ponawiania odrzuconej treści (2.13). Nie dotyczy offline, nieodwracalnych numerów ani nieznanego wyniku.
+- Potwierdzone odrzucenie nowej online z tymczasowym numerem: Approved/Rejected, zwolnienie rezerwacji, historia/przyczyna. „Popraw fakturę” → Draft i ponowne wystawienie z nową rezerwacją. Uściślenie 3.1.12 wobec 2.13: bez edycji można ponowić wyłącznie rozpoznane przyczyny techniczne niewymagające zmiany danych lub odpowiednio obsłużony konflikt numeracji, po rewalidacji daty, z nową rezerwacją i nową operacją. Błędy merytoryczne/nierozpoznane wymagają Draft. Brak automatycznego retry błędnej treści; algorytm obsługi konfliktu numeracji pozostaje do ustalenia przed wdrożeniem online. Nie dotyczy offline, finalnych numerów ani niepewnego wyniku.
 - Nieznany wynik: KsefStatus=Processing i szczegółowy stan trwałej operacji, bez osobnego Unknown. Blokada edycji/anulowania i zwolnienia rezerwacji; automatyczne ustalanie wyniku przez status i zawartość sesji przed ponowną wysyłką. Interwencja oznacza ActionRequired bez zniesienia blokad (2.4). Duplikat nie oznacza sukcesu: zweryfikować tożsamość dokumentu. Niezależna numeracja tenantów także przy tym samym NIP; nie ujawniać cudzych danych.
 - Równoległość według licznika w tenancie (2.22): wspólny licznik oznacza wspólną blokadę, niezależne liczniki mogą działać równolegle. Bez transakcyjnej blokady SQL podczas HTTP KSeF; numer zabezpiecza trwała rezerwacja. Nieznany wynik wstrzymuje dalsze przydzielanie w tym liczniku, nie w innych; zachować unikalność DB.
 - Korekta techniczna: osobny projekt naprawy, pełny formularz z blokadą numeru, serii, daty wystawienia i obowiązku KSeF, ograniczyć zmiany do technicznie i prawnie dopuszczalnych. Błędy i porównanie przed/po, ręczny zapis, autosave po pierwszym zapisie, lease i kontrola wersji, możliwość odrzucenia projektu. Oryginał DocumentStatus=Issued / KsefStatus=Rejected niezmienny, jawne zatwierdzenie i ponowna wysyłka, historia XML.
@@ -174,15 +178,15 @@ Wersja 2.1 zachowuje wymagania v2.0 i włącza 24 zaakceptowane decyzje technicz
 - Przed implementacją odrębna analiza art. 119–120, kwalifikacji kosztów, ujemnej marży, stawek, walut i obowiązku podatkowego. Nie implementować algorytmów marży w pierwszym etapie.
 
 ## 25. Bramki przed implementacją i zadanie analityczne Codexa
-- Niniejszy dokument jest specyfikacją zaakceptowanych wymagań, nie certyfikatem zgodności prawnej. Decyzje 2.1–2.24 z §26 mają pierwszeństwo w rozstrzygniętych kwestiach; w pozostałym zakresie sekcje 20–24 mają pierwszeństwo nad starszymi zapisami. Szczegółowa analiza oficjalnego XSD, aktualnej ustawy i API nadal wymagana. Nie traktować wcześniejszych przybliżonych limitów jako zweryfikowanych.
+- Niniejszy dokument jest specyfikacją zaakceptowanych wymagań, nie certyfikatem zgodności prawnej. Pierwszeństwo: decyzje etapu 3 (§27) w zmienionych kwestiach, następnie decyzje etapu 2 (§26), w pozostałym zakresie §20–24 przed starszymi zapisami. Szczegółowa analiza oficjalnego XSD, aktualnej ustawy i API nadal wymagana. Nie traktować wcześniejszych przybliżonych limitów jako zweryfikowanych.
 - Generator FA(3) odrębny od domeny, UTF-8, invariant culture, daty ISO, walidacja oficjalnym XSD oraz niezależna walidacja podatkowa. Bez cichego skracania lub zaokrąglania. Oficjalne przykłady jako testy. Sprawdzić mapowanie wszystkich pól, limity, kody, zależności, precyzję kursów i kwot, możliwość użycia GUID jako UU_ID. Źródła: https://ksef.podatki.gov.pl/ oraz https://github.com/CIRFMF/ksef-docs ; aktualne przepisy w ISAP/ELI.
 - Nadal otwarte: wykazanie zgodności algorytmów z przyjętymi regułami (mieszany VAT, VAT PLN, faktyczna wykonalność dokładnej alokacji), precyzja ECB i XML, terminy świąteczne, szczegóły ról/udziałów i MPP, bezpieczeństwo/limity/retencja/dostęp do załączników, legalność OutsideKsef i późniejszej wysyłki, granice technicznej naprawy offline, terminy/QR, przyczyna ręcznego kursu, domyślne sekcje kopiowania i zakres przyszłych rozrachunków. Zasady ostrzeżeń i odbiorcy są rozstrzygnięte w 2.14–2.15 i 2.21; szczegółowa implementacja pozostaje przyszła. Praca CredentialService bez logowania/po restarcie i procedura bezpiecznego usunięcia wyłącznie danych testowych wymagają weryfikacji. Nie zgadywać pozostałych kwestii z analiz.
-- Wstępna analiza i etap 1 dokumentacji zakończone. Etap 2 kończy zapis decyzji w wersji 2.1; następny jest etap 3 z planu. Przed jego implementacją porównać model, DTO, migracje, API, React, testy, KSeF.Client 2.8.1 i CredentialService z tymi decyzjami. W niniejszej aktualizacji wyłącznie dokumentacja, bez kodu, migracji, baz, commitów i wywołań usług. Dawne zakończenie backendu projektów (ea121c8) nie oznacza gotowości do v2.1.
+- Etapy 1 i 2 zakończone. Etap 3 w toku: projekt techniczny zakończony, pakiet 3A przygotowuje dokumentację 2.2 do akceptacji i commita. Następny po odbiorze 3A jest 3B; nie rozpoczęto 3B–3F. W odpowiednim pakiecie porównać aktualny model, kontrakty i integracje z decyzjami. Teraz wyłącznie dokumentacja, bez kodu, testów, migracji, baz, commitów i wywołań usług.
 - Obowiązuje zaakceptowana kolejność 17 etapów z [planu implementacji](SalesInvoiceImplementationPlan.md), bez zmiany jej przez starsze analizy. Każdy etap implementacyjny z testami i osobnym commitem po akceptacji i zleceniu operacji Git. Standardowe faktury przed VAT marża (16) i korektami/zaliczkami/rozliczeniowymi (17).
 
 ## 26. Zaakceptowane decyzje techniczne etapu 2
 
-Decyzje 2.1–2.24 zostały zaakceptowane przez użytkownika. W rozstrzygniętych kwestiach zastępują sprzeczne starsze zapisy; nie wymagają ponownego uzgadniania wariantu. Pozostają wymaganiami do implementacji, nie deklaracją działania aplikacji. Nie znoszą bramek prawnych i warunków bezpieczeństwa, w szczególności przed usunięciem danych. W tym zadaniu nie wykonuje się operacji na bazach.
+Decyzje 2.1–2.24 zostały zaakceptowane przez użytkownika. Zastępują starsze zapisy z późniejszymi uściśleniami etapu 3 (§27); nie wymagają ponownego uzgadniania wariantu. Pozostają wymaganiami do implementacji, nie deklaracją działania aplikacji. Nie znoszą bramek prawnych i warunków bezpieczeństwa, w szczególności przed usunięciem danych. W tym zadaniu nie wykonuje się operacji na bazach.
 
 <a id="decyzja-2-1"></a>
 
@@ -203,6 +207,8 @@ Warunki:
 - Przed operacją wymagane są kopia bezpieczeństwa, analiza zależności i potwierdzenie zakresu usuwanych danych.
 
 Na obecnym etapie nie wykonuj żadnych operacji usuwania danych.
+
+Uściślenie 3.7.8: ewentualne usunięcie wykonuje migracja EF Core, bez odrębnego skryptu SQL. To wąski wyjątek dla zweryfikowanych testowych danych, nie zgoda na kasowanie rzeczywistej historii ani rejestru idempotencji przy zwykłym usuwaniu Draft (3.7.9).
 
 <a id="decyzja-2-2"></a>
 
@@ -251,7 +257,7 @@ Dodatkowa niezależna właściwość logiczna:
 
 Nowy projekt faktury ma status Draft, a status KSeF i tryb wystawienia mają wartość null.
 
-W etapie 3 należy określić dozwolone kombinacje statusów, przejścia między nimi oraz momenty nadawania poszczególnych wartości.
+Dozwolone kombinacje, przejścia i momenty nadawania wartości określają zaakceptowane decyzje 3.1.1–3.1.15. Pozostają do implementacji i weryfikacji w pakietach etapu 3.
 
 Nazewnictwo techniczne dostosuj do istniejących konwencji projektu, zachowując uzgodnioną semantykę.
 
@@ -398,6 +404,8 @@ Uwzględniamy przyszłe potrzeby modułów księgowych i raportowych.
 - Uproszczone DTO listy faktur bez pobierania pełnych pozycji i snapshotów.
 - Autosave zapisuje cały dokument biznesowy.
 
+Uściślenia 3.3: pełne GET/PUT dotyczą dokumentu biznesowego; nie wykluczają lekkich endpointów statusu/operacji (3.3.8). Odpowiedź zapisu zawiera pełny aktualny dokument, obliczenia, walidację i wersję, bez dodatkowego GET i bez nadpisywania nowszych zmian lokalnych (3.3.4).
+
 <a id="decyzja-2-13"></a>
 
 ### 2.13. Potwierdzone odrzucenie faktury online – wariant B
@@ -411,7 +419,7 @@ Po jednoznacznym potwierdzeniu odrzucenia przez KSeF:
 - zwalniamy tymczasową rezerwację numeru,
 - zachowujemy historię wysyłki i przyczynę odrzucenia.
 
-Użytkownik wybiera operację „Popraw fakturę”, która przywraca dokument do stanu Draft.
+Użytkownik wybiera „Popraw fakturę” przywracającą Draft dla przyczyn merytorycznych i nierozpoznanych. Późniejsza decyzja 3.1.12 dopuszcza bez edycji tylko rozpoznane przyczyny techniczne lub odpowiednio obsłużony konflikt numeracji, z nową rezerwacją/operacją i rewalidacją daty.
 
 Ponowne wystawienie wymaga nowej rezerwacji numeru.
 
@@ -530,6 +538,8 @@ Nie budujemy obecnie kompletnego interfejsu zarządzania uprawnieniami.
 
 Nie wprowadzamy wcześniej rozważanego podziału na grupy uprawnień.
 
+Uściślenie 3.4: role z nadpisaniami Inherit/Allow/Deny nie przywracają wycofanych grup operacji. Odczyt jest warunkiem korzystania z pozostałych niezależnych uprawnień. Operacje połączone wymagają odpowiednich praw, z wyjątkiem z 3.1.3: natychmiastowe wystawienie nie wymaga dodatkowego prawa zatwierdzania do przyszłego wystawienia. Lokalne niezapisane dane można zachować tylko przy utrzymanym prawie odczytu (3.4.5).
+
 <a id="decyzja-2-19"></a>
 
 ### 2.19. Rozdzielenie informacji wewnętrznych – wariant B
@@ -627,3 +637,1204 @@ Zwykły zapis istniejącego projektu nadal wykorzystuje kontrolę wersji dokumen
 - Backend sprawdza unikalność identyfikatora, uprawnienia i izolację tenantów.
 - GUID jest identyfikatorem technicznym niezależnym od numeru faktury i numeru KSeF.
 - Dokumenty tworzone bezpośrednio przez backend otrzymują GUID wygenerowany przez backend.
+
+## 27. Zaakceptowane decyzje projektowe etapu 3
+
+Poniższe 71 decyzji utrwala zakończone projektowanie techniczne etapu 3. Numery 3.1.1–3.9.1 są identyfikatorami decyzji. Ich treść ma pierwszeństwo wobec sprzecznych wcześniejszych zapisów; pozostałe wymagania obowiązują nadal. Opis docelowych procesów nie oznacza ich implementacji w etapie 3: fundamenty realizują pakiety 3B–3E, odbiór 3F, a procesy należące do dalszych etapów powstają zgodnie z planem 17 etapów. Pakiet 3A obejmuje wyłącznie dokumentację i oczekuje na akceptację użytkownika oraz commit.
+
+<a id="podetap-3-1"></a>
+
+### 27.1. Podetap 3.1 – macierz statusów i przejść
+
+<a id="decyzja-3-1-1"></a>
+
+#### 3.1.1. Domyślny obowiązek KSeF
+
+- `IsKsefRequired` jest niezależną właściwością dokumentu.
+- Domyślna wartość jest konfigurowana na poziomie tenanta.
+- Dla nowego tenanta domyślna wartość wynosi true.
+- Użytkownik może zmienić wartość dla konkretnej faktury, z uwzględnieniem obowiązujących reguł i uprawnień.
+- Zmiana ustawienia tenanta nie zmienia istniejących dokumentów.
+- Projekt faktury posiada `DocumentStatus = Draft`, `KsefStatus = null`, `InvoiceIssueMode = null`.
+- Projekt nie posiada ostatecznego numeru faktury ani numeru KSeF.
+- Szczegółowe reguły prawne obowiązku KSeF będą weryfikowane przed implementacją wystawiania.
+
+<a id="decyzja-3-1-2"></a>
+
+#### 3.1.2. Zatwierdzenie projektu
+
+Po zatwierdzeniu:
+
+- `DocumentStatus = Approved`.
+- `KsefStatus = Pending`, jeżeli faktura wymaga KSeF.
+- `KsefStatus = NotRequired`, jeżeli faktura nie wymaga KSeF.
+- `InvoiceIssueMode = null`.
+- Dokument nie posiada jeszcze ostatecznego numeru faktury ani numeru KSeF.
+
+Cofnięcie zatwierdzenia przywraca status projektu i odpowiednie wartości null.
+
+<a id="decyzja-3-1-3"></a>
+
+#### 3.1.3. Wspólny proces wystawiania
+
+Każde wystawienie przechodzi przez etap Approved, również w przypadku natychmiastowego wystawienia faktury z formularza.
+
+Powstaje snapshot zatwierdzenia.
+
+Natychmiastowe wystawienie wymaga uprawnienia do wystawiania, ale nie wymaga dodatkowego, niezależnego uprawnienia do zatwierdzania faktur do przyszłego wystawienia.
+
+Operacje połączone wymagają również uprawnień do tworzenia lub edycji, jeżeli obejmują te czynności.
+
+<a id="decyzja-3-1-4"></a>
+
+#### 3.1.4. Wystawianie online
+
+Podczas wysyłki:
+
+- `DocumentStatus = Approved`.
+- `KsefStatus = Processing`.
+- `InvoiceIssueMode = Online`.
+- Numer jest zarezerwowany, ale nie jest jeszcze ostatecznie nadany.
+
+Po potwierdzeniu przyjęcia:
+
+- `DocumentStatus = Issued`.
+- `KsefStatus = Accepted`.
+- `InvoiceIssueMode = Online`.
+- Ostateczne nadanie numeru, zapis numeru KSeF i finalizacja rezerwacji następują atomowo.
+
+Potwierdzone odrzucenie nowej faktury online skutkuje Approved/Rejected i zwolnieniem tymczasowej rezerwacji.
+
+Niepewny wynik nie jest odrzuceniem. Dokument pozostaje zablokowany, a system podejmuje działania wyjaśniające.
+
+Prawna data wystawienia jest zagadnieniem niezależnym od technicznego momentu zmiany statusu.
+
+<a id="decyzja-3-1-5"></a>
+
+#### 3.1.5. Wystawianie offline
+
+Dotyczy Offline24, OfflineMaintenance i OfflineFailure.
+
+W jednej transakcji następują:
+
+- Nieodwracalne nadanie numeru faktury.
+- Aktualizacja numeracji.
+- Zmiana statusu na Issued/Pending.
+- Zapis właściwego trybu wystawienia.
+- Zapis niezmiennego snapshotu wystawienia.
+- Zapis oryginalnego XML i wymaganego skrótu.
+- Utworzenie trwałego zadania późniejszej wysyłki.
+- Zapis historii biznesowej.
+
+Faktura wystawiona offline nie może być edytowana ani anulowana, również przed przesłaniem do KSeF.
+
+Późniejsze zmiany statusu KSeF nie zmieniają DocumentStatus = Issued.
+
+Po potwierdzonym odrzuceniu dopuszczalna jest wyłącznie kontrolowana korekta techniczna w zakresie zgodnym z wymaganiami KSeF, a nie swobodna edycja danych merytorycznych.
+
+<a id="decyzja-3-1-6"></a>
+
+#### 3.1.6. Awaria całkowita
+
+Dla trybu TotalFailure:
+
+- `DocumentStatus = Issued`.
+- `KsefStatus = NotRequired`.
+- `InvoiceIssueMode = TotalFailure`.
+- `IsKsefRequired = true`.
+- Numer faktury jest ostateczny.
+- Brak numeru KSeF.
+- Brak zadania późniejszego przesłania do KSeF.
+- Zapisujemy snapshot wystawienia i podstawę zastosowania trybu.
+- Dokument nie podlega zwykłej edycji ani anulowaniu.
+
+Szczegóły prawne i techniczne wymagają weryfikacji przed implementacją tego trybu.
+
+<a id="decyzja-3-1-7"></a>
+
+#### 3.1.7. Wystawienie poza KSeF
+
+Przejście:
+
+Approved/NotRequired/null → Issued/NotRequired/OutsideKsef.
+
+`IsKsefRequired = false`.
+
+Numer zostaje ostatecznie nadany.
+
+Edycja wystawionej faktury poza KSeF jest możliwa wyłącznie zgodnie z wcześniej zaakceptowanymi ustawieniami tenanta, preferencjami użytkownika, uprawnieniami i ostrzeżeniami prawnymi.
+
+Edycja:
+
+- Nie korzysta z autosave.
+- Wymaga pełnej walidacji.
+- Zapisuje snapshot przed zmianą i po zmianie.
+- Nie zmienia danych przed świadomym zapisaniem przez użytkownika.
+- Nie pozwala na ręczne nadanie numeru.
+
+Jeżeli zmiana serii lub daty wymaga zmiany numeracji, anulujemy dotychczasowy dokument i tworzymy nowy dokument z powiązaniem poprzednik–następca, zgodnie z wcześniejszą specyfikacją.
+
+Operacja jest atomowa.
+
+<a id="decyzja-3-1-8"></a>
+
+#### 3.1.8. Późniejsze przesłanie faktury wystawionej poza KSeF
+
+- Dokument pozostaje Issued.
+- Zachowuje dotychczasowy ostateczny numer.
+- Dotychczasowy tryb OutsideKsef pozostaje do momentu potwierdzenia przyjęcia przez KSeF.
+- Docelowy tryb jest zapisany w operacji wysyłki.
+- Podczas wysyłki, niepewnego wyniku i po przyjęciu przez KSeF edycja jest zablokowana.
+- Potwierdzone odrzucenie nie zwalnia wcześniej ostatecznie nadanego numeru.
+- Po przyjęciu aktualizujemy tryb wystawienia i zapisujemy historię.
+- Zachowujemy informację o pierwotnym trybie wystawienia.
+
+Szczegółowy moment zmiany IsKsefRequired oraz prawna dopuszczalność poszczególnych przypadków wymagają rozstrzygnięcia przed implementacją tej funkcjonalności.
+
+<a id="decyzja-3-1-9"></a>
+
+#### 3.1.9. Cofnięcie zatwierdzenia
+
+Dopuszczalne:
+
+- Approved/Pending lub Approved/NotRequired, jeżeli proces wystawiania nie został rozpoczęty.
+- Approved/Rejected poprzez operację „Popraw fakturę”.
+- Approved/ActionRequired, jeżeli nie istnieje nierozstrzygnięta operacja wysyłki ani aktywna lub zablokowana rezerwacja numeru.
+
+Niedopuszczalne dla Processing, Issued i Cancelled.
+
+Cofnięcie zatwierdzenia:
+
+- Przywraca Draft/null/null.
+- Wycofuje odpowiednie oczekujące zadania.
+- Zachowuje historię zatwierdzenia.
+- Jest zabezpieczone przed równoczesnym rozpoczęciem wystawiania.
+
+<a id="decyzja-3-1-10"></a>
+
+#### 3.1.10. Wznowienie po ActionRequired
+
+Automatyczne wznowienie jest możliwe w przypadku usunięcia przejściowej przyczyny, np. problemu z poświadczeniami lub braku wymaganego kursu.
+
+Dla zaplanowanego wystawienia online automatyczne wznowienie jest ograniczone do właściwego dnia wystawienia.
+
+Nowe ostrzeżenia wymagające akceptacji, problemy merytoryczne oraz przekroczenie planowanej daty wymagają świadomej decyzji użytkownika.
+
+Wyjaśnianie niepewnego wyniku nie jest ponowną wysyłką.
+
+Obowiązkowe przesyłanie już wystawionych faktur offline oraz wyjaśnianie niepewnych wyników nie podlegają ograniczeniu do pierwotnego dnia wystawienia.
+
+<a id="decyzja-3-1-11"></a>
+
+#### 3.1.11. Przyczyny ActionRequired
+
+Dokument może mieć wiele jednoczesnych przyczyn wymagających działania.
+
+Przechowujemy ustrukturyzowane informacje:
+
+- Kod przyczyny.
+- Parametry.
+- Moment wykrycia.
+- Moment rozwiązania.
+- Informację o sposobie wznowienia.
+- Historię.
+
+Automatyczne wznowienie wymaga rozwiązania wszystkich blokujących przyczyn i ponownej walidacji.
+
+Trwała operacja wysyłki pozostaje odrębnym obiektem.
+
+<a id="decyzja-3-1-12"></a>
+
+#### 3.1.12. Ponowienie po potwierdzonym odrzuceniu online
+
+Dla nowej faktury online z wcześniej zwolnioną rezerwacją:
+
+- Ponowienie bez edycji jest możliwe dla rozpoznanych przyczyn technicznych niewymagających zmiany danych oraz odpowiednio obsłużonych konfliktów numeracji.
+- Błędy merytoryczne i nierozpoznane przyczyny wymagają operacji „Popraw fakturę” i powrotu do Draft.
+- Ponowienie wymaga ponownej walidacji daty, nowej rezerwacji i nowej operacji biznesowej.
+- Zachowujemy historię prób.
+
+Mechanizm obsługi konfliktu numeracji musi zapobiegać bezcelowemu ponawianiu tego samego konfliktu. Szczegółowy algorytm zostanie ustalony przed implementacją wystawiania online.
+
+<a id="decyzja-3-1-13"></a>
+
+#### 3.1.13. Niezmienność Accepted
+
+Accepted jest stanem końcowym w zakresie przyjęcia dokumentu przez KSeF.
+
+- Brak administracyjnego cofnięcia statusu.
+- Spóźniona odpowiedź nie może spowodować regresji statusu.
+- Sprzeczne odpowiedzi zapisujemy jako zdarzenia techniczne wymagające wyjaśnienia.
+- Pobranie UPO jest niezależne od statusu przyjęcia.
+- Zmiany merytoryczne wymagają faktury korygującej.
+
+<a id="decyzja-3-1-14"></a>
+
+#### 3.1.14. Niezmienność Cancelled
+
+Cancelled jest stanem końcowym.
+
+- Nie można przywrócić, edytować, wysłać ani usunąć dokumentu.
+- Numer pozostaje wykorzystany.
+- Dokument może być źródłem kopii nowego projektu.
+- Domyślny PDF posiada oznaczenie „FAKTURA ANULOWANA”.
+- Historyczna postać dokumentu pozostaje dostępna przez historię.
+
+<a id="decyzja-3-1-15"></a>
+
+#### 3.1.15. Egzekwowanie macierzy statusów
+
+- Centralna kontrola przejść w modelu domenowym.
+- Brak dowolnej zmiany statusów przez publiczne settery.
+- Najważniejsze niezmienniki dodatkowo zabezpieczone w SQL Server.
+- Kontrola współbieżności przez RowVersion.
+- Testy jednostkowe i integracyjne.
+- Nie przenosimy całej logiki biznesowej do SQL Server.
+
+<a id="podetap-3-2"></a>
+
+### 27.2. Podetap 3.2 – model domenowy
+
+<a id="decyzja-3-2-1"></a>
+
+#### 3.2.1. Granice agregatu
+
+SalesInvoice jest głównym agregatem danych biznesowych faktury.
+
+Numeracja, rezerwacje, operacje wysyłki, historia i snapshoty są odrębnymi obiektami współpracującymi z agregatem.
+
+Wykorzystujemy istniejące rozwiązania tam, gdzie odpowiadają nowym wymaganiom.
+
+<a id="decyzja-3-2-2"></a>
+
+#### 3.2.2. Kalkulator faktury
+
+SalesInvoiceCalculator jest niezależnym, deterministycznym komponentem:
+
+- Nie korzysta bezpośrednio z bazy danych.
+- Nie wykonuje wywołań zewnętrznych.
+- Przyjmuje dane wejściowe i zwraca wynik.
+- Wynik posiada wersję algorytmu.
+- Agregat przyjmuje wynik obliczeń.
+- Dane wejściowe i wynik zapisujemy atomowo.
+- Nie przeliczamy historycznych faktur podczas odczytu.
+
+Szczegółowa implementacja kalkulatora należy do etapu 4.
+
+<a id="decyzja-3-2-3"></a>
+
+#### 3.2.3. Walidacja
+
+Wspólne reguły walidacji wykorzystywane w różnych operacjach.
+
+Wynik walidacji zawiera odpowiednio:
+
+- Stabilny kod.
+- Poziom istotności.
+- Komunikat.
+- Parametry.
+- Identyfikator pola.
+- Identyfikator pozycji faktury.
+- Informację o wymaganej akceptacji ostrzeżenia.
+
+Projekt może zawierać błędy biznesowe, ale nie może naruszać integralności danych ani bezpieczeństwa.
+
+Zatwierdzenie wymaga pełnej walidacji z wcześniej zaakceptowanym wyjątkiem dotyczącym przyszłego kursu waluty.
+
+Wystawienie wymaga dodatkowych kontroli właściwych dla trybu, w tym numeracji, poświadczeń i XML, kiedy odpowiednie funkcjonalności zostaną zaimplementowane.
+
+Uprawnienia, współbieżność i dopuszczalność operacji kontrolujemy niezależnie od walidacji biznesowej.
+
+<a id="decyzja-3-2-4"></a>
+
+#### 3.2.4. Obiekty wewnętrzne
+
+Stosujemy logiczne obiekty wewnątrz agregatu:
+
+- Encje posiadające własną tożsamość.
+- Value objects dla odpowiednich danych.
+- Kontrola zmian przez agregat.
+- Brak osobnego repozytorium dla każdego elementu.
+
+Model domenowy nie musi odwzorowywać struktury tabel jeden do jednego.
+
+Unikamy refaktoryzacji niewynikającej z wymagań.
+
+<a id="decyzja-3-2-5"></a>
+
+#### 3.2.5. Powiązania z kartotekami
+
+Przechowujemy identyfikator źródła oraz niezależny snapshot danych faktury.
+
+Dotyczy odpowiednio sprzedawcy, nabywcy, produktów, rachunków bankowych, przewoźników i kursów.
+
+- Dane ręczne mogą nie posiadać identyfikatora źródła.
+- Lokalna edycja danych faktury nie usuwa automatycznie powiązania.
+- Dezaktywacja kartoteki nie zmienia istniejących faktur.
+- Powiązania tenantowe podlegają walidacji.
+- Nie stosujemy kaskadowego usuwania faktur po usunięciu danych źródłowych.
+
+<a id="decyzja-3-2-6"></a>
+
+#### 3.2.6. Wykrywanie zmian danych źródłowych
+
+Przechowujemy pierwotne wartości źródłowe i wersję źródła, jeżeli jest dostępna.
+
+Rozróżniamy:
+
+- Lokalne zmiany danych na fakturze.
+- Późniejsze zmiany danych w kartotece.
+
+Nie aktualizujemy faktury automatycznie.
+
+Selektywna aktualizacja zmienia również odpowiednią podstawę późniejszego porównania.
+
+Nie wprowadzamy obowiązkowego wersjonowania wszystkich kartotek.
+
+<a id="decyzja-3-2-7"></a>
+
+#### 3.2.7. Daty i czas
+
+- DateOnly dla dat biznesowych.
+- DateTimeOffset dla zdarzeń technicznych.
+- Zdarzenia techniczne przechowujemy w UTC.
+- Biznesowa strefa czasowa: Europe/Warsaw.
+- Uwzględniamy zmianę czasu.
+- Wykorzystujemy TimeProvider.
+- Nie uzależniamy dat biznesowych od przypadkowej konfiguracji strefy serwera ani przeglądarki.
+
+<a id="decyzja-3-2-8"></a>
+
+#### 3.2.8. Identyfikacja wykonawcy operacji
+
+Zapisujemy identyfikator użytkownika oraz historyczną nazwę wyświetlaną.
+
+Rozróżniamy:
+
+- Wykonawcę operacji.
+- Inicjatora operacji.
+- Użytkownika, którego poświadczenia KSeF wykorzystano.
+
+Operacja systemowa nie jest przypisywana fikcyjnemu użytkownikowi.
+
+Dane wykonawcy ustala backend.
+
+Historia pozostaje czytelna również po usunięciu konta użytkownika.
+
+Nie zapisujemy sekretów.
+
+<a id="decyzja-3-2-9"></a>
+
+#### 3.2.9. Izolacja tenantów
+
+TenantId jest obowiązkowy dla agregatów i niezależnie przechowywanych danych tenantowych, w tym odpowiednich pozycji, serii, rezerwacji, operacji, historii, snapshotów, załączników i kolejki.
+
+TenantId jest niezmienny.
+
+Stosujemy odpowiednie złożone klucze obce.
+
+Nie wymagamy TenantId dla osadzonych value objects ani globalnych słowników i oficjalnych kursów walut.
+
+Izolacja obowiązuje również dla procesów działających w tle.
+
+<a id="decyzja-3-2-10"></a>
+
+#### 3.2.10. Zakres etapu 3
+
+Implementujemy fundamenty wymagane przez aktualny etap.
+
+Nie tworzymy przedwcześnie nieużywanych encji, atrap usług i rozbudowanych mechanizmów przewidzianych dla późniejszych etapów.
+
+Zachowujemy istniejące działające funkcjonalności.
+
+<a id="podetap-3-3"></a>
+
+### 27.3. Podetap 3.3 – kontrakty API i identyfikatory
+
+<a id="decyzja-3-3-1"></a>
+
+#### 3.3.1. Operacje API
+
+Rozdzielamy edycję danych biznesowych od operacji zmieniających stan dokumentu.
+
+Docelowe operacje:
+
+- GET listy.
+- GET szczegółów.
+- POST utworzenia.
+- PUT aktualizacji.
+- DELETE projektu.
+- POST zatwierdzenia.
+- POST cofnięcia zatwierdzenia.
+- POST wystawienia.
+- POST anulowania.
+- POST ponowienia.
+- GET historii.
+
+Nazwy tras dostosować do istniejących konwencji.
+
+Implementować operacje zgodnie z zakresem poszczególnych etapów.
+
+<a id="decyzja-3-3-2"></a>
+
+#### 3.3.2. DTO
+
+Wspólna struktura edytowalnych danych SalesInvoiceData oraz odrębne kontrakty dla:
+
+- Tworzenia.
+- Aktualizacji.
+- Szczegółów.
+- Listy.
+- Operacji biznesowych.
+
+Statusy, numeracja, obliczenia, TenantId, wykonawca, czas operacji i wersja algorytmu pozostają pod kontrolą backendu.
+
+OperationId i wersja rekordu występują odpowiednio do rodzaju operacji.
+
+<a id="decyzja-3-3-3"></a>
+
+#### 3.3.3. Kontrola współbieżności
+
+- RowVersion przekazywany jako Base64.
+- Wymagany przy modyfikowaniu istniejącego dokumentu, również przy usuwaniu.
+- Po zapisie zwracamy aktualną wersję.
+- Konflikt wersji skutkuje HTTP 409.
+- Nie nadpisujemy automatycznie nowszych danych.
+- Frontend zachowuje niezapisane zmiany, jeżeli użytkownik nadal posiada wymagane uprawnienia.
+- Blokada edycji jest niezależna od RowVersion.
+
+<a id="decyzja-3-3-4"></a>
+
+#### 3.3.4. Odpowiedź po zapisie
+
+Zwracamy pełny aktualny dokument, wyniki obliczeń, walidację, statusy i wersję.
+
+Nie wymagamy dodatkowego GET po każdym zapisie.
+
+Odpowiedź autosave nie może nadpisywać zmian wprowadzonych lokalnie po rozpoczęciu zapisu.
+
+Optymalizacje rozmiaru odpowiedzi dopiero w przypadku wykazanej potrzeby.
+
+<a id="decyzja-3-3-5"></a>
+
+#### 3.3.5. Obsługa błędów
+
+Stosujemy ProblemDetails oraz stabilne kody błędów, traceId i odpowiednie wskazanie pola lub pozycji.
+
+Znaczenie odpowiedzi:
+
+- 400 – niepoprawne żądanie.
+- 401 – brak uwierzytelnienia.
+- 403 – brak uprawnień.
+- 404 – dokument niedostępny w kontekście tenanta.
+- 409 – konflikt wersji, statusu, blokady lub operacji.
+- 422 – niedopuszczalna operacja z przyczyn biznesowych.
+- 429 – ograniczenie częstotliwości własnego API.
+- 500 – nieoczekiwany błąd.
+- 503 – niedostępność usługi.
+
+Błędy biznesowe projektu mogą być zwracane jako część poprawnej odpowiedzi zapisu.
+
+Odrzucenie faktury przez KSeF jest wynikiem operacji biznesowej i nie musi automatycznie oznaczać błędu HTTP.
+
+Nie ujawniamy sekretów ani szczegółów umożliwiających naruszenie izolacji tenantów.
+
+<a id="decyzja-3-3-6"></a>
+
+#### 3.3.6. Operacje połączone
+
+Obsługujemy operacje na istniejącym dokumencie oraz połączone tworzenie lub aktualizację wraz z zatwierdzeniem albo wystawieniem.
+
+Zapis danych, zatwierdzenie i utworzenie trwałego zadania wystawienia powinny być atomowe w odpowiednim zakresie.
+
+Nie utrzymujemy transakcji SQL podczas komunikacji z KSeF.
+
+Nieudana walidacja przed zatwierdzeniem nie zapisuje automatycznie zmian. Użytkownik może osobno zapisać projekt.
+
+<a id="decyzja-3-3-7"></a>
+
+#### 3.3.7. Synchroniczność operacji
+
+Docelowo:
+
+- Wystawianie online jest asynchroniczne.
+- Wystawienie offline jest synchroniczne w zakresie wystawienia i asynchroniczne w zakresie późniejszej wysyłki.
+- TotalFailure i OutsideKsef są synchroniczne.
+- Zatwierdzenie do przyszłego wystawienia jest synchroniczne.
+
+HTTP 202 oznacza przyjęcie operacji do realizacji, a nie potwierdzenie wystawienia.
+
+Zwracamy odpowiednio aktualny dokument i identyfikator operacji.
+
+Frontend może odpytywać własne API co sekundę podczas oczekiwania.
+
+Zamknięcie przeglądarki nie przerywa procesu backendowego.
+
+Timeout HTTP nie oznacza niepowodzenia operacji.
+
+<a id="decyzja-3-3-8"></a>
+
+#### 3.3.8. Odczyt statusu i operacji
+
+Odrębne, lekkie endpointy do odczytu statusu dokumentu i operacji.
+
+Status zawiera odpowiednio:
+
+- Status dokumentu.
+- Status KSeF.
+- Tryb wystawienia.
+- Numery.
+- Wersję.
+- Aktywne przyczyny blokujące.
+- Informację o trwającej operacji.
+
+Pełne szczegóły dokumentu pobieramy niezależnie.
+
+<a id="decyzja-3-3-9"></a>
+
+#### 3.3.9. Dozwolone operacje
+
+Backend zwraca allowedActions i stabilne kody przyczyn niedostępności operacji.
+
+Frontend wykorzystuje te dane do prezentacji przycisków i wyjaśnień, uwzględniając również lokalny stan formularza.
+
+Backend zawsze ponownie weryfikuje dopuszczalność operacji.
+
+Mechanizm powinien nadawać się do wykorzystania w innych modułach.
+
+<a id="decyzja-3-3-10"></a>
+
+#### 3.3.10. Format danych
+
+- Enumy jako wartości tekstowe w API.
+- Jawnie przypisane, stabilne wartości liczbowe w SQL.
+- GUID jako string.
+- RowVersion jako Base64.
+- Daty i czas w formatach ISO.
+- Wartości finansowe jako dokładne ciągi dziesiętne z wykorzystaniem istniejącego mechanizmu ExactDecimal.
+
+Nie zmieniamy niepotrzebnie globalnej konfiguracji serializacji.
+
+<a id="decyzja-3-3-11"></a>
+
+#### 3.3.11. Lista faktur
+
+Filtrowanie, sortowanie i stronicowanie po stronie backendu i SQL Server.
+
+- Jawna lista obsługiwanych pól.
+- Deterministyczne sortowanie.
+- Podsumowania dotyczą całego przefiltrowanego zbioru, a nie pojedynczej strony.
+- Mechanizm możliwy do ponownego wykorzystania.
+- Zachowujemy AG Grid Community.
+- Przed implementacją frontendową zweryfikować możliwości Infinite Row Model.
+
+Szczegóły agregacji kwot różnych walut wymagają odrębnego ustalenia.
+
+<a id="decyzja-3-3-12"></a>
+
+#### 3.3.12. Zaznaczanie rekordów
+
+Docelowo obsługujemy:
+
+- Zaznaczenia obejmujące wiele stron.
+- Zaznaczenie wszystkich przefiltrowanych rekordów.
+- Wykluczenia pojedynczych rekordów.
+- Licznik zaznaczenia.
+
+Zmiana filtra lub tenanta resetuje zaznaczenie.
+
+Zmiana sortowania nie resetuje zaznaczenia.
+
+Backend weryfikuje uprawnienia dla każdego dokumentu.
+
+<a id="decyzja-3-3-13"></a>
+
+#### 3.3.13. Stabilny zbiór zaznaczenia
+
+Zbiór zaznaczonych dokumentów jest utrwalany.
+
+Nowe dokumenty spełniające filtr nie są automatycznie dodawane.
+
+Zmiana danych dokumentu nie usuwa go automatycznie z zaznaczenia.
+
+Preferowane utrwalenie zbioru po stronie serwera, jeżeli jest odpowiednie dla implementacji.
+
+Przed wykonaniem operacji ponownie sprawdzamy dostępność i dopuszczalność każdego dokumentu.
+
+<a id="decyzja-3-3-14"></a>
+
+#### 3.3.14. Operacje zbiorcze
+
+Każdy dokument jest przetwarzany w niezależnej transakcji.
+
+Dopuszczamy częściowe powodzenie.
+
+Użytkownik otrzymuje podsumowanie wyników dla dokumentów.
+
+Implementacja operacji zbiorczych nastąpi w odpowiednim późniejszym etapie.
+
+<a id="podetap-3-4"></a>
+
+### 27.4. Podetap 3.4 – uprawnienia
+
+<a id="decyzja-3-4-1"></a>
+
+#### 3.4.1. Model uprawnień
+
+Role z możliwością indywidualnych nadpisań na poziomie użytkownika i tenanta:
+
+- Inherit.
+- Allow.
+- Deny.
+
+Niezależne uprawnienia biznesowe zgodnie z wcześniejszymi ustaleniami.
+
+<a id="decyzja-3-4-2"></a>
+
+#### 3.4.2. Administrator
+
+Administrator zachowuje uprawnienia administracyjne do zarządzania tenantem i uprawnieniami.
+
+Jego uprawnienia biznesowe mogą być ograniczane.
+
+Należy uwzględnić, że administrator posiadający możliwość zarządzania uprawnieniami może ponownie nadać sobie uprawnienie biznesowe.
+
+Nie przedstawiać tego mechanizmu jako zabezpieczenia przed administratorem posiadającym pełną kontrolę nad uprawnieniami.
+
+<a id="decyzja-3-4-3"></a>
+
+#### 3.4.3. Niezależność uprawnień
+
+Odczyt jest warunkiem wykonywania operacji na dokumencie.
+
+Pozostałe uprawnienia są niezależne.
+
+Operacje połączone wymagają wszystkich odpowiednich uprawnień.
+
+Nie nadajemy automatycznie dodatkowych uprawnień biznesowych.
+
+Uprawnienia aplikacji nie zastępują uprawnień KSeF.
+
+<a id="decyzja-3-4-4"></a>
+
+#### 3.4.4. Zakres dostępu
+
+Użytkownik posiadający odpowiednie uprawnienie ma dostęp do wszystkich faktur danego tenanta.
+
+Nie wprowadzamy obecnie ograniczenia do faktur utworzonych przez danego użytkownika.
+
+<a id="decyzja-3-4-5"></a>
+
+#### 3.4.5. Aktualność uprawnień
+
+Backend sprawdza aktualne uprawnienia przy każdym żądaniu.
+
+Brak uprawnienia skutkuje HTTP 403.
+
+Frontend aktualizuje dostępność operacji na podstawie odpowiedzi.
+
+Niezapisane dane zachowujemy wyłącznie, jeżeli użytkownik nadal posiada uprawnienie do odczytu.
+
+Nie wprowadzamy osobnego odpytywania o uprawnienia ani SignalR tylko w tym celu.
+
+<a id="decyzja-3-4-6"></a>
+
+#### 3.4.6. Domyślne uprawnienia zwykłego użytkownika
+
+Domyślnie:
+
+- Odczyt faktur.
+- Tworzenie i edycja projektów.
+- Usuwanie projektów.
+
+Pozostałe uprawnienia wymagają nadania zgodnie z modelem uprawnień.
+
+<a id="decyzja-3-4-7"></a>
+
+#### 3.4.7. Historia i diagnostyka
+
+Uprawnienie do odczytu faktur obejmuje historię biznesową i biznesowe wyniki wysyłki.
+
+Szczegółowa diagnostyka techniczna wymaga odrębnego uprawnienia, domyślnie dostępnego administratorowi.
+
+Dane chronione są odpowiednio maskowane.
+
+Sekrety nie mogą występować w diagnostyce.
+
+<a id="podetap-3-5"></a>
+
+### 27.5. Podetap 3.5 – historia i snapshoty
+
+<a id="decyzja-3-5-1"></a>
+
+#### 3.5.1. Format snapshotów
+
+Pełne, niezmienne snapshoty JSON z wersją formatu.
+
+Różnice pomiędzy wersjami obliczamy podczas odczytu.
+
+Pozycje porównujemy według trwałych identyfikatorów GUID.
+
+Nie przeliczamy historycznych danych.
+
+<a id="decyzja-3-5-2"></a>
+
+#### 3.5.2. XML, UPO i PDF
+
+Przechowujemy:
+
+- Oryginalny XML.
+- Kolejne wymagane wersje XML.
+- Wymagane skróty dla dokumentów offline.
+- UPO.
+
+PDF generujemy na żądanie na podstawie właściwej wersji dokumentu.
+
+Nie przechowujemy domyślnie wygenerowanych PDF.
+
+Możliwość generowania historycznych i roboczych PDF wymaga weryfikacji istniejącego generatora.
+
+<a id="decyzja-3-5-3"></a>
+
+#### 3.5.3. Zdarzenia i snapshoty
+
+Zdarzenie historii jest odrębne od snapshotu.
+
+Można współdzielić identyczny snapshot przez wiele zdarzeń.
+
+Snapshoty powstają odpowiednio przy:
+
+- Zatwierdzeniu.
+- Wystawieniu.
+- Edycji wystawionego dokumentu przed i po zmianie.
+- Korekcie technicznej.
+
+Zwykły zapis projektu i autosave nie tworzą pełnych historycznych snapshotów.
+
+<a id="decyzja-3-5-4"></a>
+
+#### 3.5.4. Retencja
+
+Nie usuwamy automatycznie:
+
+- Historii biznesowej.
+- XML.
+- UPO.
+- Historii prób wysyłki.
+
+Szczegółowa diagnostyka techniczna posiada konfigurowalny okres retencji, domyślnie 90 dni.
+
+Retencja danych związana z zakończeniem działalności tenanta wymaga odrębnych ustaleń.
+
+<a id="decyzja-3-5-5"></a>
+
+#### 3.5.5. Niezmienność
+
+Niezmienność historii i snapshotów egzekwujemy przez aplikację i odpowiedni model persystencji.
+
+Nie wprowadzamy dodatkowego łańcucha kryptograficznego ani dodatkowego hashowania całej historii.
+
+Zachowujemy skróty wymagane przez KSeF.
+
+<a id="podetap-3-6"></a>
+
+### 27.6. Podetap 3.6 – idempotencja
+
+<a id="decyzja-3-6-1"></a>
+
+#### 3.6.1. Unikalność
+
+OperationId jest unikalny w ramach TenantId.
+
+Unikalność egzekwuje baza danych.
+
+<a id="decyzja-3-6-2"></a>
+
+#### 3.6.2. Przechowywane dane
+
+Trwale przechowujemy:
+
+- Identyfikator operacji.
+- Rodzaj operacji.
+- Metadane.
+- Skrót danych wejściowych.
+- Stan operacji.
+- Informację o wyniku lub odwołanie do wyniku.
+
+Nie przechowujemy pełnej kopii każdego żądania i odpowiedzi.
+
+Brak automatycznego usuwania rejestru idempotencji.
+
+<a id="decyzja-3-6-3"></a>
+
+#### 3.6.3. Generowanie identyfikatora
+
+OperationId jest generowany przez inicjatora:
+
+- React.
+- WPF.
+- Backend dla operacji automatycznych.
+
+Automatyczne operacje posiadają trwały identyfikator.
+
+Ponowienie tego samego żądania wykorzystuje ten sam identyfikator.
+
+<a id="decyzja-3-6-4"></a>
+
+#### 3.6.4. Rejestracja
+
+Atomowa rejestracja operacji.
+
+- Ten sam identyfikator i te same dane dla trwającej operacji zwracają informację o trwającej operacji.
+- Dla zakończonej operacji zwracamy jej wynik.
+- Ten sam identyfikator i inne dane skutkują HTTP 409.
+
+Mechanizm musi działać przy wielu instancjach aplikacji.
+
+Nie utrzymujemy transakcji SQL podczas wywołania KSeF.
+
+<a id="decyzja-3-6-5"></a>
+
+#### 3.6.5. Ponowienia
+
+Ten sam OperationId dla:
+
+- Ponowienia HTTP.
+- Niepewnego wyniku.
+- Wznowienia po restarcie.
+- Automatycznych prób należących do tej samej operacji biznesowej.
+
+Nowy OperationId dla świadomego ponowienia zakończonej operacji lub nowej operacji ze zmienionymi danymi.
+
+Poszczególne próby posiadają odrębne AttemptId.
+
+Nowy OperationId nie może omijać blokady nierozstrzygniętej wysyłki.
+
+<a id="decyzja-3-6-6"></a>
+
+#### 3.6.6. Skrót danych wejściowych
+
+Wersjonowany, znormalizowany SHA-256.
+
+Uwzględniamy odpowiednio:
+
+- Rodzaj operacji.
+- Identyfikator dokumentu.
+- Oczekiwany RowVersion.
+- Parametry biznesowe.
+
+Nie uwzględniamy JWT ani innych sekretów.
+
+Równoważne dane biznesowe powinny dawać ten sam skrót niezależnie od nieistotnych różnic formatowania.
+
+Zachowujemy różnice mające znaczenie biznesowe, w tym kolejność pozycji faktury.
+
+<a id="decyzja-3-6-7"></a>
+
+#### 3.6.7. Odpowiedź dla powtórzonej operacji
+
+Zwracamy utrwalony wynik pierwotnej operacji oraz odpowiednio aktualny stan i wersję dokumentu.
+
+Powtórzenie operacji utworzenia nie może odtworzyć usuniętego później projektu.
+
+Przed zwróceniem danych sprawdzamy aktualne uprawnienia.
+
+<a id="podetap-3-7"></a>
+
+### 27.7. Podetap 3.7 – persystencja i migracje
+
+<a id="decyzja-3-7-1"></a>
+
+#### 3.7.1. Przechowywanie danych
+
+- Snapshoty JSON przechowujemy w SQL Server.
+- XML i UPO przechowujemy w odrębnych tabelach, pobieranych na żądanie.
+- Metadane załączników plikowych przechowujemy w SQL Server.
+- Docelowy magazyn plików i szczegóły jego implementacji należą do późniejszego etapu.
+
+<a id="decyzja-3-7-2"></a>
+
+#### 3.7.2. Kompresja
+
+XML i UPO kompresujemy bezstratnie za pomocą GZip.
+
+Po dekompresji musimy uzyskać dokładnie pierwotne bajty.
+
+Snapshoty JSON pozostają domyślnie nieskompresowane.
+
+Ewentualne dalsze optymalizacje na podstawie pomiarów.
+
+<a id="decyzja-3-7-3"></a>
+
+#### 3.7.3. Indeksy
+
+Tworzymy indeksy dla typowych operacji i zapytań.
+
+Uwzględniamy TenantId jako odpowiedni element indeksów tenantowych.
+
+Unikamy powielania istniejących indeksów.
+
+Dalsze optymalizacje na podstawie pomiarów.
+
+Rozważyć indeksy dotyczące dat, statusów, numerów, NIP i powiązań z kontrahentami. Ostateczny dobór wynika z rzeczywistych zapytań i modelu danych.
+
+<a id="decyzja-3-7-4"></a>
+
+#### 3.7.4. Organizacja migracji
+
+Logicznie pogrupowane migracje EF Core.
+
+Zachowujemy historię migracji.
+
+Nie usuwamy istniejących migracji i nie tworzymy nowej migracji początkowej.
+
+Przed usunięciem danych testowych wykonujemy analizę zależności i kopię zapasową.
+
+Migracje najpierw testujemy na odizolowanych bazach.
+
+<a id="decyzja-3-7-5"></a>
+
+#### 3.7.5. Uruchamianie migracji
+
+- Automatyczne migracje w odpowiednich środowiskach testów automatycznych.
+- Ręczne migracje w środowisku deweloperskim.
+- Kontrolowane migracje wdrożeniowe w środowisku testowym i produkcyjnym.
+- Brak automatycznego wykonywania migracji przy uruchomieniu produkcyjnego API.
+- Kopia zapasowa przed odpowiednimi zmianami.
+- Zabezpieczenie przed równoczesnym wykonywaniem migracji.
+
+Zweryfikować obecny sposób uruchamiania migracji w projekcie.
+
+<a id="decyzja-3-7-6"></a>
+
+#### 3.7.6. Niezgodna wersja bazy
+
+Podczas uruchamiania API sprawdzamy historię migracji EF Core.
+
+Wykrywamy brakujące i nieznane migracje.
+
+Niezgodność powoduje:
+
+- Jednoznaczny komunikat diagnostyczny.
+- Przerwanie uruchamiania API.
+
+Nie wykonujemy automatycznej migracji ani rollbacku.
+
+Sprawdzenie historii migracji nie jest gwarancją wykrycia wszystkich ręcznych zmian struktury SQL.
+
+<a id="decyzja-3-7-7"></a>
+
+#### 3.7.7. Wycofanie migracji
+
+Sposób wycofania zależy od charakteru migracji.
+
+- Wycofanie transakcji w odpowiednich przypadkach.
+- Down dla bezpiecznie odwracalnych zmian.
+- Przywrócenie kopii zapasowej dla zmian nieodwracalnych.
+- Zabezpieczenie nowych danych przed przywróceniem kopii.
+
+Nie wykonujemy automatycznego rollbacku.
+
+Testujemy możliwość wycofania migracji na odizolowanej bazie.
+
+<a id="decyzja-3-7-8"></a>
+
+#### 3.7.8. Usunięcie dotychczasowych danych testowych
+
+Jeżeli będzie to konieczne, zweryfikowane testowe faktury sprzedaży i odpowiednie dane zależne usuwamy w ramach migracji EF Core.
+
+Nie tworzymy osobnego skryptu SQL do tego celu.
+
+Warunki:
+
+- Jednoznaczna identyfikacja danych testowych.
+- Analiza zależności.
+- Kopia zapasowa.
+- Test na odizolowanej bazie.
+- Zachowanie pozostałych danych.
+
+Chronimy użytkowników, tenantów, kontrahentów, poświadczenia KSeF, zaimportowane faktury, konfigurację serii i pozostałe dane aplikacji.
+
+Nie resetujemy bez analizy liczników numeracji ani nie usuwamy danych dotyczących rzeczywiście wykorzystanych numerów.
+
+Jeżeli nie można jednoznacznie ustalić zakresu danych testowych, nie wykonujemy automatycznego usuwania.
+
+Samo zaakceptowanie tej decyzji nie oznacza zgody na wykonanie migracji w ramach pakietu 3A.
+
+<a id="decyzja-3-7-9"></a>
+
+#### 3.7.9. Usuwanie rekordów zależnych
+
+Rozwiązanie mieszane:
+
+- Kaskadowe usuwanie integralnych danych projektu.
+- Brak kaskadowego usuwania kartotek i konfiguracji numeracji.
+- Zachowanie historii biznesowej i rejestru idempotencji.
+- Kontrolowane usuwanie załączników z zewnętrznego magazynu.
+
+Backend sprawdza status, uprawnienia, blokadę edycji i wersję dokumentu.
+
+Uwzględnić ograniczenia SQL Server dotyczące wielokrotnych ścieżek kaskadowego usuwania.
+
+<a id="decyzja-3-7-10"></a>
+
+#### 3.7.10. Integralność SQL
+
+Najważniejsze niezmienniki zabezpieczamy dodatkowo w SQL Server:
+
+- Klucze główne.
+- Klucze obce uwzględniające TenantId.
+- Indeksy unikalne.
+- Ograniczenia CHECK.
+- Odpowiednie wymagania NOT NULL.
+
+W szczególności:
+
+- Izolacja danych tenantów.
+- Unikalność ostatecznych numerów faktur w tenancie.
+- Unikalność OperationId w tenancie.
+- Dopuszczalne wartości statusów.
+- Brak ostatecznego numeru projektu.
+- Wymagany numer wystawionej faktury.
+- Wymagany numer KSeF dla Accepted.
+
+Dokładne ograniczenia muszą uwzględniać pełną macierz statusów, trybów i możliwość zapisywania niekompletnych projektów.
+
+Pełna walidacja i kontrola przejść pozostają w backendzie.
+
+Nie stosujemy triggerów do realizacji logiki biznesowej.
+
+<a id="podetap-3-8"></a>
+
+### 27.8. Podetap 3.8 – testy
+
+<a id="decyzja-3-8-1"></a>
+
+#### 3.8.1. Macierz statusów
+
+Kompletne testy:
+
+- Dozwolonych przejść.
+- Niedozwolonych przejść.
+- Niedopuszczalnych kombinacji statusów i trybów.
+- Integralności numeracji.
+- Niezmienności dokumentów.
+- Odporności na spóźnione odpowiedzi.
+- Braku skutków ubocznych odrzuconych operacji.
+
+Wykorzystujemy parametryzowane testy xUnit.
+
+Testujemy fundamenty dostępne w danym pakiecie. Rzeczywiste mechanizmy komunikacji z KSeF będą testowane w odpowiednich późniejszych etapach.
+
+<a id="decyzja-3-8-2"></a>
+
+#### 3.8.2. Integracja i regresja
+
+Przed zamknięciem etapu 3 wykonujemy:
+
+- Pełne testy jednostkowe.
+- Testy integracyjne API.
+- Testy SQL Server.
+- Testy izolacji tenantów.
+- Testy uprawnień.
+- Testy współbieżności.
+- Testy idempotencji.
+- Testy migracji.
+- Regresję całego backendu.
+- Regresję React.
+- Regresję Playwright.
+
+Migracje testujemy na pustej bazie oraz na bazie ze strukturą i reprezentatywnymi danymi poprzedniej wersji.
+
+Testy korzystają z odizolowanych baz danych.
+
+Nie modyfikujemy roboczej bazy xKsef.
+
+Nie wykonujemy rzeczywistych wywołań KSeF ani GUS.
+
+Nie usuwamy i nie osłabiamy testów wyłącznie w celu uzyskania pozytywnego wyniku.
+
+Testy sprzeczne z nowymi, zaakceptowanymi wymaganiami można dostosować, dokumentując przyczynę.
+
+Warunkiem odbioru etapu jest brak niepowodzeń testów automatycznych objętych zakresem.
+
+Punkt odniesienia z etapu 1:
+
+- 1927 testów głównego zestawu .NET.
+- 13 testów bezpieczeństwa GUS offline.
+- 398 testów React.
+- 164 testy Playwright.
+- Łącznie 2502 pozytywne wyniki.
+- 7 testów live świadomie wyłączonych.
+
+Nie przedstawiać tego historycznego wyniku jako wyniku nowych testów.
+
+<a id="podetap-3-9"></a>
+
+### 27.9. Podetap 3.9 – organizacja implementacji
+
+<a id="decyzja-3-9-1"></a>
+
+#### 3.9.1. Pakiety implementacyjne
+
+Etap 3 dzielimy na sześć pakietów.
+
+**3A – aktualizacja dokumentacji**
+
+- Specyfikacja funkcjonalna v2.2.
+- Plan implementacji.
+- Kontekst projektu.
+- Bez zmian kodu, testów i bazy danych.
+
+**3B – model domenowy i statusy**
+
+- Model domenowy.
+- Niezależne statusy.
+- Tryby wystawiania.
+- Kontrola przejść.
+- Niezmienniki.
+- Testy domenowe.
+
+**3C – persystencja, historia, snapshoty i migracje**
+
+- Mapowania EF Core.
+- Relacje i ograniczenia SQL.
+- Historia i snapshoty.
+- Migracje.
+- Testy persystencji i migracji.
+
+**3D – idempotencja i współbieżność**
+
+- Rejestr operacji.
+- Kontrola wersji.
+- Atomowość.
+- Mechanizmy współbieżności.
+- Testy.
+
+**3E – uprawnienia, serwisy aplikacyjne i API**
+
+- Model uprawnień.
+- Egzekwowanie uprawnień.
+- Serwisy aplikacyjne.
+- Kontrakty API.
+- Integracja z modelem domenowym.
+- Testy.
+
+**3F – pełna regresja i odbiór**
+
+- Pełne testy.
+- Przegląd zgodności ze specyfikacją.
+- Przegląd bezpieczeństwa i izolacji tenantów.
+- Aktualizacja dokumentacji.
+- Przygotowanie odbioru etapu 3.
+
+Po każdym pakiecie:
+
+- Weryfikujemy zmiany.
+- Uruchamiamy odpowiednie testy, z wyjątkiem pakietu dokumentacyjnego 3A.
+- Analizujemy raport.
+- Wykonujemy commit po akceptacji użytkownika.
+
+Jeżeli zależności istniejącego kodu wymagają niewielkiego przesunięcia prac między pakietami, przedstaw propozycję i uzasadnienie przed wprowadzeniem zmian.
+
+Nie oznaczaj pakietów implementacyjnych jako zakończonych bez wykonania i odbioru prac.
