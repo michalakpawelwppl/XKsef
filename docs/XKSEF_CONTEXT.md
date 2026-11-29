@@ -1,6 +1,6 @@
 # xKsef — kontekst techniczny projektu
 
-Aktualizacja: 29.11.2026. Stan kodu: `master`, HEAD `760aa4a5f099c9e1290b1e819532c1aca9594e3a`.
+Aktualizacja po etapie 2: 29.11.2026. Gałąź `master`, HEAD przed aktualizacją `ac445325ee709f4647ae15d35c927c450622b4e0`. Commit etapu 1 zmienił tylko dokumentację; stan kodu pozostaje zgodny z analizowanym `760aa4a5f099c9e1290b1e819532c1aca9594e3a`.
 
 Obecność implementacji lub testów nie oznacza potwierdzenia działania produkcyjnego, zgodności podatkowej ani przejścia testów podczas tej aktualizacji.
 
@@ -9,7 +9,7 @@ Obecność implementacji lub testów nie oznacza potwierdzenia działania produk
 xKsef jest wielodostępową aplikacją .NET 10 do integracji z KSeF. Istnieją klienci WPF i React, API, odczyt/import faktur, kartoteka kontrahentów i backend projektów standardowych faktur sprzedaży.
 
 - Kod, kontrakty, konfiguracje EF i migracje opisują obecną implementację.
-- [SalesInvoiceFunctionalSpecification.md](SalesInvoiceFunctionalSpecification.md), wersja 2.0 z 29.11.2026, jest źródłem zaakceptowanych wymagań sprzedaży. Sekcje 20–24 mają pierwszeństwo nad starszymi zapisami.
+- [SalesInvoiceFunctionalSpecification.md](SalesInvoiceFunctionalSpecification.md), wersja 2.1 z 29.11.2026, zachowuje wymagania v2.0 i dodaje 24 zaakceptowane decyzje etapu 2 (§26, numery 2.1–2.24). Nowe decyzje mają pierwszeństwo w rozstrzygniętych kwestiach; w pozostałym zakresie sekcje 20–24 przeważają nad starszymi zapisami.
 - [SalesInvoiceImplementationPlan.md](SalesInvoiceImplementationPlan.md) określa zaakceptowaną kolejność 17 etapów; nie zmienia wymagań.
 - Starsze analizy i [SALES_INVOICE_STAGE1.md](SALES_INVOICE_STAGE1.md) są materiałami historycznymi. Ich opisy braków i wyniki testów wymagają odniesienia do daty i HEAD.
 - FA(3), przepisy i zasady KSeF wymagają niezależnej weryfikacji przed odpowiednimi etapami. Specyfikacja funkcjonalna nie potwierdza zgodności prawnej.
@@ -78,7 +78,7 @@ Brak selektora nabywcy w formularzu sprzedaży, warunków płatności i domyśln
 
 `SalesInvoicesController` udostępnia tworzenie, GET, aktualizację, listę Draft, recalculate, validate-issuance, approve i unapprove. `SalesInvoiceService` przygotowuje dane, kontroluje powiązania, przelicza i zatwierdza. Brak endpointów usuwania, kopiowania, podglądu Draft i wystawiania.
 
-Niekompletne projekty mogą nie mieć nabywcy, dat lub danych finansowych. Wyniki są wtedy nullable, z CalculationComplete=false, bez fikcyjnego zera. Niepoprawny rabat jest jednak odrzucany podczas zapisu, co wymaga dostosowania do v2.0.
+Obecna implementacja: niekompletne projekty mogą nie mieć nabywcy, dat lub danych finansowych. Wyniki są wtedy nullable, z CalculationComplete=false, bez fikcyjnego zera. Niepoprawny rabat jest jednak odrzucany podczas zapisu. Docelowo decyzje 2.5–2.6 wymagają zachowania błędów biznesowych, częściowych wyników poprawnych pozycji i braku końcowych sum nieobliczalnej faktury; to nie jest jeszcze wdrożone.
 
 `SalesInvoicePartySnapshot` zachowuje dane dokumentu niezależnie od kartoteki i SourceContractorId. Brak porównania różnic i ręcznego odświeżania. TaxEntity ma tylko NIP i nazwę. API kontroluje NIP sprzedawcy, ale przyjmuje jego inne dane od klienta; nie realizuje wymaganej nieedytowalności sprzedawcy.
 
@@ -97,17 +97,17 @@ Ograniczenia:
 - DI używa `UnavailableInvoiceIssuanceOutcomeSource`; brak rzeczywistego trwałego wyniku wysyłki.
 - FinalizeNumber i ograniczenie SQL wymagają numeru KSeF razem z finalnym numerem; nie obsługują bez rozszerzenia OutsideKsef ani offline przed akceptacją.
 - Finalizacja numeru nie przełącza dokumentu na Issued.
-- SalesInvoiceStatus łączy Draft/Approved/Processing/Issued/Rejected/Cancelled. Niezależne DocumentStatus, KSeFStatus i InvoiceIssueMode nie są zaimplementowane.
+- SalesInvoiceStatus łączy Draft/Approved/Processing/Issued/Rejected/Cancelled. Niezależne DocumentStatus, nullable KsefStatus/InvoiceIssueMode i IsKsefRequired z 2.3 nie są zaimplementowane.
 - Cofnięcie zatwierdzenia jest blokowane po każdej rezerwacji, także zwolnionej; wymaga dostosowania do odrzucenia online.
 - Brak lease edycji, trwałej kolejki wystawiania i pełnej obsługi nieznanego wyniku. Pobieranie historii numerów i serializacja operacji całego tenanta wymagają późniejszych pomiarów wydajności.
 
-## 8. Obliczenia i rozbieżności ze specyfikacją v2.0
+## 8. Obliczenia i rozbieżności ze specyfikacją v2.1
 
 `SalesInvoiceCalculator` i `FinancialMath` używają decimal, dokładnych operacji wspartych BigInteger, kontroli utraty precyzji, AwayFromZero i największych reszt. ExactDecimal i snapshoty zachowują liczby jako dokładne teksty dziesiętne. SQL: ilość decimal(22,6), cena decimal(22,8), kwoty decimal(18,2), kurs decimal(28,12).
 
 | Obszar | Stan kodu / rozbieżność |
 |---|---|
-| Metoda VAT | Globalne PerLineNet/PerLineGross/ByNetTotals/ByGrossTotals; v2.0 wymaga metody per pozycja i sumowania handlowego VAT pozycji |
+| Metoda VAT | Globalne PerLineNet/PerLineGross/ByNetTotals/ByGrossTotals; specyfikacja wymaga metody per pozycja i sumowania handlowego VAT pozycji |
 | Cena | Netto/brutto per pozycja istnieje; brak operacji zmiany typu ceny zachowującej wartość ekonomiczną |
 | Rabaty | Procent i kwota całej pozycji oraz globalny netto/brutto istnieją; brak kwoty na jednostkę |
 | Alokacja | Remisy według GUID, zamiast kolejności pozycji; testy utrwalają niezależność od przestawienia pozycji |
@@ -117,7 +117,7 @@ Ograniczenia:
 | VAT PLN | Przeliczenie zagranicznego VAT; §21 wymaga osobnego algorytmu od przeliczonych podstaw grup |
 | Kursy | Najwyżej jeden kurs dokumentu, snapshot i historia; brak kursów pozycji, NBP/ECB i wspólnego cache |
 | Płatności | Deklaracje, wpłaty, opisowe terminy i rachunki własne/faktora; brak harmonogramu kwot rat, automatycznego salda i kartoteki rachunków |
-| Rozliczenie | Obciążenia/odliczenia zmieniają należność, nie VAT; obecnie dopuszczają ujemne kwoty, sprzecznie z v2.0 |
+| Rozliczenie | Obciążenia/odliczenia zmieniają należność, nie VAT; obecnie dopuszczają ujemne kwoty, sprzecznie ze specyfikacją |
 
 Centralne słowniki VAT, zwolnień i walut, produkty/ceny, druga waluta umowna oraz hierarchie domyślności pozostają do implementacji. Enum Source=Nbp/Ecb nie oznacza integracji z dostawcą kursów. Walidacja rachunków według struktury FA(3) nie sprawdza sumy kontrolnej IBAN/NRB.
 
@@ -141,15 +141,43 @@ Brak generatora XML sprzedaży z agregatu, uruchomieniowej walidacji jego ekspor
 
 [Manifest źródeł FA(3)](analysis/fa3-sources/README.md) opisuje schemat.xsd (wzór 13775, 1-0E), trzy schematy zależne, broszurę, podręczniki II/III, przykłady XML i snapshot reguł weryfikacji. To materiały analityczne, nie aktywna walidacja eksportu. Repozytorium zawiera wcześniejszy raport 26/26 poprawnych przykładów; nie powtórzono kontroli podczas aktualizacji dokumentacji.
 
-[FA3_ELEMENT_MAPPING.md](analysis/FA3_ELEMENT_MAPPING.md) i audyty rachunków, płatności, rozliczenia oraz [warunków transakcji](analysis/FA3_TRANSACTION_TERMS_4B6E_AUDIT.md) pomagają planować mapowanie. Audyt transportu odpowiada HEAD w zakresie braków modelu. Jego rekomendacje nie zastępują v2.0: zakaz wpływu kursu umownego na płatności wymaga uzgodnienia z §21 przewidującym raty w walucie umownej. Reguły przyszłego wersjonowania snapshotów również nie są zamrożone przez audyt.
+[FA3_ELEMENT_MAPPING.md](analysis/FA3_ELEMENT_MAPPING.md) i audyty rachunków, płatności, rozliczenia oraz [warunków transakcji](analysis/FA3_TRANSACTION_TERMS_4B6E_AUDIT.md) pomagają planować mapowanie. Audyt transportu jest historyczny i nadal opisuje braki niezmienionego kodu. Nie zastępuje aktualnej specyfikacji: §21 przewiduje raty w walucie umownej, więc rekomendacja audytu wykluczająca wpływ kursu umownego na płatności nie jest obowiązującym wymaganiem. Mapowanie pary walutowej do FA(3) pozostaje do sprawdzenia. Decyzja 2.11 określa selektywne wersjonowanie snapshotów; starszy audyt nie może go zakazać. Pliku audytu nie zmieniono.
 
 ## 11. Aktualny etap i testy
 
-Aktualny etap: uporządkowanie dokumentacji i przygotowanie standardowych faktur sprzedaży według v2.0. Backend Draft/Approved, snapshoty i fundament numeracji istnieją; nie oznacza to ukończenia modelu i kalkulatora v2.0. W tej aktualizacji nie rozpoczęto implementacji formularza, wystawiania ani kolejki.
+Etap 1 zakończony: dokumentacja w commicie ac44532; przesłanie do GitHub potwierdził użytkownik. Etap 2 zakończony po niniejszej aktualizacji dokumentacji: zapisano wszystkie 24 zaakceptowane decyzje techniczne. Następne zadanie to etap 3 — dostosowanie modelu domenowego, statusów i kontraktów API — do rozpoczęcia dopiero po zleceniu użytkownika. Backend Draft/Approved, snapshoty i numeracja istnieją, ale nie oznacza to ukończenia modelu/kalkulatora aktualnej specyfikacji. W tym zadaniu nie zmieniono kodu ani baz i nie rozpoczęto etapu 3.
 
 Kolejność wskazuje plan 17 etapów. Pierwszeństwo mają faktury standardowe; VAT marża to etap 16, korekty/zaliczki/rozliczeniowe etap 17. Techniczna naprawa offline z etapu 15 nie jest fakturą korygującą etapu 17.
 
-Istnieją testy obliczeń, EF, projektów, walidacji wystawienia, snapshotów, zatwierdzeń, numeracji, transakcji, tenantów, sesji, kontrahentów/GUS i poświadczeń. Frontend ma testy jednostkowe i E2E list, kartotek i sesji. Brak testów pełnego nieistniejącego obiegu sprzedaży v2.0. Testy SQL tworzą/modyfikują izolowane bazy, PDF/E2E mogą zapisywać artefakty, a uruchomienie hostów może wykonywać warmup KSeF. Dawne wyniki nie są bieżącym przebiegiem. Podczas tej aktualizacji nie uruchamiano testów aplikacji ani usług.
+Istnieją testy obliczeń, EF, projektów, walidacji wystawienia, snapshotów, zatwierdzeń, numeracji, transakcji, tenantów, sesji, kontrahentów/GUS i poświadczeń. Frontend ma testy jednostkowe i E2E list, kartotek i sesji. Brak testów pełnego nieistniejącego obiegu nowej specyfikacji. Testy SQL tworzą/modyfikują izolowane bazy, PDF/E2E mogą zapisywać artefakty, a uruchomienie hostów może wykonywać warmup KSeF.
+
+Wcześniej ustalony wynik bazowy przed implementacją (nie nowy przebieg tej aktualizacji):
+
+| Grupa | Zaliczone |
+|---|---:|
+| Główne testy .NET | 1927 |
+| Bezpieczeństwo GUS offline | 13 |
+| React | 398 |
+| Playwright E2E | 164 |
+| Łącznie | 2502 |
+
+W przebiegu bazowym 0 niepowodzeń i 0 pominięć runnera; 7 live wyłączono z zakresu (2 rzeczywiste GUS i 5 E2E korzystających z roboczej bazy). Kompilacje .NET i React/TypeScript przeszły z opisanymi wcześniej ostrzeżeniami. Baza dotyczy kodu 760aa4a, nie dowodzi zgodności z nowymi decyzjami. Podczas niniejszej aktualizacji nie uruchamiano testów, kompilacji ani usług.
+
+### Uzgodniony cel techniczny — jeszcze nie implementacja
+
+Pełna treść [24 decyzji](SalesInvoiceFunctionalSpecification.md#26-zaakceptowane-decyzje-techniczne-etapu-2) oraz ich [mapa etapów](SalesInvoiceImplementationPlan.md#4-mapa-decyzji-etapu-2) są nadrzędne wobec dawnych rekomendacji. Nie uzgadniać ponownie zaakceptowanych wariantów.
+
+- 2.1–2.2: wariant B dla usuwania wyłącznie zweryfikowanych testowych własnych faktur i dzieci, po kopii, analizie zależności i potwierdzeniu zakresu; zachować inne dane, historię migracji, realne dokumenty/numery i analizować liczniki. Nowe migracje; wersja kalkulatora zachowana, brak automatycznego przeliczania wystawionej historii. Teraz żadnych operacji danych.
+- 2.3–2.4 i 2.13: niezależne DocumentStatus, nullable KsefStatus/InvoiceIssueMode i IsKsefRequired. Nowy Draft z oboma polami nullable null. Nieznany wynik to Processing + trwała operacja, ewentualnie ActionRequired z blokadami, bez Unknown. Potwierdzone odrzucenie online z tymczasowym numerem: Approved/Rejected, zwolnienie rezerwacji, dopiero „Popraw fakturę” → Draft, bez automatycznego retry treści.
+- 2.5–2.9: walidacja integralności oddzielona od biznesowej, częściowe wyniki/null bez pozornych końcowych sum. Błędny rabat globalny zachowany, pozycje oznaczone jako przed nim; najbliższa osiągalna kwota tylko po akceptacji. Kalkulatory backend/frontend z dokładną arytmetyką, preferowane decimal.js po weryfikacji; ExactDecimal, wspólne JSON testowe i nadrzędny backend. Atomowy zapis wejścia/wyników i wersji, bez przeliczenia przy odczycie.
+- 2.10–2.12: model mieszany SQL/relacje/typowany JSON bez nieuzasadnionego przenoszenia JSON do tabel. Selektywne wersjonowanie historii bez uniwersalnego silnika wszystkich wersji. Pełne GET/PUT dokumentu, osobne pliki i operacje biznesowe, proste DTO list, historia/szczegóły wysyłki na żądanie; autosave całego dokumentu.
+- 2.14–2.16: informacyjne ostrzeżenia nie zatrzymują automatu; nowe wymagające akceptacji zatrzymują i powiadamiają. Zbiorcza akceptacja kodów/parametrów w snapshocie, bez osobnej tabeli. Selektywna historia operacji ręcznych/automatycznych, nie każdego zapisu Draft; pełne przed/po dozwolonej edycji OutsideKsef, odrębna historia wysyłki.
+- 2.17 i 2.24: React generuje trwałe GUID pozycji i faktury przed zapisem; otwarcie formularza nie tworzy rekordu. Kolejność niezależna od ID, kopie mają nowe ID, backend kontroluje własność/unikalność i generuje ID dokumentów tworzonych bez React.
+- 2.18–2.19: ostatecznie wariant B, niezależne uprawnienia operacyjne per tenant; wcześniejsze grupy uprawnień wycofane, bez pełnego UI administracji. Rozdzielone struktury wewnętrzne/publiczne i dedykowane jawne modele XML/PDF, nie samo filtrowanie flagi; testy nieujawniania danych marży.
+- 2.20–2.21: zapisać zatwierdzającego, użyć jego aktualnego ważnego źródła dla tenanta bez trwałego związania z certyfikatem/tokenem i bez zastępowania użytkownika. Weryfikować xKsef/KSeF. Odbiorcy: zatwierdzający, dodatkowi tenantowi, po utracie dostępu administratorzy; deduplikacja, brak nadawania praw powiadomieniem. Szczegóły w etapie 14; praca CredentialService bez sesji Windows nadal niepotwierdzona.
+- 2.22–2.23: blokada licznika zamiast tenanta, wspólna dla współdzielonego licznika, brak transakcji SQL podczas HTTP. Nieznany wynik blokuje dalsze numery tego licznika, nie innych. Trwałe OperationId biznesowe odporne na restart/wiele instancji; ten sam ID z innymi danymi odrzucany. Zwykły zapis Draft nadal z kontrolą wersji.
+
+Pozostają otwarte bramki: dokładne przejścia/kontrakt tworzenia etapu 3, bezpieczna procedura migracji/usunięcia wyłącznie testowych danych, wykonalność i zgodność algorytmów/alokacji, przydatność decimal.js, precyzja kursów/XML, mapowanie FA(3)/UU_ID, prawo trybów i napraw offline, CredentialService po restarcie, załączniki (bezpieczeństwo, limity, retencja, dostęp), szczegóły ról/MPP, kalendarze, przyczyna ręcznego kursu, domyślne sekcje kopiowania i przyszłe rozrachunki. Pozostałe otwarte kwestie analiz zachowują ważność; nie traktować akceptacji wariantu jako rozstrzygnięcia wykonalności lub prawa.
 
 ## 12. Zasady dalszej pracy
 
