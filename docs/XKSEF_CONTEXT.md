@@ -1,256 +1,165 @@
-
 # xKsef — kontekst techniczny projektu
 
-Aktualizacja: 12.11.2026
+Aktualizacja: 29.11.2026. Stan kodu: `master`, HEAD `760aa4a5f099c9e1290b1e819532c1aca9594e3a`.
 
-## 1. Cel projektu
+Obecność implementacji lub testów nie oznacza potwierdzenia działania produkcyjnego, zgodności podatkowej ani przejścia testów podczas tej aktualizacji.
 
-xKsef to wielodostępowa aplikacja do integracji z polskim Krajowym Systemem e-Faktur (KSeF).
+## 1. Cel i źródła prawdy
 
-Funkcjonalności:
-- Uwierzytelnianie użytkowników aplikacji.
-- Obsługa wielu firm (tenantów).
-- Uwierzytelnianie w KSeF tokenem lub certyfikatem.
-- Pobieranie faktur sprzedaży i zakupu na żądanie.
-- Przechowywanie faktur w SQL Server.
-- Przeglądanie faktur oraz podgląd XML i PDF.
+xKsef jest wielodostępową aplikacją .NET 10 do integracji z KSeF. Istnieją klienci WPF i React, API, odczyt/import faktur, kartoteka kontrahentów i backend projektów standardowych faktur sprzedaży.
 
-Aktualnie interfejsem użytkownika jest WPF.
-Docelowo planowana jest aplikacja przeglądarkowa.
+- Kod, kontrakty, konfiguracje EF i migracje opisują obecną implementację.
+- [SalesInvoiceFunctionalSpecification.md](SalesInvoiceFunctionalSpecification.md), wersja 2.0 z 29.11.2026, jest źródłem zaakceptowanych wymagań sprzedaży. Sekcje 20–24 mają pierwszeństwo nad starszymi zapisami.
+- [SalesInvoiceImplementationPlan.md](SalesInvoiceImplementationPlan.md) określa zaakceptowaną kolejność 17 etapów; nie zmienia wymagań.
+- Starsze analizy i [SALES_INVOICE_STAGE1.md](SALES_INVOICE_STAGE1.md) są materiałami historycznymi. Ich opisy braków i wyniki testów wymagają odniesienia do daty i HEAD.
+- FA(3), przepisy i zasady KSeF wymagają niezależnej weryfikacji przed odpowiednimi etapami. Specyfikacja funkcjonalna nie potwierdza zgodności prawnej.
 
-## 2. Technologie
+## 2. Architektura i technologie
 
-- .NET 10
-- WPF, MVVM, CommunityToolkit.Mvvm
-- ASP.NET Core Web API
-- ASP.NET Core Identity i JWT
-- Entity Framework Core 10
-- SQL Server
-- KSeF.Client 2.8.1
-- PdfiumViewer
-- Node.js, @akmf/ksef-fe-invoice-converter
+| Komponent | Istniejąca odpowiedzialność |
+|---|---|
+| `xKsef.Domain` | Modele domenowe, agregat sprzedaży, kalkulator, walidatory, serie i rezerwacje numerów |
+| `xKesf.Application` | Przypadki użycia, interfejsy repozytoriów, zatwierdzanie, snapshoty i numeracja; zachować rzeczywistą pisownię katalogu |
+| `xKsef.Contracts` | Wspólne kontrakty API i dokładne wartości dziesiętne |
+| `xKsef.Infrastructure` | EF Core 10, SQL Server, Identity, repozytoria, KSeF, GUS i PDF |
+| `xKsef.Api` | ASP.NET Core API, JWT, sesje cookie, CSRF, autoryzacja tenantów i hosting frontendu |
+| `xKsef.CredentialService` | Osobna usługa ASP.NET Core i baza poświadczeń oraz sesji KSeF |
+| `xKsef.Web` | React 19, TypeScript, Vite, React Router 7, AG Grid Community 36.3.0 |
+| `xKsef.Wpf` | WPF, MVVM, CommunityToolkit.Mvvm, istniejące przeglądanie/import i obsługa poświadczeń |
+| `xKsef.Tests` | xUnit, testy domenowe, aplikacyjne, modelowe i integracyjne, także SQL Server |
+| `tools/ksef-pdf-generator` | Node.js i generator wizualizacji XML, w tym FA(3) |
 
-## 3. Architektura
+Rozwiązanie zawiera też `xKsef.DevelopmentTools` i `xKsef.GusBir.ManualTests`. Frontend ma testy Vitest i Playwright. KSeF.Client jest przypięty do 2.8.1 w Infrastructure i CredentialService.
 
-Główne komponenty:
+Zachować istniejący podział Domain → Application → Infrastructure/API. Encje domenowe nie są modelem serializacji XML. Klienci korzystają z API, a API z przypadków użycia i integracji. Operacje poświadczeń przechodzą przez CredentialService. Zależności projektów i rejestracje sprawdzać w `.csproj`, `xKsef.slnx` i `DependencyInjection.cs`.
 
-- xKsef.Wpf — interfejs użytkownika.
-- xKsef.Api — API aplikacji.
-- xKsef.Domain — modele domenowe.
-- xKsef.Infrastructure — dostęp do danych i integracje.
-- xKsef.CredentialService — ochrona poświadczeń KSeF.
+## 3. React i WPF
 
-Podstawowy przepływ:
+`xKsef.Web/src/app/App.tsx` zawiera logowanie/rejestrację i chronione trasy `/app/invoices/sales`, `/app/invoices/purchase`, `/app/contractors`. `/prototype/invoices` jest prototypem listy z danymi syntetycznymi, nie formularzem wystawiania.
 
-WPF -> xKsef.Api -> Infrastructure -> KSeF
+Istnieją `AppShell`, `SessionProvider`, `BrowserSessionStore`, `BrowserSessionSync`, `ApiClient` i `RequestContext`. Kontekst żądań rozróżnia sesję i tenant, anuluje stare żądania i odrzuca nieaktualne odpowiedzi. `InvoicePreviewManager` zarządza oknami podglądu i zamyka je przy zmianie kontekstu.
 
-Operacje związane z poświadczeniami:
+Wspólny `shared/table/DataTable.tsx` obsługuje AG Grid Community, polską lokalizację, stabilne ID, zaznaczanie, sortowanie i filtrowanie list. Ma `editable: false`; nie jest gotową tabelą pozycji. Brak wspólnego magazynu preferencji tabel w DB per użytkownik–tenant. `shared/formatting/money.ts` używa bigint w groszach; nie zastępuje arytmetyki cen do 8 i ilości do 6 miejsc.
 
-WPF -> xKsef.Api -> CredentialService -> KSeF
+Frontend ma listy faktur, filtry, podsumowania, podgląd oraz kartotekę kontrahentów. Nie ma formularza tworzenia/edycji SalesInvoice, autosave, lease, kopiowania ani procesu wystawiania.
 
-Rzeczywiste zależności projektów należy zweryfikować
-w plikach .csproj i rejestracji DI.
+WPF pozostaje klientem MVVM z `MainViewModel`, `TenantContext`, klientami API, `BearerTokenHandler` i `TenantHeaderHandler`. Zachować istniejące przeglądanie, import na żądanie i podgląd podczas rozwoju sprzedaży w React. Nie dodawać logiki aplikacyjnej do code-behind.
 
-## 4. Uwierzytelnianie aplikacji
+## 4. Uwierzytelnianie i izolacja tenantów
 
-- ASP.NET Core Identity.
-- JWT Bearer.
-- BearerTokenHandler dodaje token JWT.
-- TenantHeaderHandler dodaje X-Tenant-Id.
-- TenantAuthorizationFilter sprawdza dostęp do tenanta.
-- TenantContext przechowuje wybranego tenanta w WPF.
+- ASP.NET Core Identity; WPF korzysta z JWT, przeglądarka z serwerowych sesji cookie.
+- `BrowserAuthentication` konfiguruje walidację JWT, cookie HttpOnly/Secure, trwały magazyn sesji i ochronę kluczy Data Protection. `BrowserCsrfFilter` egzekwuje CSRF dla operacji cookie.
+- `TenantAuthorizationFilter` sprawdza X-Tenant-Id, a `TenantAccessService` bieżące członkostwo i aktywność tenanta w bazie.
+- `TenantPermissionService` odczytuje aktualną rolę z bazy. Zatwierdzanie, cofanie zatwierdzenia i zarządzanie seriami wymagają obecnie administratora tenanta. Brak pełnego przyszłego katalogu uprawnień sprzedaży.
+- Ten sam NIP może występować w wielu tenantach. Unikalność numerów KSeF i numerów własnych sprzedaży jest ograniczona tenantem.
+- Repozytoria filtrują po TenantId; dzieci agregatu sprzedaży mają złożone FK z tenantem. Brak globalnego filtra EF obejmującego wszystkie encje: każda nowa ścieżka musi jawnie zachować izolację.
+- SourceContractorId w JSON sprawdza tenantowy odczyt Application, nie samodzielny FK SQL.
+- Role aplikacyjne nie zastępują uprawnień KSeF. Przyszły worker musi ponownie sprawdzić zatwierdzającego i tenant bez zależności od sesji HTTP.
 
-Role aplikacyjne są niezależne od uprawnień KSeF.
+Orientacyjne założenia skali: około 10 000 użytkowników i tenantów oraz do około 1200 faktur rocznie na tenant. Priorytetem jest wydajność API i dostępu do danych, poparta pomiarami.
 
-Użytkownik może mieć prawo do przeglądania faktur
-w bazie, ale nie mieć prawa pobierania ich z KSeF.
+## 5. Kontrahenci i GUS
 
-## 5. Wielodostępność
+Istnieją Contractor, ContractorsData, adresy, aktywność, NIP/REGON/KRS/VAT UE/inny numer i walidatory identyfikatorów. `ContractorService` i `ContractorRepository` obsługują tworzenie, odczyt i aktualizację w tenancie. Lista pobiera pełną kartotekę; wyszukiwanie React odbywa się lokalnie.
 
-- Tenant posiada identyfikator GUID.
-- Użytkownik może należeć do wielu tenantów.
-- Powiązanie użytkownika z tenantem: UserTenants.
-- Ten sam NIP może występować w wielu tenantach.
-- Faktury są izolowane przez TenantId.
-- Unikalność numeru KSeF jest zapewniona w obrębie tenanta.
+`ContractorsController` udostępnia kartotekę i wyszukiwanie GUS po jednym identyfikatorze NIP, REGON albo KRS. `GusBirClient` obsługuje SOAP, sesję i jej odnowienie, diagnostykę oraz limitowanie z `GusRateLimiter`/`SqlGusQuotaStore`. React ma `ContractorDialog`, `ContractorTable`, dialogi GUS i mapowanie wyników.
 
-Docelowa skala:
-- Około 10 000 użytkowników.
-- Około 10 000 tenantów.
-- Do około 1200 faktur rocznie na tenanta.
+Brak selektora nabywcy w formularzu sprzedaży, warunków płatności i domyślnych sekcji kontrahenta. `SalesInvoiceService.PrepareAsync` sprawdza tenant kontrahenta, lecz nie wymusza jego aktywności.
 
-Priorytetem jest wydajność API i operacji na danych,
-nie przedwczesna optymalizacja interfejsu.
+## 6. Dwa modele faktur
 
-## 6. CredentialService
+### Faktury importowane
 
-Osobna usługa ASP.NET Core .NET 10.
+`Domain/Invoices/StoredInvoice` i tabela `invoices` przechowują dokumenty pobrane z KSeF: TenantId, numery, daty, kierunek, kwoty, dane stron i oryginalne XmlBytes. Istnieją odczyt, import, wykrywanie duplikatów, weryfikacja hashy paczek i podgląd XML/PDF. Jest to model odrębny od edytowalnej sprzedaży.
 
-Odpowiada za:
-- Przechowywanie tokenów KSeF.
-- Przechowywanie certyfikatów i kluczy prywatnych.
-- Uwierzytelnianie w KSeF.
-- Zarządzanie AccessToken i RefreshToken.
+### Backend sprzedaży
 
-Bezpieczeństwo:
-- AES-256-GCM.
-- Osobny DEK dla każdego sekretu.
-- DEK chroniony Windows DPAPI CurrentUser.
-- Połączenie API z CredentialService przez mTLS.
-- Brak przechowywania hasła do pliku PEM.
-- Sekrety nie powinny trafiać do logów ani odpowiedzi API.
+`Domain/SalesInvoices/SalesInvoice` obejmuje pozycje, snapshoty stron, uczestników, kwalifikacje FA(3), daty sprzedaży, podsumowania podatkowe, kursy i szczegóły płatności/rozliczenia. `SalesInvoiceValidator` dopuszcza tylko zwykłe faktury VAT, mimo enumów przyszłych typów.
 
-Aktualny mechanizm DPAPI jest prototypem lokalnym.
-Przed wdrożeniem wieloserwerowym wymaga osobnej
-decyzji architektonicznej.
+`SalesInvoicesController` udostępnia tworzenie, GET, aktualizację, listę Draft, recalculate, validate-issuance, approve i unapprove. `SalesInvoiceService` przygotowuje dane, kontroluje powiązania, przelicza i zatwierdza. Brak endpointów usuwania, kopiowania, podglądu Draft i wystawiania.
 
-Nie zmieniać mechanizmów kryptograficznych bez zgody.
+Niekompletne projekty mogą nie mieć nabywcy, dat lub danych finansowych. Wyniki są wtedy nullable, z CalculationComplete=false, bez fikcyjnego zera. Niepoprawny rabat jest jednak odrzucany podczas zapisu, co wymaga dostosowania do v2.0.
 
-## 7. Uwierzytelnianie KSeF
+`SalesInvoicePartySnapshot` zachowuje dane dokumentu niezależnie od kartoteki i SourceContractorId. Brak porównania różnic i ręcznego odświeżania. TaxEntity ma tylko NIP i nazwę. API kontroluje NIP sprzedawcy, ale przyjmuje jego inne dane od klienta; nie realizuje wymaganej nieedytowalności sprzedawcy.
 
-Zaimplementowano:
-- Uwierzytelnianie tokenem KSeF.
-- Uwierzytelnianie certyfikatem XAdES.
-- Podpis ECDSA-SHA256.
-- Pobieranie i przechowywanie tokenów sesyjnych.
-- Odświeżanie AccessToken.
-- Sprawdzanie ważności sesji.
+Zatwierdzenie zapisuje niezależny snapshot wejścia, obliczeń, wersji reguł, użytkownika i kontekstu. `SalesInvoiceApprovalSnapshotWriter/Reader`, strict capture i `ApprovedSalesInvoiceComparison.Matches` chronią zgodność zatwierdzonego stanu. Unapprove usuwa bieżące zatwierdzenie; nie jest to pełna historia wszystkich zatwierdzeń i edycji.
 
-Preferowane poświadczenie:
-- Użytkownik wybiera token lub certyfikat.
-- Identyfikator zapisywany jest jako
-  UserTenants.PreferredKsefCredentialId.
-- Preferencja jest odtwarzana po ponownym logowaniu.
+## 7. EF Core, współbieżność i numeracja
 
-Ostatnie testy:
-- Uwierzytelnianie tokenem zakończone sukcesem.
-- Import faktury z użyciem tokenu działa.
-- Uwierzytelnianie certyfikatem działa.
-- Import z certyfikatem przeszedł bez błędu,
-  ale w ostatnim teście nie było nowych faktur.
+`Persistance/Configuration/SalesInvoiceConfiguration.cs` mapuje relacyjny rdzeń i wersjonowane typowane JSON. Pisownia katalogu Persistance jest istniejącą konwencją. Agregat ma RowVersion i Revision; dzieci klucze tenantowe i relacje, pozycje unikalną kolejność w dokumencie. Repozytorium zapisuje agregat transakcyjnie, także tymczasowe przesunięcia kolejności. Odczyt split-query ponownie sprawdza wersję nagłówka.
 
-## 8. Faktury
+Migracje sprzedaży obejmują AddSalesInvoiceDrafts, AddSalesInvoiceApprovals, AddInvoiceNumberSeries, AddInvoiceNumberReservations, AddBasicSalesInvoiceFa3Data, AddFourVatCalculationMethods, EnableSalesInvoiceApprovalSnapshotV2, SimplifySalesInvoiceApprovalSnapshots i AddSalesInvoiceSettlement. Uproszczenie snapshotów przerywa migrację przy istniejących zatwierdzeniach; przyszłe zmiany wymagają strategii zachowania danych. Nie sprawdzano zastosowania migracji w bazach podczas aktualizacji dokumentacji.
 
-Faktury przechowywane są w SQL Server.
+Serie obejmują format, prefiks, reset, numer początkowy, aktywność, domyślność per typ i historię konfiguracji. Liczniki są współdzielone przez typy wskazujące tę samą serię. `InvoiceNumberingService` wiąże rezerwację OperationId z zatwierdzoną wersją, ma stany Active/Blocked/Released/Finalized i wymaga wiarygodnego wyniku do rozstrzygnięcia. Timeout nie zwalnia numeru. SQL blokuje rekord tenanta i zabezpiecza unikalność rezerwacji indeksami.
 
-Najważniejsze dane:
-- TenantId
-- KsefNumber
-- InvoiceNumber
-- IssueDate
-- Direction
-- ImportedAt
-- XmlBytes
+Ograniczenia:
 
-Dokładny aktualny model należy sprawdzić w kodzie.
+- DI używa `UnavailableInvoiceIssuanceOutcomeSource`; brak rzeczywistego trwałego wyniku wysyłki.
+- FinalizeNumber i ograniczenie SQL wymagają numeru KSeF razem z finalnym numerem; nie obsługują bez rozszerzenia OutsideKsef ani offline przed akceptacją.
+- Finalizacja numeru nie przełącza dokumentu na Issued.
+- SalesInvoiceStatus łączy Draft/Approved/Processing/Issued/Rejected/Cancelled. Niezależne DocumentStatus, KSeFStatus i InvoiceIssueMode nie są zaimplementowane.
+- Cofnięcie zatwierdzenia jest blokowane po każdej rezerwacji, także zwolnionej; wymaga dostosowania do odrzucenia online.
+- Brak lease edycji, trwałej kolejki wystawiania i pełnej obsługi nieznanego wyniku. Pobieranie historii numerów i serializacja operacji całego tenanta wymagają późniejszych pomiarów wydajności.
 
-Funkcjonalności:
-- Import faktur sprzedaży i zakupu.
-- Zapisywanie nowych faktur.
-- Obsługa duplikatów.
-- Pobieranie XML.
-- Generowanie PDF.
-- Podgląd PDF w WPF.
+## 8. Obliczenia i rozbieżności ze specyfikacją v2.0
 
-Przykładowe endpointy:
-- POST /api/invoices/import
-- GET /api/invoices/{ksefNumber}/pdf
-- GET /api/invoices/{ksefNumber}/xml
+`SalesInvoiceCalculator` i `FinancialMath` używają decimal, dokładnych operacji wspartych BigInteger, kontroli utraty precyzji, AwayFromZero i największych reszt. ExactDecimal i snapshoty zachowują liczby jako dokładne teksty dziesiętne. SQL: ilość decimal(22,6), cena decimal(22,8), kwoty decimal(18,2), kurs decimal(28,12).
 
-Sprawdzić aktualne definicje kontrolerów przed zmianami.
+| Obszar | Stan kodu / rozbieżność |
+|---|---|
+| Metoda VAT | Globalne PerLineNet/PerLineGross/ByNetTotals/ByGrossTotals; v2.0 wymaga metody per pozycja i sumowania handlowego VAT pozycji |
+| Cena | Netto/brutto per pozycja istnieje; brak operacji zmiany typu ceny zachowującej wartość ekonomiczną |
+| Rabaty | Procent i kwota całej pozycji oraz globalny netto/brutto istnieją; brak kwoty na jednostkę |
+| Alokacja | Remisy według GUID, zamiast kolejności pozycji; testy utrwalają niezależność od przestawienia pozycji |
+| Precyzja | Procent dopuszcza 6 zamiast 4 miejsc; kwoty zawsze 2, bez minor units waluty |
+| Draft | Niepoprawny/nadmierny rabat blokuje zapis zamiast pozostania błędem biznesowym projektu |
+| Ilość | Zero jest dopuszczone; dodatnia ilość przy wystawieniu wymaga dostosowania |
+| VAT PLN | Przeliczenie zagranicznego VAT; §21 wymaga osobnego algorytmu od przeliczonych podstaw grup |
+| Kursy | Najwyżej jeden kurs dokumentu, snapshot i historia; brak kursów pozycji, NBP/ECB i wspólnego cache |
+| Płatności | Deklaracje, wpłaty, opisowe terminy i rachunki własne/faktora; brak harmonogramu kwot rat, automatycznego salda i kartoteki rachunków |
+| Rozliczenie | Obciążenia/odliczenia zmieniają należność, nie VAT; obecnie dopuszczają ujemne kwoty, sprzecznie z v2.0 |
 
-## 9. WPF
+Centralne słowniki VAT, zwolnień i walut, produkty/ceny, druga waluta umowna oraz hierarchie domyślności pozostają do implementacji. Enum Source=Nbp/Ecb nie oznacza integracji z dostawcą kursów. Walidacja rachunków według struktury FA(3) nie sprawdza sumy kontrolnej IBAN/NRB.
 
-Architektura MVVM.
+InvoiceParticipantData ma jedną rolę bez pochodzenia/scalania. Są kwalifikacje i audyt decyzji ręcznych, brak pełnego silnika sugestii. `SalesInvoiceSnapshotDisclosure` ujmuje Notes w projekcji ujawnianej: przed generatorem rozdzielić treści publiczne i wewnętrzne. Brak eksportera sprzedaży nie dowodzi bieżącego wycieku.
 
-Istotne elementy:
-- MainWindow.xaml
-- MainViewModel
-- TenantContext
-- AuthenticationApiClient
-- InvoiceApiClient
-- TenantApiClient
-- BearerTokenHandler
-- TenantHeaderHandler
+## 9. CredentialService i KSeF
 
-Funkcjonalności:
-- Logowanie do aplikacji.
-- Wybór tenanta.
-- Lista faktur sprzedaży i zakupu.
-- Pobieranie faktur z KSeF.
-- Podgląd PDF.
-- Menu konfiguracji poświadczeń KSeF.
-- Wybór preferowanego poświadczenia.
+Źródłowe tokeny/certyfikaty i sesje access/refresh są trwale zapisane w osobnej bazie. AES-256-GCM, osobny DEK i AAD wiążą sekret z kontekstem. DEK chroni DPAPI CurrentUser. Token źródłowy jest związany z użytkownikiem, tenantem i NIP; certyfikat należy do użytkownika, a sesja dodatkowo do tenanta, poświadczenia i NIP. Hasło PEM nie jest przechowywane; PKCS#12 jest szyfrowany i ładowany z kluczem efemerycznie.
 
-Po zalogowaniu i wyborze tenanta aplikacja
-powinna wczytywać faktury z lokalnej bazy
-za domyślny okres ostatnich 30 dni.
+API → CredentialService używa mTLS i kontroli zgodności TEST/PROD. Certyfikaty mTLS pochodzą z magazynu CurrentUser. `KsefSessionService.EnsureAuthenticatedAsync` korzysta z sesji, próbuje refresh albo ponowne uwierzytelnienie źródłem. `KsefTokenProvider` pobiera preferowane poświadczenie użytkownika w tenancie z bazy; nie wymaga sesji przeglądarkowej jako parametru.
 
-Pobieranie faktur z KSeF następuje wyłącznie
-na polecenie użytkownika.
+Istnieje uwierzytelnianie tokenem i certyfikatem/XAdES oraz odczyt/import z KSeF. Brak kompletnego wystawiania SalesInvoice. Lokalna dokumentacja KSeF.Client 2.8.1 udostępnia sesje online, wysyłanie, statusy sesji/faktur, UPO, flagę offline, linki weryfikacyjne/QR i sprawdzenie uprawnienia załączników. Możliwości biblioteki nie oznaczają wdrożenia obiegu.
 
-## 10. Aktualny stan prac
+Automatyczna praca bez sesji aplikacji ma podstawy w trwałych poświadczeniach, lecz nie jest potwierdzoną funkcją. Przed automatyzacją sprawdzić restart i brak logowania interaktywnego: konto usługi, profil DPAPI, certyfikaty/klucze mTLS, odnowienie tokenów, cofnięcie uprawnień i wiele instancji. Blokada uwierzytelniania jest lokalna dla procesu. Nie obiecywać pracy bez zalogowania przed weryfikacją; nie zmieniać ochrony poświadczeń lub architektury bez osobnej zgody.
 
-Ostatni zakończony etap:
-17.13.8.59.12.26.9.104.68
+## 10. XML, PDF i materiały FA(3)
 
-Stan na 10.11.2026:
-- Obsługa tokenu i certyfikatu działa.
-- Preferowane poświadczenie jest zapisywane.
-- Preferencja odtwarzana jest po zalogowaniu.
-- Import faktur działa.
-- Podgląd PDF działa.
+Aktywny IInvoicePdfGenerator to NodeInvoicePdfGenerator. InvoicePdfController pobiera StoredInvoice po tenancie i numerze KSeF i renderuje XmlBytes. Skrypt generate-pdf.cjs wymaga numeru KSeF. Istnieją też parser, szablony XSLT i alternatywne generatory wizualizacji.
 
-Nie zakładać, że każda ścieżka błędów
-i każdy scenariusz produkcyjny zostały przetestowane.
+Brak generatora XML sprzedaży z agregatu, uruchomieniowej walidacji jego eksportu oficjalnym XSD i podglądu niezapisanego/niekompletnego Draft. Tolerancję PDF na braki i oznaczenie projektu trzeba sprawdzić eksperymentem bez zapisu faktury, numeracji i wysyłki.
 
-## 11. Kolejność dalszych prac
+[Manifest źródeł FA(3)](analysis/fa3-sources/README.md) opisuje schemat.xsd (wzór 13775, 1-0E), trzy schematy zależne, broszurę, podręczniki II/III, przykłady XML i snapshot reguł weryfikacji. To materiały analityczne, nie aktywna walidacja eksportu. Repozytorium zawiera wcześniejszy raport 26/26 poprawnych przykładów; nie powtórzono kontroli podczas aktualizacji dokumentacji.
 
-Etap 1:
-Uporządkowanie WPF.
-- Analiza MainWindow i MainViewModel.
-- Identyfikacja nieużywanego kodu.
-- Uproszczenie struktury.
-- Poprawa interfejsu.
-- Zachowanie istniejącej funkcjonalności.
+[FA3_ELEMENT_MAPPING.md](analysis/FA3_ELEMENT_MAPPING.md) i audyty rachunków, płatności, rozliczenia oraz [warunków transakcji](analysis/FA3_TRANSACTION_TERMS_4B6E_AUDIT.md) pomagają planować mapowanie. Audyt transportu odpowiada HEAD w zakresie braków modelu. Jego rekomendacje nie zastępują v2.0: zakaz wpływu kursu umownego na płatności wymaga uzgodnienia z §21 przewidującym raty w walucie umownej. Reguły przyszłego wersjonowania snapshotów również nie są zamrożone przez audyt.
 
-Etap 2:
-Rozbudowa przeglądania faktur.
-- Sumy netto, VAT i brutto.
-- Filtrowanie według dat.
-- Wyszukiwanie faktur.
-- Sortowanie.
-- Dalsze usprawnienia uzgodnione z użytkownikiem.
+## 11. Aktualny etap i testy
 
-Etap 3:
-Aplikacja przeglądarkowa.
-- Wybór technologii: Angular lub Blazor.
-- Ponowne wykorzystanie istniejącego API.
-- Zachowanie izolacji tenantów i bezpieczeństwa.
+Aktualny etap: uporządkowanie dokumentacji i przygotowanie standardowych faktur sprzedaży według v2.0. Backend Draft/Approved, snapshoty i fundament numeracji istnieją; nie oznacza to ukończenia modelu i kalkulatora v2.0. W tej aktualizacji nie rozpoczęto implementacji formularza, wystawiania ani kolejki.
+
+Kolejność wskazuje plan 17 etapów. Pierwszeństwo mają faktury standardowe; VAT marża to etap 16, korekty/zaliczki/rozliczeniowe etap 17. Techniczna naprawa offline z etapu 15 nie jest fakturą korygującą etapu 17.
+
+Istnieją testy obliczeń, EF, projektów, walidacji wystawienia, snapshotów, zatwierdzeń, numeracji, transakcji, tenantów, sesji, kontrahentów/GUS i poświadczeń. Frontend ma testy jednostkowe i E2E list, kartotek i sesji. Brak testów pełnego nieistniejącego obiegu sprzedaży v2.0. Testy SQL tworzą/modyfikują izolowane bazy, PDF/E2E mogą zapisywać artefakty, a uruchomienie hostów może wykonywać warmup KSeF. Dawne wyniki nie są bieżącym przebiegiem. Podczas tej aktualizacji nie uruchamiano testów aplikacji ani usług.
 
 ## 12. Zasady dalszej pracy
 
-- Przestrzegaj AGENTS.md.
-- Pracuj jednym małym krokiem naraz.
-- Przed zmianami przedstaw plan.
-- Czekaj na zgodę użytkownika.
-- Nie wprowadzaj nieuzgodnionych zmian.
-- Nie zmieniaj bezpieczeństwa ani autoryzacji przy
-  zwykłej refaktoryzacji UI.
-- Zachowuj MVVM.
-- Nie zawijaj niepotrzebnie linii C# i XAML.
-- Nie wykonuj commitów ani push bez zgody.
-- Po zmianach przedstaw diff i wyniki weryfikacji.
-
-## 13. Zasada nadrzędna
-
-Ten dokument opisuje stan projektu znany z wcześniejszych
-prac i może zawierać nieaktualne szczegóły.
-
-Aktualny kod źródłowy jest źródłem prawdy.
-
-W przypadku rozbieżności między dokumentem a kodem:
-- Zgłoś rozbieżność.
-- Nie zgaduj.
-- Nie poprawiaj automatycznie.
-- Zaproponuj rozwiązanie i poczekaj na decyzję.
+- Przestrzegać AGENTS.md, zachować architekturę, nazewnictwo i konwencje.
+- W ramach zleconego etapu samodzielnie analizować, implementować i weryfikować standardowe operacje; nie pytać ponownie o kolejne kroki już zleconego zadania. Nowy zakres, architektura lub ochrona poświadczeń wymagają osobnego uzgodnienia.
+- Pracować małymi, niezależnie testowalnymi etapami. Otwarte decyzje rozstrzygać przed właściwym etapem; nie zmieniać wymagań rekomendacjami ze starszych analiz.
+- Zachować MVVM WPF, brak logiki aplikacyjnej w code-behind i unikać niepotrzebnego zawijania C#/XAML.
+- Nie usuwać metod, klas i właściwości bez sprawdzenia użycia. Nie zmieniać autoryzacji/bezpieczeństwa przy zwykłej refaktoryzacji UI.
+- Egzekwować TenantId i uprawnienia backendu; zachować snapshoty, dokładność decimal i kontrolę wersji.
+- Nie umieszczać sekretów, tokenów, kluczy prywatnych i haseł w dokumentacji, logach, kolejce ani odpowiedziach publicznego API. Kontrolowany transfer tokena między usługami jest częścią integracji.
+- Nie zmieniać szyfrowania i przechowywania poświadczeń bez osobnej zgody. DPAPI CurrentUser nie jest potwierdzonym rozwiązaniem wieloserwerowym.
+- Nie wykonywać automatycznie commitów ani push. Zachować nieśledzone pliki użytkownika.
+- Po zmianach przedstawić pliki, wyniki odpowiednich kontroli/testów i ograniczenia. W zadaniu dokumentacyjnym nie uruchamiać usług ani testów zmieniających dane, jeżeli nie obejmuje ich zakres zlecenia.
