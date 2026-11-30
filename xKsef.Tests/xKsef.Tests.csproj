@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\xKsef.Api\xKsef.Api.csproj" />
+    <ProjectReference Include="..\xKsef.Tests.OperationReplayProbe\xKsef.Tests.OperationReplayProbe.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\xKsef.CredentialService\xKsef.CredentialService.csproj" />
     <ProjectReference Include="..\xKsef.Infrastructure\xKsef.Infrastructure.csproj" />
     <ProjectReference Include="..\xKsef.Wpf\xKsef.Wpf.csproj" />

@@ -16,7 +16,7 @@ public interface ISalesInvoiceRepository
 
 public interface ISalesInvoiceService
 {
-    Task<SalesInvoice> CreateAsync(Guid tenantId, string userId, SalesInvoiceDraft draft, CancellationToken cancellationToken = default);
+    Task<SalesInvoice> CreateAsync(Guid tenantId, string userId, SalesInvoiceDraft draft, CancellationToken cancellationToken = default, Guid? invoiceId = null);
     Task<SalesInvoice?> GetAsync(Guid tenantId, Guid id, CancellationToken cancellationToken = default);
     Task<SalesInvoiceIssuanceValidationResult> ValidateIssuanceAsync(Guid tenantId, Guid id, CancellationToken cancellationToken = default);
     Task<SalesInvoice> ApproveAsync(Guid tenantId, Guid id, string userId, byte[] expectedVersion, int expectedRevision, CancellationToken cancellationToken = default);

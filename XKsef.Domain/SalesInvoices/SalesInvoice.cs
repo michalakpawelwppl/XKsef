@@ -87,10 +87,11 @@ public sealed partial class SalesInvoice
         RecordHistory(SalesInvoiceEventKind.ApprovalRevoked, actor, now, before: before);
     }
 
-    public static SalesInvoice Create(Guid tenantId, SalesInvoiceDraft draft, string actor, DateTimeOffset now, SalesInvoiceCalculator calculator, bool isKsefRequired = true)
+    public static SalesInvoice Create(Guid tenantId, SalesInvoiceDraft draft, string actor, DateTimeOffset now, SalesInvoiceCalculator calculator, bool isKsefRequired = true, Guid? invoiceId = null)
     {
         if (tenantId == Guid.Empty || string.IsNullOrWhiteSpace(actor) || actor.Length > 450) throw new ArgumentException("Nieprawidłowy tenant lub użytkownik.");
-        var invoice = new SalesInvoice { Id = Guid.NewGuid(), TenantId = tenantId, IsKsefRequired = isKsefRequired, CreatedAt = now.ToUniversalTime(), CreatedBy = actor };
+        if (invoiceId == Guid.Empty) throw new ArgumentException("Nieprawidłowy identyfikator faktury.");
+        var invoice = new SalesInvoice { Id = invoiceId ?? Guid.NewGuid(), TenantId = tenantId, IsKsefRequired = isKsefRequired, CreatedAt = now.ToUniversalTime(), CreatedBy = actor };
         invoice.UpdateDraft(draft, actor, now, calculator);
         invoice.RecordHistory(SalesInvoiceEventKind.Created, actor, now);
         return invoice;

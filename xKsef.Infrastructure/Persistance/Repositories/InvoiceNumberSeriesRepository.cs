@@ -34,7 +34,12 @@ public sealed class InvoiceNumberSeriesRepository(AppDbContext db) : IInvoiceNum
     {
         Guard(tenantId);
         var query = db.Set<NumberSeries>().Where(x => x.TenantId == tenantId && x.Id == id);
-        if (tracking) return await query.Include(x => x.History).Include(x => x.Defaults).AsSingleQuery().SingleOrDefaultAsync(cancellationToken);
+        if (tracking)
+        {
+            // Acquire before HasCounters/namespace checks, so a concurrent first allocation cannot invalidate them.
+            await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS Value FROM [InvoiceNumberSeries] WITH (XLOCK,HOLDLOCK) WHERE [TenantId]={tenantId} AND [Id]={id}").SingleAsync(cancellationToken);
+            return await query.Include(x => x.History).Include(x => x.Defaults).AsSingleQuery().SingleOrDefaultAsync(cancellationToken);
+        }
         for (var attempt = 0; attempt < 3; attempt++)
         {
             var series = await query.AsNoTracking().Include(x => x.History).Include(x => x.Defaults).AsSplitQuery().SingleOrDefaultAsync(cancellationToken);

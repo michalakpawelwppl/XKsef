@@ -110,6 +110,8 @@ public static class DependencyInjection
         services.AddSingleton<xKsef.Application.SalesInvoices.SalesInvoiceIssuanceValidator>();
         services.AddScoped<xKsef.Application.SalesInvoices.ISalesInvoiceRepository, SalesInvoiceRepository>();
         services.AddScoped<xKsef.Application.SalesInvoices.ISalesInvoiceService, xKsef.Application.SalesInvoices.SalesInvoiceService>();
+        services.AddScoped<xKsef.Application.SalesInvoices.Operations.ISalesInvoiceOperationExecutor, SalesInvoiceOperationExecutor>();
+        services.AddScoped<xKsef.Application.SalesInvoices.Operations.ISalesInvoiceOperations, xKsef.Application.SalesInvoices.Operations.SalesInvoiceOperations>();
         services.AddSingleton<xKsef.Application.SalesInvoices.Snapshots.ISalesInvoiceApprovalSnapshotWriter, xKsef.Application.SalesInvoices.Snapshots.SalesInvoiceApprovalSnapshotWriter>();
         services.AddSingleton<xKsef.Application.SalesInvoices.Snapshots.ISalesInvoiceApprovalSnapshotReader, xKsef.Application.SalesInvoices.Snapshots.SalesInvoiceApprovalSnapshotReader>();
         services.AddScoped<IInvoiceQueryService, InvoiceQueryService>();

@@ -9,11 +9,11 @@ namespace xKsef.Application.SalesInvoices;
 
 public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITenantService tenants, IContractorService contractors, SalesInvoiceCalculator calculator, TimeProvider clock, SalesInvoiceIssuanceValidator issuanceValidator, ITenantPermissionService permissions, IInvoiceNumberSeriesRepository numberSeries, ISalesInvoiceApprovalSnapshotWriter snapshots) : ISalesInvoiceService
 {
-    public async Task<SalesInvoice> CreateAsync(Guid tenantId, string userId, SalesInvoiceDraft draft, CancellationToken cancellationToken = default)
+    public async Task<SalesInvoice> CreateAsync(Guid tenantId, string userId, SalesInvoiceDraft draft, CancellationToken cancellationToken = default, Guid? invoiceId = null)
     {
         var prepared = await PrepareAsync(tenantId, draft, null, cancellationToken);
         var required = await tenants.GetDefaultIsKsefRequiredAsync(tenantId, cancellationToken);
-        var invoice = SalesInvoice.Create(tenantId, prepared, userId, clock.GetUtcNow(), calculator, required);
+        var invoice = SalesInvoice.Create(tenantId, prepared, userId, clock.GetUtcNow(), calculator, required, invoiceId);
         await repository.AddAsync(invoice, cancellationToken);
         return invoice;
     }

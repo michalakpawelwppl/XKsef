@@ -199,8 +199,9 @@ public sealed partial class BrowserAuthenticationTests
         var invoice = await NumberingInvoiceAsync(browser, a, series.Id); var command = NumberCommand(invoice);
         await Assert.ThrowsAsync<KeyNotFoundException>(() => ReserveNumberAsync(f, b, command));
         await Assert.ThrowsAsync<TenantPermissionDeniedException>(() => NumberActionAsync(f, s => s.ReserveAsync(a, f.OtherId, command)));
-        await Assert.ThrowsAsync<InvoiceNumberingConflictException>(() => ReserveNumberAsync(f, a, command with { ApprovalId = Guid.NewGuid() }));
-        await Assert.ThrowsAsync<InvoiceNumberingConflictException>(() => ReserveNumberAsync(f, a, command with { InvoiceVersion = Convert.ToBase64String(new byte[8]) }));
+        // A changed business request needs a new key, including after a persisted terminal rejection.
+        await Assert.ThrowsAsync<InvoiceNumberingConflictException>(() => ReserveNumberAsync(f, a, command with { OperationId = Guid.NewGuid(), ApprovalId = Guid.NewGuid() }));
+        await Assert.ThrowsAsync<InvoiceNumberingConflictException>(() => ReserveNumberAsync(f, a, command with { OperationId = Guid.NewGuid(), InvoiceVersion = Convert.ToBase64String(new byte[8]) }));
         var draft = await CreateSalesAsync(browser, a, IssuanceDraft() with { NumberSeriesId = series.Id });
         await Assert.ThrowsAsync<InvoiceNumberingConflictException>(() => ReserveNumberAsync(f, a, new(draft.Id, Guid.NewGuid(), Guid.NewGuid(), draft.Version)));
         using var foreignSelection = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{draft.Id}", new UpdateSalesInvoiceRequest(draft.Version, draft.Draft with { NumberSeriesId = foreignSeries.Id }), tenantId: a); Assert.Equal(HttpStatusCode.BadRequest, foreignSelection.StatusCode);
@@ -227,7 +228,7 @@ public sealed partial class BrowserAuthenticationTests
         var beforeEvents = await provider.GetRequiredService<AppDbContext>().Set<xKsef.Domain.SalesInvoices.History.SalesInvoiceBusinessEvent>().CountAsync(x => x.InvoiceId == invoice.Id);
         await using var failing = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection).AddInterceptors(new NumberingSaveFailure()).Options);
         var repository = new InvoiceNumberingRepository(failing, new SalesInvoiceRepository(failing));
-        var service = ActivatorUtilities.CreateInstance<InvoiceNumberingService>(provider, repository, outcomes);
+        var service = ActivatorUtilities.CreateInstance<InvoiceNumberingService>(provider, repository, outcomes, new SalesInvoiceOperationExecutor(failing, new SalesInvoiceRepository(failing), f.Clock));
         await Assert.ThrowsAsync<IOException>(() => finalize ? service.FinalizeAsync(tenant, invoice.Id, command.OperationId, f.UserId) : service.ReserveAsync(tenant, f.UserId, command));
         using var check = f.Scope(); var db = check.ServiceProvider.GetRequiredService<AppDbContext>();
         var stored = await db.SalesInvoices.AsNoTracking().SingleAsync(x => x.Id == invoice.Id);

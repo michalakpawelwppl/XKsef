@@ -42,18 +42,19 @@ public sealed class SalesInvoiceRepository(AppDbContext context) : ISalesInvoice
     {
         Guard(tenantId);
         if (context.ChangeTracker.HasChanges()) throw new InvalidOperationException("Cofnięcie zatwierdzenia wymaga jednostki pracy bez niezapisanych zmian.");
-        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
-        // Same SQL lock and order as numbering: reservation and unapproval cannot pass each other.
-        var tenant = await context.Tenants.FromSqlInterpolated($"SELECT * FROM [Tenants] WITH (UPDLOCK,HOLDLOCK) WHERE [Id] = {tenantId}").AsNoTracking().SingleOrDefaultAsync(cancellationToken);
+        await using var transaction = context.Database.CurrentTransaction is null ? await context.Database.BeginTransactionAsync(cancellationToken) : null;
+        // Same invoice lock as numbering: reservation and unapproval cannot pass each other.
+        var tenant = await context.Tenants.AsNoTracking().SingleOrDefaultAsync(x => x.Id == tenantId, cancellationToken);
         if (tenant is null || !tenant.IsActive) throw new KeyNotFoundException();
         context.ChangeTracker.Clear();
+        await SalesInvoiceWriteLocks.AcquireAsync(context, tenantId, id, cancellationToken);
         var invoice = await GetAsync(tenantId, id, true, cancellationToken) ?? throw new KeyNotFoundException();
         if (expectedVersion is null || expectedVersion.Length != 8 || !invoice.RowVersion.SequenceEqual(expectedVersion)
             || await context.Set<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberReservation>().AnyAsync(x => x.TenantId == tenantId && x.InvoiceId == id && x.HoldsNumber, cancellationToken))
             throw new SalesInvoiceConflictException();
         invoice.Unapprove(expectedRevision, actor, now);
         context.Entry(invoice).Property(x => x.RowVersion).OriginalValue = expectedVersion;
-        try { await context.SaveChangesAsync(cancellationToken); await transaction.CommitAsync(cancellationToken); }
+        try { await context.SaveChangesAsync(cancellationToken); if (transaction is not null) await transaction.CommitAsync(cancellationToken); }
         catch (DbUpdateConcurrencyException) { throw new SalesInvoiceConflictException(); }
         return invoice;
     }
@@ -62,9 +63,10 @@ public sealed class SalesInvoiceRepository(AppDbContext context) : ISalesInvoice
     {
         Guard(invoice.TenantId);
         context.Entry(invoice).Property(x => x.RowVersion).OriginalValue = expectedVersion;
-        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        await using var transaction = context.Database.CurrentTransaction is null ? await context.Database.BeginTransactionAsync(cancellationToken) : null;
         try
         {
+            await SalesInvoiceWriteLocks.AcquireAsync(context, invoice.TenantId, invoice.Id, cancellationToken);
             context.ChangeTracker.DetectChanges();
             // Move persisted ordinals out of the final range before swapping/inserting rows.
             // Both this staging update and the aggregate's optimistic version check roll back together.
@@ -87,7 +89,7 @@ public sealed class SalesInvoiceRepository(AppDbContext context) : ISalesInvoice
                 }
             }
             await context.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
+            if (transaction is not null) await transaction.CommitAsync(cancellationToken);
         }
         catch (DbUpdateConcurrencyException) { throw new SalesInvoiceConflictException(); }
         catch (DbUpdateException exception) when (invoice.DocumentStatus == DocumentStatus.Approved

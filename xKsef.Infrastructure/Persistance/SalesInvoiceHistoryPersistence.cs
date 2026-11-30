@@ -28,7 +28,9 @@ public sealed partial class AppDbContext
                 var initiator = SalesInvoiceInitiator ?? (actor.IsSystem ? null : actor);
                 var before = await PersistSnapshotAsync(invoice, fact.Before, cancellationToken);
                 var after = await PersistSnapshotAsync(invoice, fact.After, cancellationToken);
-                Set<SalesInvoiceBusinessEvent>().Add(new(invoice.TenantId, invoice.Id, fact, actor, initiator, before, after));
+                var recorded = LocalSalesInvoiceOperation is { } operation && operation.Tenant == invoice.TenantId && operation.Invoice == invoice.Id && fact.OperationId is null
+                    ? fact with { OperationId = operation.Operation } : fact;
+                Set<SalesInvoiceBusinessEvent>().Add(new(invoice.TenantId, invoice.Id, recorded, actor, initiator, before, after));
             }
         }
     }

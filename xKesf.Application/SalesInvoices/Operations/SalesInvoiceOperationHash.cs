@@ -1,0 +1,88 @@
+using System.Globalization;
+using System.Numerics;
+using System.Security.Cryptography;
+using System.Text.Json;
+
+namespace xKsef.Application.SalesInvoices.Operations;
+
+public static class SalesInvoiceOperationHash
+{
+    public const string Version = "sales-invoice/v1";
+    public static void Validate(SalesInvoiceOperationCommand command)
+    {
+        if (command.TenantId == Guid.Empty || command.OperationId == Guid.Empty || command.InvoiceId == Guid.Empty || !Enum.IsDefined(command.Kind)
+            || string.IsNullOrWhiteSpace(command.InitiatorId) || command.ExpectedVersion is { Length: not 8 }) throw new ArgumentException("Invalid operation or version.");
+    }
+    public static byte[] Compute(SalesInvoiceOperationCommand command, string version = Version)
+    {
+        Validate(command);
+        // Dispatch by the persisted version on replay. Do not fall back to the current version.
+        return version switch
+        {
+            "sales-invoice/v1" => ComputeV1(command),
+            _ => throw new SalesInvoiceOperationConflictException("UnsupportedHashVersion")
+        };
+    }
+    private static byte[] ComputeV1(SalesInvoiceOperationCommand command)
+    {
+        const string version = "sales-invoice/v1";
+        var parameters = SalesInvoiceOperationV1.Parameters(command.Parameters);
+        var input = new Dictionary<string, object?> { ["Version"] = version, ["Kind"] = (int)command.Kind, ["InvoiceId"] = command.InvoiceId,
+            ["ExpectedVersion"] = command.ExpectedVersion is null ? null : Convert.ToBase64String(command.ExpectedVersion), ["Parameters"] = parameters };
+        using var stream = new MemoryStream(); using (var writer = new Utf8JsonWriter(stream)) WriteV1Value(writer, input);
+        return SHA256.HashData(stream.ToArray());
+    }
+    private static void WriteV1Value(Utf8JsonWriter writer, object? value)
+    {
+        switch (value)
+        {
+            case null: writer.WriteNullValue(); break;
+            case IReadOnlyDictionary<string, object?> fields:
+                writer.WriteStartObject(); foreach (var field in fields.OrderBy(x => x.Key, StringComparer.Ordinal)) { writer.WritePropertyName(field.Key); WriteV1Value(writer, field.Value); } writer.WriteEndObject(); break;
+            case object?[] items: writer.WriteStartArray(); foreach (var item in items) WriteV1Value(writer, item); writer.WriteEndArray(); break;
+            case JsonElement json: Write(writer, json); break;
+            case string text: writer.WriteStringValue(text); break;
+            case Guid id: writer.WriteStringValue(id.ToString("D")); break;
+            case DateOnly date: writer.WriteStringValue(date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)); break;
+            case DateTimeOffset date: writer.WriteStringValue(date.ToString("O", CultureInfo.InvariantCulture)); break;
+            case bool flag: writer.WriteBooleanValue(flag); break;
+            case Enum code: writer.WriteNumberValue(Convert.ToInt32(code, CultureInfo.InvariantCulture)); break;
+            case decimal number: writer.WriteRawValue(number.ToString("G29", CultureInfo.InvariantCulture)); break;
+            case BigInteger number: writer.WriteRawValue(number.ToString(CultureInfo.InvariantCulture)); break;
+            case int number: writer.WriteNumberValue(number); break;
+            default: throw new ArgumentException("Unsupported v1 scalar.");
+        }
+    }
+    internal static byte[] ComputeCanonical(JsonElement input)
+    {
+        using var stream = new MemoryStream(); using (var writer = new Utf8JsonWriter(stream)) Write(writer, input);
+        return SHA256.HashData(stream.ToArray());
+    }
+    private static void Write(Utf8JsonWriter writer, JsonElement value)
+    {
+        switch (value.ValueKind)
+        {
+            case JsonValueKind.Object:
+                writer.WriteStartObject();
+                var properties = value.EnumerateObject().ToArray();
+                if (properties.Select(x => x.Name).Distinct(StringComparer.Ordinal).Count() != properties.Length) throw new ArgumentException("Powtórzone pole danych operacji.");
+                foreach (var property in properties.OrderBy(x => x.Name, StringComparer.Ordinal)) { writer.WritePropertyName(property.Name); Write(writer, property.Value); }
+                writer.WriteEndObject(); break;
+            case JsonValueKind.Array:
+                writer.WriteStartArray(); foreach (var item in value.EnumerateArray()) Write(writer, item); writer.WriteEndArray(); break;
+            case JsonValueKind.Number:
+                // Exact integers (including PaymentTerm BigInteger) and decimals; never pass through double.
+                var text = value.GetRawText(); var exponentAt = text.IndexOfAny(['e', 'E']);
+                var exponent = exponentAt < 0 ? 0 : int.Parse(text[(exponentAt + 1)..], CultureInfo.InvariantCulture);
+                if (Math.Abs((long)exponent) > 10000) throw new ArgumentException("Zbyt duży wykładnik liczby.");
+                var mantissa = exponentAt < 0 ? text : text[..exponentAt]; var dot = mantissa.IndexOf('.');
+                var scale = (dot < 0 ? 0 : mantissa.Length - dot - 1) - exponent;
+                var coefficient = BigInteger.Parse(mantissa.Replace(".", ""), CultureInfo.InvariantCulture);
+                if (scale < 0) { coefficient *= BigInteger.Pow(10, -scale); scale = 0; }
+                while (scale > 0 && coefficient % 10 == 0) { coefficient /= 10; scale--; }
+                var digits = BigInteger.Abs(coefficient).ToString(CultureInfo.InvariantCulture).PadLeft(scale + 1, '0');
+                writer.WriteRawValue((coefficient.Sign < 0 ? "-" : "") + (scale == 0 ? digits : digits.Insert(digits.Length - scale, "."))); break;
+            default: value.WriteTo(writer); break;
+        }
+    }
+}

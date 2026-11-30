@@ -129,6 +129,7 @@ public sealed partial class BrowserAuthenticationTests
                     using var scope = Scope(); var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                     await SqlServerTestDatabase.VerifyAsync(db.Database.GetConnectionString()!);
                     // Test-owned tenants only, on the verified disposable database. Never weaken production constraints.
+                    await db.Set<xKsef.Domain.SalesInvoices.Operations.SalesInvoiceOperation>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
                     await db.Invoices.Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
                     await db.SalesInvoices.Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
                     await db.Set<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberReservation>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();

@@ -900,6 +900,110 @@ namespace xKsef.Infrastructure.Migrations
                     b.ToTable("SalesInvoiceIdentities", (string)null);
                 });
 
+            modelBuilder.Entity("xKsef.Domain.SalesInvoices.Operations.SalesInvoiceOperation", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("HashVersion")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("InitiatorId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("InitiatorName")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<byte[]>("InputHash")
+                        .IsRequired()
+                        .HasColumnType("binary(32)");
+
+                    b.Property<Guid>("InvoiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("ReservationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ResultCode")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int?>("ResultDocumentStatus")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("ResultInvoiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ResultInvoiceNumber")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int?>("ResultIssueMode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ResultKsefNumber")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<int?>("ResultKsefStatus")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ResultRevision")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("ResultVersion")
+                        .HasColumnType("binary(8)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("TenantId", "OperationId");
+
+                    b.HasIndex("TenantId", "ResultInvoiceId");
+
+                    b.HasIndex("TenantId", "InvoiceId", "CreatedAt");
+
+                    b.HasIndex("TenantId", "InvoiceId", "ReservationId");
+
+                    b.ToTable("SalesInvoiceOperations", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SalesInvoiceOperations_CompletedResult", "[Status]<>1 OR [ResultInvoiceId] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_SalesInvoiceOperations_Kind", "[Kind] BETWEEN 0 AND 3");
+                            t.HasCheckConstraint("CK_SalesInvoiceOperations_ResultKsefStatus", "[ResultKsefStatus] IS NULL OR [ResultKsefStatus] BETWEEN 0 AND 5");
+                            t.HasCheckConstraint("CK_SalesInvoiceOperations_ResultIssueMode", "[ResultIssueMode] IS NULL OR [ResultIssueMode] BETWEEN 0 AND 5");
+
+                            t.HasCheckConstraint("CK_SalesInvoiceOperations_Result", "([ResultInvoiceId] IS NULL AND [ResultRevision] IS NULL AND [ResultVersion] IS NULL AND [ResultDocumentStatus] IS NULL AND [ResultKsefStatus] IS NULL AND [ResultIssueMode] IS NULL AND [ResultInvoiceNumber] IS NULL AND [ResultKsefNumber] IS NULL) OR ([ResultInvoiceId] IS NOT NULL AND [ResultInvoiceId]=[InvoiceId] AND [ResultRevision] IS NOT NULL AND [ResultRevision]>0 AND [ResultVersion] IS NOT NULL AND [ResultDocumentStatus] IS NOT NULL AND [ResultDocumentStatus] BETWEEN 0 AND 3)");
+
+                            t.HasCheckConstraint("CK_SalesInvoiceOperations_Status", "([Status]=0 AND [CompletedAt] IS NULL) OR ([Status] IN (1,2) AND [CompletedAt] IS NOT NULL AND [CompletedAt]>=[CreatedAt])");
+                        });
+                });
+
             modelBuilder.Entity("xKsef.Domain.SalesInvoices.SalesInvoice", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2032,6 +2136,26 @@ namespace xKsef.Infrastructure.Migrations
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("xKsef.Domain.SalesInvoices.Operations.SalesInvoiceOperation", b =>
+                {
+                    b.HasOne("xKsef.Domain.Tenants.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("xKsef.Domain.SalesInvoices.History.SalesInvoiceIdentity", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ResultInvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("xKsef.Domain.InvoiceNumberSeries.InvoiceNumberReservation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "InvoiceId", "ReservationId")
+                        .HasPrincipalKey("TenantId", "InvoiceId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("xKsef.Domain.SalesInvoices.SalesInvoice", b =>

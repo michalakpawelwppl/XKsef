@@ -260,7 +260,8 @@ public sealed partial class BrowserAuthenticationTests
         Assert.Contains(migrations.Keys, x => x.EndsWith("SimplifySalesInvoiceApprovalSnapshots", StringComparison.Ordinal));
         Assert.Contains(migrations.Keys, x => x.EndsWith("AddSalesInvoiceSettlement", StringComparison.Ordinal));
         Assert.Contains(migrations.Keys, x => x.EndsWith("AlignSalesInvoiceState", StringComparison.Ordinal));
-        Assert.Contains("AddSalesInvoiceBusinessHistory", migrations.Last().Key);
+        Assert.Contains("AddSalesInvoiceOperations", migrations.Last().Key);
+        Assert.Contains(migrations, x => x.Key.Contains("AddSalesInvoiceBusinessHistory", StringComparison.Ordinal));
         await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(() => db.Database.ExecuteSqlInterpolatedAsync($"UPDATE SalesInvoiceLines SET TenantId={otherTenant} WHERE SalesInvoiceId={created.Id} AND TenantId={tenant}"));
         Assert.Equal(0, await db.Invoices.CountAsync(x => x.TenantId == tenant));
     }

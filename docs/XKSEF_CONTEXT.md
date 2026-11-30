@@ -1,8 +1,8 @@
 # xKsef — kontekst techniczny projektu
 
-Aktualizacja etapu 3, pakiet 3C: 29.11.2026. Gałąź master, HEAD bazowy b5ac97e15800514787f02544c81343d5801e2f00 (zakomitowany pakiet 3B). Specyfikacja 2.2 pozostaje bez zmian. Implementacja 3C przygotowana do odbioru; bez commita/push. Pakiet 3D nie został rozpoczęty.
+Aktualizacja etapu 3, pakiet 3D: 30.11.2026. Gałąź master, HEAD bazowy 8f75ffb00a996a0c6be3a1718e8673d178bcd001 (zaakceptowany i zakomitowany 3C). Specyfikacja 2.2 pozostaje bez zmian. Pakiet 3D po poprawkach audytu P1–P3, oczekuje odbioru; bez commita/push. Pakiet 3E nie został rozpoczęty.
 
-**Nie uruchamiać nowej wersji na dotychczasowej bazie bez kontrolowanej migracji.** Model EF i bieżący snapshot są już zgodne; przygotowano i przetestowano nowe migracje wyłącznie na izolowanych bazach. Robocza baza nie została zmieniona ani zbadana; kontrola historii migracji przerwie start API ze starym schematem.
+**Robocza baza ma migracje 3C zastosowane przez operatora, według jego potwierdzenia.** Ostatnia: 20261129194904_AddSalesInvoiceBusinessHistory. Operator wykonał backup z CHECKSUM i weryfikacją, odtworzenie do osobnej bazy, preflight obu baz, próbę migracji i kontrolę integralności/liczby rekordów/numeracji, następnie migrację roboczą i sprawdzenie API/React; usunął pomocniczą bazę migracyjną. W 3D nie odpytywano ani nie zmieniano tej bazy. Nowy kod 3D wymaga dodatkowej migracji AddSalesInvoiceOperations, której na bazie roboczej NIE wykonano; kontrola startu API odmówi uruchomienia nowej wersji przed jej kontrolowanym zastosowaniem.
 
 Obecność implementacji lub testów nie oznacza potwierdzenia działania produkcyjnego, zgodności podatkowej ani przejścia testów podczas tej aktualizacji.
 
@@ -92,7 +92,7 @@ Zatwierdzenie zapisuje niezależny snapshot wejścia, obliczeń, wersji reguł, 
 
 Migracje sprzedaży obejmują wcześniejszą historię do AddSalesInvoiceSettlement oraz nowe 20261129194143_AlignSalesInvoiceState i 20261129194904_AddSalesInvoiceBusinessHistory. Historycznych migracji nie zmieniono. Dawny SimplifySalesInvoiceApprovalSnapshots nadal przerywa migrację przy istniejących zatwierdzeniach; 3C nie obchodzi tego zabezpieczenia. Instrukcja aktualizacji z bezpośrednio poprzedniej wersji i ograniczenia rollbacku znajdują się w §9 planu. Nie sprawdzano historii migracji roboczej bazy.
 
-Serie obejmują format, prefiks, reset, numer początkowy, aktywność, domyślność per typ i historię konfiguracji. Liczniki są współdzielone przez typy wskazujące tę samą serię. `InvoiceNumberingService` wiąże rezerwację OperationId z zatwierdzoną wersją, ma stany Active/Blocked/Released/Finalized i wymaga wiarygodnego wyniku do rozstrzygnięcia. Timeout nie zwalnia numeru. SQL blokuje rekord tenanta i zabezpiecza unikalność rezerwacji indeksami.
+Serie obejmują format, prefiks, reset, numer początkowy, aktywność, domyślność per typ i historię konfiguracji. Liczniki są współdzielone przez typy wskazujące tę samą serię. `InvoiceNumberingService` wiąże rezerwację OperationId z zatwierdzoną wersją, ma stany Active/Blocked/Released/Finalized i wymaga wiarygodnego wyniku do rozstrzygnięcia. Timeout nie zwalnia numeru. SQL zabezpiecza unikalność rezerwacji indeksami; w 3D zastąpiono blokadę całego tenanta blokadą właściwego licznika.
 
 Ograniczenia:
 
@@ -100,10 +100,10 @@ Ograniczenia:
 - Pakiet 3B zastąpił wspólny SalesInvoiceStatus niezależnymi DocumentStatus, nullable KsefStatus/InvoiceIssueMode i IsKsefRequired, z prywatnymi setterami i jawnymi wartościami enumów. W migracji 3C zastosowano jawne mapowanie tylko jednoznacznych starych Draft/Approved; pozostałe przypadki zatrzymuje preflight, bez rzutowania starych wartości enumów. Centralna SalesInvoiceState i metody agregatu w pliku SalesInvoiceTransitions.cs kontrolują przejścia.
 - BeginOnline wiąże operację i tymczasową rezerwację z tenantem, fakturą i aktywnym zatwierdzeniem. MarkUncertain utrzymuje blokady; ConfirmOutcome odróżnia potwierdzony wynik od niepewności i chroni przed spóźnionymi zdarzeniami. Serwis numeracji zapisuje wynik faktury i rezerwacji w istniejącej transakcji repozytorium.
 - IssueLocally finalizuje numer bez KSeF dla dozwolonego trybu. Rezerwacja zachowuje LocalIssueMode i nie może zostać zwolniona po finalizacji. To metoda domenowa, bez wdrożonego procesu wystawiania, XML i kolejki. BeginLaterSubmission zachowuje finalny numer, a dla OutsideKsef tryb do akceptacji; OriginalIssueMode zachowuje pierwotny tryb.
-- Cofnięcie zatwierdzenia pomija zwolnione rezerwacje, ale nadal blokuje aktywne, zablokowane i finalne. Utrzymano dotychczasową blokadę tenanta i RowVersion; docelowe blokowanie liczników i rejestr idempotencji nie zostały wdrożone.
+- Cofnięcie zatwierdzenia pomija zwolnione rezerwacje, ale nadal blokuje aktywne, zablokowane i finalne. RowVersion pozostaje wymagany; w 3D numeracja i cofnięcie zatwierdzenia uzgadniają dostęp do nagłówka dokumentu, a numeracja dodatkowo blokuje właściwy licznik, zamiast całego tenanta.
 - Mapowania 3B obejmują nowe pola stanu/operacji, tenantowe FK bieżącego zatwierdzenia i rezerwacji, historię wielu zatwierdzeń, macierz CHECK i rozdział numerów. Migracje 3C oraz bieżący snapshot EF są już z nimi zgodne. Nowe ograniczenia pozwalają finalizować numer bez numeru KSeF w dozwolonym trybie; historyczne pliki pozostają niezmienione.
 - Tenant.DefaultIsKsefRequired ma domyślnie true dla nowych tenantów. SalesInvoiceService kopiuje ustawienie aktywnego tenanta przy tworzeniu dokumentu; późniejsza zmiana ustawienia nie zmienia dokumentu. Domena dopuszcza zmianę IsKsefRequired w Draft. Interfejs zarządzania ustawieniami i docelowe uprawnienia pozostają późniejszym zakresem.
-- Brak lease edycji, trwałej kolejki wystawiania i pełnej obsługi nieznanego wyniku. Pobieranie historii numerów i serializacja operacji całego tenanta wymagają późniejszych pomiarów wydajności.
+- Brak lease edycji, trwałej kolejki wystawiania i pełnej obsługi nieznanego wyniku. Pobieranie historii numerów wymaga późniejszych pomiarów wydajności; alokacja niezależnych liczników nie korzysta już z globalnej blokady tenanta.
 
 ## 8. Obliczenia i rozbieżności ze specyfikacją v2.2
 
@@ -149,7 +149,7 @@ Brak generatora XML sprzedaży z agregatu, uruchomieniowej walidacji jego ekspor
 
 ## 11. Aktualny etap i testy
 
-Etapy 1 i 2 zakończone. Pakiet 3A zakomitowany w f8eb161, 3B w b5ac97e. Projektowanie etapu 3 zakończone; 3C przygotowany do odbioru, 3D–3F nierozpoczęte. Etap 3 jako całość pozostaje w toku. Zaakceptowane przesunięcie mapowań EF i zmian repozytoriów/numeracji do 3B pozostaje w mocy; 3C dostarcza nowe migracje, historię i snapshoty. Roboczych baz nie zmieniono.
+Etapy 1 i 2 zakończone; 3A–3C zaakceptowane i zakomitowane (3C: 8f75ffb). Operator potwierdził kontrolowaną migrację roboczej bazy do 3C. Pakiet 3D po poprawkach audytu P1–P3, oczekuje odbioru; 3E–3F nierozpoczęte, etap 3 jako całość w toku. Migracja 3D nie została wykonana na roboczej bazie.
 
 Kolejność wskazuje plan 17 etapów. Pierwszeństwo mają faktury standardowe; VAT marża to etap 16, korekty/zaliczki/rozliczeniowe etap 17. Techniczna naprawa offline z etapu 15 nie jest fakturą korygującą etapu 17.
 
@@ -175,8 +175,8 @@ Szczegóły określają [specyfikacja 2.2 — §27](SalesInvoiceFunctionalSpecif
 |---|---|---|
 | 3A | Dokumentacja: specyfikacja 2.2, plan i kontekst | Zakończony; commit f8eb161 |
 | 3B | Model domenowy, statusy, przejścia, podstawowe kontrakty, testy i zaakceptowane minimalne zmiany persystencji | Zakończony; commit b5ac97e |
-| 3C | Persystencja, historia, snapshoty, migracje i testy | Przygotowany do odbioru; migracje robocze niewykonane |
-| 3D | Idempotencja, współbieżność, atomowość i testy | Nierozpoczęty |
+| 3C | Persystencja, historia, snapshoty, migracje i testy | Zakończony; commit 8f75ffb; migracja robocza potwierdzona przez operatora |
+| 3D | Idempotencja, współbieżność, atomowość i testy | Przygotowany do odbioru; migracja robocza niewykonana |
 | 3E | Uprawnienia, serwisy aplikacyjne, API i testy | Nierozpoczęty |
 | 3F | Pełna regresja, zgodność, bezpieczeństwo i odbiór etapu | Nierozpoczęty |
 
@@ -194,7 +194,7 @@ Zakończenie projektowania nie stanowi dowodu wykonalności ani zgodności prawn
 - Obsługa niepewnych wyników: weryfikacja API KSeF/SDK i mechanizmów uzgadniania; brak zgody na automatyczne ponowienie przy wyniku nieznanym.
 - Dopuszczalność i dokładność algorytmów VAT, wykonalność alokacji globalnego rabatu przy mieszanych metodach, decimal.js, precyzja kursów/XML i ograniczenia FA(3), mapowanie UU_ID.
 - Automatyczne wystawianie bez zalogowanego użytkownika, dostępność CredentialService, DPAPI CurrentUser i certyfikatów po restarcie, bezpieczeństwo i model uruchamiania usług oraz konfiguracja powiadomień. Nie zmieniać ochrony poświadczeń ani architektury bez osobnej zgody.
-- Generowanie roboczych i historycznych PDF; przyszła kontrolowana migracja roboczej bazy z kopią i weryfikacją liczników. Polityka 3C zachowuje dane i przerywa migrację przy niejednoznaczności; nie usuwa nawet prawdopodobnych danych testowych.
+- Generowanie roboczych i historycznych PDF; przyszłe migracje roboczej bazy z kopią i weryfikacją liczników. Polityka 3C zachowuje dane i przerywa migrację przy niejednoznaczności; nie usuwa nawet prawdopodobnych danych testowych.
 - Docelowy magazyn załączników, bezpieczeństwo, limity, retencja i dostęp; szczegóły ról podmiotów/MPP, kalendarze, przyczyna ręcznego kursu, domyślne sekcje kopiowania i przyszłe rozrachunki; dalsza analiza marży oraz kolejnych typów.
 
 Pozostałe nierozstrzygnięte kwestie specyfikacji i historycznych analiz zachowują ważność. Samo wymienienie bramki lub akceptacja kierunku nie zamyka jej.
@@ -207,7 +207,7 @@ Zadania persystencji wskazane po 3B wykonano w 3C: nowe migracje, jawne mapowani
 
 Domenowa edycja OutsideKsef wymaga faktów o zgodzie tenanta/użytkownika, uprawnieniu, akceptacji ostrzeżeń i pełnej walidacji; brak endpointu tej operacji. Zmiana daty zachowująca numer wymaga jawnego potwierdzenia niezmienności numeracji; zmiana serii lub daty wymagająca nowego numeru jest odrzucana przez zwykłą edycję. Przyszły atomowy proces poprzednik–następca pozostaje w etapie 12. Rozstrzygnięcie prawne momentu zmiany IsKsefRequired przy późniejszej wysyłce OutsideKsef pozostaje otwarte; 3B nie zmienia go automatycznie.
 
-### Wynik 3C i polityka migracji
+### Historyczny wynik prac 3C i polityka migracji
 
 Przygotowano dwie nowe migracje: 20261129194143_AlignSalesInvoiceState i 20261129194904_AddSalesInvoiceBusinessHistory. Model i bieżący snapshot EF są zgodne; historycznych migracji nie zmieniono. Istniejący tenant otrzymuje DefaultIsKsefRequired=true. Jednoznaczny stary Draft bez zatwierdzeń/numerów/rezerwacji otrzymuje Draft/null/null, a Approved z jednym zgodnym zatwierdzeniem, bez rozpoczętego wystawiania, Approved/Pending/null. Oba otrzymują IsKsefRequired=true jako zaakceptowaną politykę migracji, nie ocenę prawną. CurrentApprovalId wskazuje zachowane zatwierdzenie. Każda niejednoznaczność lub przeciwna informacja przerywa migrację przed DDL/backfillem; diagnostyka obejmuje wyłącznie TenantId, InvoiceId, stary status i przyczynę. Nie zgaduje się trybu, nie usuwa dokumentów (także testowych), nie zwalnia numerów ani nie resetuje liczników. Historyczne JSON pozostają bez przeliczeń i przepisywania.
 
@@ -217,7 +217,25 @@ API sprawdza missing/unknown migracje przed seeding/warmup i odmawia startu przy
 
 Końcowe testy 3C: 2044 jednostkowych/modelowych, wszystkie 101 odroczonych z 3B oraz 26 nowych SQL — łącznie 2171 zaliczonych, 0 nieudanych, 0 pominiętych. SQL na zweryfikowanych izolowanych bazach LocalDB, mocki usług zewnętrznych; bez roboczych baz i KSeF/GUS. Końcowa kompilacja rozwiązania przeszła (56,61 s, 0 błędów, 2 ostrzeżenia NU1510); wcześniejsza raportowała także 3 pozostałe istniejące ostrzeżenia. Pełna regresja, React i Playwright pozostają w 3F. Szczegóły testów, lista przyczyn preflight, ograniczenia Down oraz instrukcja przyszłej migracji/backup/restore są w [§9 planu](SalesInvoiceImplementationPlan.md#9-realizacja-3c-persystencja-historia-i-bezpieczna-migracja).
 
-**Migracja roboczej bazy NIE została wykonana; nowa wersja nie jest gotowa do uruchomienia na starym schemacie.** Nie wykonano backupu roboczej bazy. Bezpieczny Down jest ograniczony do danych reprezentowalnych w poprzednim modelu i braku nowej historii; w innych przypadkach wymagany kontrolowany restore. 3C przygotowany do odbioru, 3D–3F nierozpoczęte; cały etap 3 pozostaje w toku.
+**W samym zadaniu implementacyjnym 3C nie wykonano migracji ani backupu roboczej bazy.** Operator później potwierdził ich kontrolowane wykonanie oraz działanie API/React; aktualny stan opisano we wstępie. Bezpieczny Down jest ograniczony do danych reprezentowalnych w poprzednim modelu i braku nowej historii; w innych przypadkach wymagany kontrolowany restore. 3C został następnie zaakceptowany i zakomitowany; cały etap 3 pozostaje w toku.
+
+### Pakiet 3D — fundamenty i poprawki audytu P1–P3
+
+Dodano trwały SalesInvoiceOperations z PK TenantId + OperationId, typem, inicjatorem/historyczną nazwą, statusami InProgress/Succeeded/Failed, czasami UTC, wersją normalizacji sales-invoice/v1, SHA-256 i zwięzłym wynikiem/referencjami. Rejestr nie przechowuje pełnych requestów/response'ów ani sekretów i nie ma automatycznej retencji. ResultInvoiceId wskazuje trwałą tenantową tożsamość, więc usunięcie Draft zachowuje wynik. SaveChanges chroni tożsamość, hash i zakończone wyniki; SQL dodatkowo chroni klucze, FK i CHECK.
+
+Normalizacja sortuje właściwości JSON, zachowuje kolejność tablic/pozycji i znaczący tekst oraz null, kanonizuje decimal/BigInteger bez double i korzysta z jawnej, zamrożonej projekcji pól v1 bez domenowego Normalize() ani konwerterów JSON modelu. Zachowuje surowy ModelVersion; Participants=null i inne niekompletne struktury są hashowalne bez ukrywania błędów walidacji. Hash obejmuje rodzaj operacji, dokument, oczekiwany RowVersion i parametry biznesowe. Brak zmiany globalnego JSON. Koordynator używa transakcyjnych blokad SQL tenant–OperationId i dokumentu, a istniejące repozytoria dołączają do lokalnej transakcji. Efekty, historia i wynik są atomowe; znana odmowa cofa efekty do savepointu i utrwala bezpieczny Failed, nieoczekiwany błąd cofa całość. Replay nie wykonuje zakończonej operacji: zwraca pierwotny wynik i bieżący dokument lub null po usunięciu. Nowy klucz nie przywraca zachowanej tożsamości usuniętego Draft. Bieżące prawa sprawdzane przed odczytem i ponownie podczas replay. Nie wolno wykonywać HTTP w lokalnym delegate koordynatora.
+
+ISalesInvoiceOperations integruje istniejące tworzenie/zatwierdzanie/cofanie w warstwie Application. Numeracja korzysta z tego samego rejestru i tego samego OperationId rezerwacji; pozostaje InProgress do wiarygodnego rozstrzygnięcia. Alokacja blokuje licznik tenant–seria–okres, nie cały tenant; Blocked zatrzymuje tylko ten licznik. Odczyt serii utrzymuje współdzieloną blokadę, a mutacja wyłączną przed kontrolą liczników. Wcześniejszych rezerwacji nie przepisuje się do rejestru z wymyślonym hashem: ponowne użycie ich klucza wymaga uzgodnienia, numery/liczniki pozostają zachowane.
+
+**Integracja docelowych HTTP DTO/tras i granularnych uprawnień pozostaje w 3E.** Dotychczasowe endpointy nie przyjmują OperationId i nie są jeszcze idempotentne; gotowe są nowe komendy Application i zintegrowany wewnętrzny serwis numeracji. Zachowano obecne kontrole członkostwa i TenantPermissionService. Nie wdrożono przyszłych procesów kopiowania, anulowania, wystawiania, prób AttemptId, kolejki, rekoncyliacji, lease ani React. Szczegóły modelu, blokad, ograniczeń i instrukcja przyszłego wdrożenia są w [§10 planu](SalesInvoiceImplementationPlan.md#10-realizacja-3d-rejestr-operacji-idempotencja-i-współbieżność).
+
+Nowa migracja 20261130064905_AddSalesInvoiceOperations nie została wykonana na roboczej bazie. Operator potwierdził wcześniejsze wdrożenie 3C; nie oznacza to zastosowania 3D. Nowy kod wymaga kontrolowanej migracji. Down odmawia przy niepustym rejestrze (51034); próba dalszego Down 3C z historią jest blokowana (51033). Poprawiono tylko migrację 3D/Designer/aktualny snapshot, uzupełniając CHECK ResultKsefStatus oraz ResultIssueMode: null lub 0–5. Testy migracji zachowują wszystkie cztery stany rezerwacji, numery, wersje, historię i liczniki.
+
+Po audycie P1 wspólny SalesInvoiceWriteLocks i SaveChanges obejmują również stare ścieżki zapisu/usunięcia: klucz operacji (gdy dotyczy) → dokument → nagłówek U → seria S (gdy potrzebna) → licznik → rezerwacje/dzieci → historia/wynik przed COMMIT. Zapis Draft blokuje nagłówek przed stagingiem ordinali. Administracja serii: istniejący tenant U dla namespace/defaultów → seria X → odczyt liczników, bez blokad dokumentów. Niezależne dokumenty/liczniki nadal pracują równolegle. Testy obejmują prawdziwy SQL 1205, timeout 1222 nagłówka, timeouty applock i anulowanie; anulowany SqlException z sp_getapplock jest przekładany na OperationCanceledException. Pełna hierarchia i reguły rozwoju są w §10.7 planu.
+
+Po P2/P3 v1 jest zamrożoną jawną projekcją wszystkich aktualnych parametrów; nie korzysta z bieżących konwerterów ani Normalize. Replay najpierw odczytuje zapisaną HashVersion, wybiera jej implementację; nieznana wersja daje UnsupportedHashVersion bez skutków. Nowa wersja wymaga osobnej implementacji z zachowaniem v1, bez fikcyjnej v2. Pięć literalnych wektorów SHA-256 i testy graniczne chronią kontrakt. Błędny ModelVersion=0 i Participants=null nie zlewają się z poprawionym żądaniem: zmieniony payload z tym samym kluczem daje konflikt, a nie replay odmowy.
+
+Końcowy wynik poprawek 3D: 2083 jednostkowych/modelowych (2072 Domain/Application + 11 EF) i 166 SQL (101 wcześniejszych + 26 z 3C + 39 z 3D) — 2249 zaliczonych, 0 nieudanych, 0 pominiętych, +44 względem 2205 przed audytem. Czasy TRX: 6,47 s i 125,92 s. Build całego rozwiązania po zmianach: 0 błędów, 5 istniejących ostrzeżeń (2×NU1510, CS8765, CS8602, xUnit2031), 75,94 s. EF potwierdził brak różnic modelu/snapshotu. Testy realnego zabicia procesu przed/po COMMIT, odrębne symulacje utraty potwierdzenia COMMIT, savepoint/MARS, zwykłe zapisy konkurencyjne i migracje przeszły. To nie dowodzi awarii sieci/SQL Server dokładnie podczas COMMIT ani produkcyjnej wydajności. Lokalna operacja nie pozostawia osobno zatwierdzonego InProgress; online może pozostać InProgress bezterminowo do przyszłej rekoncyliacji i nie zwalnia numeru na podstawie wieku. Pakiet 3D po poprawkach oczekuje odbioru; 3E nie rozpoczęto. Szczegółowe wyniki, pośrednie diagnozy i ograniczenia: §10.7 planu.
 
 ## 12. Zasady dalszej pracy
 

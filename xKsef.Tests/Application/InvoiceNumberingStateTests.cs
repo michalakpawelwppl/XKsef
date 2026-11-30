@@ -66,7 +66,7 @@ public sealed class InvoiceNumberingStateTests
     }
     private static VerifiedInvoiceIssuanceOutcome Evidence(SalesInvoice invoice, InvoiceNumberReservation reservation, bool accepted) => new(invoice.TenantId, invoice.Id, reservation.OperationId, reservation.Id, reservation.ApprovalId, reservation.FullNumber,
         accepted ? InvoiceIssuanceOutcomeKind.Accepted : InvoiceIssuanceOutcomeKind.DefinitelyNotAccepted, "TestOnly", accepted ? "TEST-KSEF" : null, Now);
-    private static InvoiceNumberingService Service(Repository repository, VerifiedInvoiceIssuanceOutcome? evidence) => new(repository, new Permissions(), new Outcomes(evidence), TimeProvider.System, new SalesInvoiceApprovalSnapshotReader());
+    private static InvoiceNumberingService Service(Repository repository, VerifiedInvoiceIssuanceOutcome? evidence) => new(repository, new Permissions(), new Outcomes(evidence), TimeProvider.System, new SalesInvoiceApprovalSnapshotReader(), null!);
     private sealed class Outcomes(VerifiedInvoiceIssuanceOutcome? evidence) : IInvoiceIssuanceOutcomeSource
     {
         public Task<VerifiedInvoiceIssuanceOutcome?> GetVerifiedOutcomeAsync(Guid tenantId, Guid operationId, CancellationToken cancellationToken) => Task.FromResult(evidence);
@@ -87,5 +87,7 @@ public sealed class InvoiceNumberingStateTests
         public Task<InvoiceNumberCounter?> GetCounterAsync(Guid tenant, Guid series, int period, CancellationToken cancellationToken) => throw new NotSupportedException();
         public void AddCounter(InvoiceNumberCounter counter) => throw new NotSupportedException();
         public void AddReservation(InvoiceNumberReservation value) => throw new NotSupportedException();
+        public Task LockCounterAsync(Guid tenant, Guid series, int period, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task CompleteOperationAsync(Guid tenant, Guid operation, SalesInvoice document, string code, CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }

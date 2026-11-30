@@ -3,6 +3,8 @@ using xKsef.Application.Tenants;
 using xKsef.Domain.InvoiceNumberSeries;
 using xKsef.Domain.SalesInvoices;
 using NumberSeries = xKsef.Domain.InvoiceNumberSeries.InvoiceNumberSeries;
+using xKsef.Application.SalesInvoices.Operations;
+using xKsef.Domain.SalesInvoices.Operations;
 
 namespace xKsef.Application.InvoiceNumbering;
 
@@ -27,6 +29,8 @@ public interface IInvoiceNumberingRepository
     Task<IReadOnlyList<InvoiceNumberReservation>> GetReservationsAsync(Guid tenant, CancellationToken cancellationToken);
     Task<IReadOnlyList<string>> GetImportedSalesNumbersAsync(Guid tenant, CancellationToken cancellationToken);
     Task<InvoiceNumberCounter?> GetCounterAsync(Guid tenant, Guid series, int period, CancellationToken cancellationToken);
+    Task LockCounterAsync(Guid tenant, Guid series, int period, CancellationToken cancellationToken);
+    Task CompleteOperationAsync(Guid tenant, Guid operation, SalesInvoice invoice, string code, CancellationToken cancellationToken);
     void AddCounter(InvoiceNumberCounter counter);
     void AddReservation(InvoiceNumberReservation reservation);
 }
@@ -39,9 +43,31 @@ public interface IInvoiceNumberingService
 }
 
 /// <summary>Internal commands for the future online issuing process. No controller exposes these operations.</summary>
-public sealed class InvoiceNumberingService(IInvoiceNumberingRepository repository, ITenantPermissionService permissions, IInvoiceIssuanceOutcomeSource outcomes, TimeProvider clock, ISalesInvoiceApprovalSnapshotReader snapshots) : IInvoiceNumberingService
+public sealed class InvoiceNumberingService(IInvoiceNumberingRepository repository, ITenantPermissionService permissions, IInvoiceIssuanceOutcomeSource outcomes, TimeProvider clock, ISalesInvoiceApprovalSnapshotReader snapshots, ISalesInvoiceOperationExecutor operations) : IInvoiceNumberingService
 {
     public async Task<InvoiceNumberReservationResult> ReserveAsync(Guid tenant, string actor, ReserveInvoiceNumberCommand command, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var result = await operations.ExecuteAsync(new(tenant, command.OperationId, command.InvoiceId, actor, SalesInvoiceOperationKind.OnlineIssuance, Version(command.InvoiceVersion), new SalesInvoiceOnlineInput(command.ApprovalId, command.Retry)), async ct =>
+            {
+                if (!await permissions.HasPermissionAsync(actor, tenant, TenantPermissions.SalesInvoicesIssue, ct)) throw new TenantPermissionDeniedException(TenantPermissions.SalesInvoicesIssue);
+            }, async ct =>
+            {
+                var reservation = await ReserveCoreAsync(tenant, actor, command, ct); return new("Reserved", reservation.Id, Complete: false);
+            }, cancellationToken);
+            if (result.Original is null) throw Conflict("OperationInProgress", "Operacja jest w toku. Ponów żądanie z tym samym identyfikatorem.");
+            if (result.Original.Status == SalesInvoiceOperationStatus.Failed)
+            {
+                if (result.Original.Code == "InvoiceUnavailable") throw new KeyNotFoundException();
+                throw Conflict(result.Original.Code, "Operacja numerowania została odrzucona.");
+            }
+            return Result(await repository.GetOperationAsync(tenant, command.OperationId, cancellationToken) ?? throw new KeyNotFoundException());
+        }
+        catch (SalesInvoiceOperationConflictException exception) { throw Conflict(exception.Code, "Identyfikator operacji został użyty z innymi danymi lub wymaga uzgodnienia."); }
+    }
+
+    private async Task<InvoiceNumberReservationResult> ReserveCoreAsync(Guid tenant, string actor, ReserveInvoiceNumberCommand command, CancellationToken cancellationToken)
         => Result(await ExecuteAsync(tenant, actor, async ct =>
         {
             if (command.OperationId == Guid.Empty || command.ApprovalId == Guid.Empty || command.InvoiceId == Guid.Empty) throw Conflict("InvalidCommand", "Podaj identyfikator operacji, faktury i zatwierdzenia.");
@@ -62,9 +88,12 @@ public sealed class InvoiceNumberingService(IInvoiceNumberingRepository reposito
                 throw Conflict("ApprovalConflict", "Dane faktury nie odpowiadają zatwierdzonemu snapshotowi.");
             var series = await repository.GetSeriesAsync(tenant, seriesId, ct) ?? throw new KeyNotFoundException();
             if (!series.IsActive) throw Conflict("SeriesInactive", "Wybrana seria jest nieaktywna.");
+            var period = InvoiceNumberCounter.PeriodFor(series.Configuration.ResetMode, issueDate);
+            await repository.LockCounterAsync(tenant, seriesId, period, ct);
             var reservations = await repository.GetReservationsAsync(tenant, ct);
             if (reservations.Any(x => x.InvoiceId == invoice.Id && x.HoldsNumber)) throw Conflict("InvoiceAlreadyReserved", "Faktura posiada już aktywny, zablokowany lub wykorzystany numer.");
-            var period = InvoiceNumberCounter.PeriodFor(series.Configuration.ResetMode, issueDate);
+            if (reservations.Any(x => x.SeriesId == seriesId && x.Period == period && x.State == InvoiceNumberReservationState.Blocked))
+                throw Conflict("CounterOutcomeUnresolved", "Nierozstrzygnięty wynik blokuje dalszą numerację tego licznika.");
             var counter = await repository.GetCounterAsync(tenant, seriesId, period, ct);
             if (counter is null) { counter = new(tenant, seriesId, period, series.Configuration.StartingNumber, actor, clock.GetUtcNow()); repository.AddCounter(counter); }
             var imported = await repository.GetImportedSalesNumbersAsync(tenant, ct);
@@ -125,6 +154,7 @@ public sealed class InvoiceNumberingService(IInvoiceNumberingRepository reposito
             if (reservation.State is not (InvoiceNumberReservationState.Finalized or InvoiceNumberReservationState.Released))
                 invoice.ConfirmOutcome(outcome, actor, clock.GetUtcNow());
             reservation.Resolve(outcome, finalize, actor, clock.GetUtcNow());
+            await repository.CompleteOperationAsync(tenant, operation, invoice, finalize ? "Accepted" : "DefinitelyNotAccepted", ct);
             return reservation;
         }, cancellationToken));
 
@@ -136,8 +166,10 @@ public sealed class InvoiceNumberingService(IInvoiceNumberingRepository reposito
         }, cancellationToken);
     private async Task<InvoiceNumberReservation> LoadAsync(Guid tenant, Guid invoice, Guid operation, CancellationToken ct)
     {
+        if (await repository.GetInvoiceAsync(tenant, invoice, ct) is null) throw new KeyNotFoundException();
         var reservation = await repository.GetOperationAsync(tenant, operation, ct) ?? throw new KeyNotFoundException();
-        if (reservation.InvoiceId != invoice) throw new KeyNotFoundException(); return reservation;
+        if (reservation.InvoiceId != invoice) throw new KeyNotFoundException();
+        await repository.LockCounterAsync(tenant, reservation.SeriesId, reservation.Period, ct); return reservation;
     }
     private static byte[] Version(string version)
     {

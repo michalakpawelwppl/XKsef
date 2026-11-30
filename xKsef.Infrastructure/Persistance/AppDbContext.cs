@@ -35,18 +35,25 @@ public sealed partial class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<AddressesData> AddressesData => Set<AddressesData>();
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
-    {
-        GuardBusinessHistory();
-        PrepareSalesInvoiceHistoryAsync(CancellationToken.None).GetAwaiter().GetResult();
-        var count = base.SaveChanges(acceptAllChangesOnSuccess);
-        AcknowledgeSalesInvoiceHistory(); return count;
-    }
+        => SaveChangesAsync(acceptAllChangesOnSuccess, CancellationToken.None).GetAwaiter().GetResult();
 
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         GuardBusinessHistory();
+        GuardSalesInvoiceOperations();
+        var roots = ChangeTracker.Entries<SalesInvoice>().Where(x => x.State != EntityState.Unchanged || x.Entity.PendingHistory.Count != 0)
+            .Select(x => (x.Entity.TenantId, Id: x.Entity.Id))
+            .Concat(ChangeTracker.Entries().Where(x => x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted
+                && x.Entity is SalesInvoiceLine or SalesInvoiceParticipant or SalesInvoicePartySnapshot or SalesInvoiceTaxSummary or SalesInvoiceExchangeRateSnapshot or SalesInvoiceDetails or SalesInvoiceReference or SalesInvoiceApproval)
+                .Select(x => ((Guid)x.Property("TenantId").CurrentValue!, (Guid)x.Property("SalesInvoiceId").CurrentValue!)))
+            .Distinct().OrderBy(x => x.Item1).ThenBy(x => x.Item2).ToArray();
+        await using var transaction = roots.Length != 0 && Database.IsSqlServer() && Database.CurrentTransaction is null
+            ? await Database.BeginTransactionAsync(cancellationToken) : null;
+        if (Database.IsSqlServer())
+            foreach (var root in roots) await SalesInvoiceWriteLocks.AcquireAsync(this, root.Item1, root.Item2, cancellationToken);
         await PrepareSalesInvoiceHistoryAsync(cancellationToken);
         var count = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        if (transaction is not null) await transaction.CommitAsync(cancellationToken);
         AcknowledgeSalesInvoiceHistory(); return count;
     }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
