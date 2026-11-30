@@ -18,7 +18,7 @@ public sealed class SalesInvoiceFa3ModelTests
     public void ModelAndMigrationPreserveTenantKeysPrecisionAndVersionedJson()
     {
         using var db = new AppDbContextFactory().CreateDbContext([]);
-        Assert.True(db.Database.HasPendingModelChanges()); // 3B mappings await the explicitly deferred 3C migration.
+        Assert.False(db.Database.HasPendingModelChanges());
         var model = db.GetService<IDesignTimeModel>().Model;
         var participant = model.FindEntityType(typeof(SalesInvoiceParticipant))!;
         Assert.Contains(participant.GetForeignKeys(), fk => fk.PrincipalEntityType.ClrType == typeof(SalesInvoice) && fk.Properties.Select(p => p.Name).SequenceEqual(new[] { "TenantId", "SalesInvoiceId" }));

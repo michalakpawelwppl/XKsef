@@ -14,11 +14,16 @@ public sealed class SqlServerTestDatabase : IAsyncLifetime
     public string Name { get; }
     public string InstanceConnectionString => BuildConnection(Name);
     private bool _created;
+    private bool _verified;
 
     public SqlServerTestDatabase() : this(DatabaseName) { }
     private SqlServerTestDatabase(string name) { Name = name; }
 
-    public AppDbContext CreateContext() => new(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(InstanceConnectionString).Options);
+    public AppDbContext CreateContext()
+    {
+        if (!_created || !_verified) throw new InvalidOperationException("Test database identity has not been verified.");
+        return new(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(InstanceConnectionString).Options);
+    }
 
     public async Task InitializeAsync()
     {
@@ -57,6 +62,13 @@ public sealed class SqlServerTestDatabase : IAsyncLifetime
         create.CommandText = $"CREATE DATABASE [{Name}]";
         await create.ExecuteNonQueryAsync();
         _created = true;
+        await using var owned = new SqlConnection(InstanceConnectionString);
+        await owned.OpenAsync();
+        using var verify = owned.CreateCommand();
+        verify.CommandText = "SELECT CASE WHEN DB_NAME()=@name AND CONVERT(int,SERVERPROPERTY(\x27IsLocalDB\x27))=1 THEN 1 ELSE 0 END";
+        verify.Parameters.AddWithValue("@name", Name);
+        if (Convert.ToInt32(await verify.ExecuteScalarAsync()) != 1) throw new InvalidOperationException("Owned test database verification failed.");
+        _verified = true;
     }
 
     public static async Task VerifyAsync(string connectionString)

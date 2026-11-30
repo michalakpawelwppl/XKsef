@@ -1,4 +1,5 @@
 ﻿using xKsef.Api.Hosting;
+using xKsef.Infrastructure.Persistence;
 using xKsef.Api.Authentication;
 using xKsef.Infrastructure.Gus;
 using System.Security.Cryptography.X509Certificates;
@@ -85,6 +86,9 @@ builder.Services.AddHttpClient("CredentialService", client =>
 });
 
 var app = builder.Build();
+
+// Read-only compatibility check precedes development seeding and hosted services (including KSeF warmup).
+await app.Services.VerifyDatabaseMigrationsAsync();
 
 if (app.Environment.IsDevelopment())
 {

@@ -24,7 +24,7 @@ public sealed class SalesInvoiceStateModelTests
         var approval = model.FindEntityType(typeof(SalesInvoiceApproval))!;
         Assert.DoesNotContain(approval.GetIndexes(), x => x.IsUnique && x.Properties.Select(p => p.Name).SequenceEqual(new[] { "TenantId", "SalesInvoiceId" }));
         Assert.Contains(approval.GetIndexes(), x => x.IsUnique && x.Properties.Select(p => p.Name).SequenceEqual(new[] { "TenantId", "SalesInvoiceId", "ApprovedRevision" }));
-        Assert.True(db.Database.HasPendingModelChanges()); // Required 3C migration has deliberately not been created.
+        Assert.False(db.Database.HasPendingModelChanges());
         Assert.Equal(System.Data.ConnectionState.Closed, db.Database.GetDbConnection().State);
     }
 

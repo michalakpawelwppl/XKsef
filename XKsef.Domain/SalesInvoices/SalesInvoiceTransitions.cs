@@ -1,5 +1,6 @@
 using xKsef.Domain.InvoiceNumberSeries;
 using System.Text.Json;
+using xKsef.Domain.SalesInvoices.History;
 using xKsef.Domain.SalesInvoices.Calculation;
 using KsefState = xKsef.Domain.SalesInvoices.KsefStatus;
 using IssueMode = xKsef.Domain.SalesInvoices.InvoiceIssueMode;
@@ -53,6 +54,7 @@ public sealed partial class SalesInvoice
         reservation.FinalizeLocally(mode, actor, now);
         FinalNumberReservationId = reservation.Id; InvoiceNumber = reservation.FullNumber; NormalizedInvoiceNumber = reservation.NormalizedNumber;
         DocumentStatus = DocumentStatus.Issued; KsefStatus = ksef; InvoiceIssueMode = mode; OriginalIssueMode = mode; Touch(revision, actor, now);
+        RecordHistory(SalesInvoiceEventKind.Issued, actor, now, snapshot: true, operationId: reservation.OperationId);
     }
 
     /// <summary>For an already issued document. The legal timing of IsKsefRequired remains the responsibility of the future issuing workflow.</summary>
@@ -84,6 +86,9 @@ public sealed partial class SalesInvoice
             || evidence.Kind == InvoiceIssuanceOutcomeKind.Uncertain || !Enum.IsDefined(evidence.Kind)
             || string.IsNullOrWhiteSpace(evidence.InvoiceNumber) || evidence.InvoiceNumber.Length > 100
             || evidence.InvoiceNumber != (InvoiceNumber ?? PendingInvoiceNumber)) throw new SalesInvoiceConflictException();
+        var wasIssued = DocumentStatus == DocumentStatus.Issued;
+        var originalMode = InvoiceIssueMode;
+        var beforeModeChange = wasIssued && originalMode == IssueMode.OutsideKsef ? SalesInvoiceHistoryJson.Capture(this) : null;
         var accepted = evidence.Kind == InvoiceIssuanceOutcomeKind.Accepted;
         if (accepted ? string.IsNullOrWhiteSpace(evidence.KsefNumber) || evidence.KsefNumber.Length > 100 : evidence.KsefNumber is not null) throw new SalesInvoiceConflictException();
         var document = accepted ? DocumentStatus.Issued : DocumentStatus;
@@ -102,6 +107,8 @@ public sealed partial class SalesInvoice
         LastCompletedOperationId = ActiveOperationId;
         ActiveOperationId = null; PendingNumberReservationId = null; PendingInvoiceNumber = null; SubmissionMode = null; ResumeKsefStatus = null; HasUncertainOutcome = false;
         Touch(revision, actor, now);
+        if (accepted && !wasIssued) RecordHistory(SalesInvoiceEventKind.Issued, actor, now, snapshot: true, operationId: evidence.OperationId);
+        else if (accepted && originalMode != InvoiceIssueMode) RecordHistory(SalesInvoiceEventKind.IssueModeChanged, actor, now, snapshot: true, before: beforeModeChange, operationId: evidence.OperationId);
     }
 
     public void RequireAction(InvoiceActionReason reason, string actor, DateTimeOffset now)
@@ -153,6 +160,7 @@ public sealed partial class SalesInvoice
         EnsureState(DocumentStatus.Cancelled, KsefStatus, InvoiceIssueMode, InvoiceNumber, KsefNumber);
         var revision = NextRevision(actor);
         DocumentStatus = DocumentStatus.Cancelled; Touch(revision, actor, now);
+        RecordHistory(SalesInvoiceEventKind.Cancelled, actor, now, snapshot: true);
     }
 
     public void UpdateOutsideKsef(SalesInvoiceDraft draft, OutsideKsefEditPermission permission, string actor, DateTimeOffset now, SalesInvoiceCalculator calculator, bool? isKsefRequired = null)
@@ -163,8 +171,10 @@ public sealed partial class SalesInvoice
         if (draft.NumberSeriesId != NumberSeriesId || draft.PlannedIssueDate != PlannedIssueDate && !permission.NumberingUnchanged) throw new SalesInvoiceConflictException();
         var preview = Create(TenantId, draft, actor, now, calculator);
         if (!preview.CalculationComplete) throw new SalesInvoiceConflictException();
+        var before = SalesInvoiceHistoryJson.Capture(this);
         ApplyBusinessData(draft, actor, now, calculator);
         IsKsefRequired = isKsefRequired ?? IsKsefRequired;
+        RecordHistory(SalesInvoiceEventKind.IssuedEdited, actor, now, snapshot: true, before: before);
     }
 
     private void CheckReservation(InvoiceNumberReservation reservation)

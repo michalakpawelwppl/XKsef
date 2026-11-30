@@ -223,13 +223,16 @@ public sealed partial class BrowserAuthenticationTests
         var reservation = finalize ? await ReserveNumberAsync(f, tenant, command) : null;
         var outcomes = new TestNumberOutcomes(); if (reservation is not null) outcomes.Set(tenant, reservation, true, f.Clock.GetUtcNow());
         using var scope = f.Scope(); var provider = scope.ServiceProvider; var connection = provider.GetRequiredService<AppDbContext>().Database.GetConnectionString();
+        var beforeVersion = await provider.GetRequiredService<AppDbContext>().SalesInvoices.Where(x => x.Id == invoice.Id).Select(x => x.RowVersion).SingleAsync();
+        var beforeEvents = await provider.GetRequiredService<AppDbContext>().Set<xKsef.Domain.SalesInvoices.History.SalesInvoiceBusinessEvent>().CountAsync(x => x.InvoiceId == invoice.Id);
         await using var failing = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection).AddInterceptors(new NumberingSaveFailure()).Options);
         var repository = new InvoiceNumberingRepository(failing, new SalesInvoiceRepository(failing));
         var service = ActivatorUtilities.CreateInstance<InvoiceNumberingService>(provider, repository, outcomes);
         await Assert.ThrowsAsync<IOException>(() => finalize ? service.FinalizeAsync(tenant, invoice.Id, command.OperationId, f.UserId) : service.ReserveAsync(tenant, f.UserId, command));
         using var check = f.Scope(); var db = check.ServiceProvider.GetRequiredService<AppDbContext>();
         var stored = await db.SalesInvoices.AsNoTracking().SingleAsync(x => x.Id == invoice.Id);
-        Assert.Null(stored.InvoiceNumber); Assert.Null(stored.KsefNumber); Assert.Equal(invoice.Version, Convert.ToBase64String(stored.RowVersion));
+        Assert.Null(stored.InvoiceNumber); Assert.Null(stored.KsefNumber); Assert.Equal(beforeVersion, stored.RowVersion);
+        Assert.Equal(beforeEvents, await db.Set<xKsef.Domain.SalesInvoices.History.SalesInvoiceBusinessEvent>().CountAsync(x => x.InvoiceId == invoice.Id));
         Assert.Equal(finalize ? 1 : 0, await db.Set<InvoiceNumberCounter>().CountAsync(x => x.TenantId == tenant));
         Assert.Equal(finalize ? 1 : 0, await db.Set<InvoiceNumberReservation>().CountAsync(x => x.TenantId == tenant));
         if (finalize) Assert.Equal(InvoiceNumberReservationState.Active, (await db.Set<InvoiceNumberReservation>().SingleAsync(x => x.Id == reservation!.Id)).State);

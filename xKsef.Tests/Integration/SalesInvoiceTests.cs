@@ -186,10 +186,9 @@ public sealed partial class BrowserAuthenticationTests
         Assert.True(updated.IsSuccessStatusCode, await updated.Content.ReadAsStringAsync());
         using var stale = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{created.Id}", new UpdateSalesInvoiceRequest(created.Version, created.Draft), tenantId: tenant);
         Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
-        using var scope = f.Scope(); var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        await db.SalesInvoices.Where(x => x.Id == created.Id && x.TenantId == tenant).ExecuteUpdateAsync(setters => setters.SetProperty(x => x.DocumentStatus, DocumentStatus.Approved));
-        var current = await scope.ServiceProvider.GetRequiredService<ISalesInvoiceService>().GetAsync(tenant, created.Id);
-        using var approved = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{created.Id}", new UpdateSalesInvoiceRequest(Convert.ToBase64String(current!.RowVersion), created.Draft), tenantId: tenant);
+        var (approvedTenant, approvedBrowser, series) = await NumberingScenarioAsync(f);
+        var current = await NumberingInvoiceAsync(approvedBrowser, approvedTenant, series.Id);
+        using var approved = await approvedBrowser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{current.Id}", new UpdateSalesInvoiceRequest(current.Version, current.Draft), tenantId: approvedTenant);
         Assert.Equal(HttpStatusCode.Conflict, approved.StatusCode);
     }
 
@@ -259,7 +258,9 @@ public sealed partial class BrowserAuthenticationTests
         Assert.Contains(migrations.Keys, x => x.EndsWith("AddInvoiceNumberReservations", StringComparison.Ordinal));
         Assert.Contains(migrations.Keys, x => x.EndsWith("AddBasicSalesInvoiceFa3Data", StringComparison.Ordinal));
         Assert.Contains(migrations.Keys, x => x.EndsWith("SimplifySalesInvoiceApprovalSnapshots", StringComparison.Ordinal));
-        Assert.Contains("AddSalesInvoiceSettlement", migrations.Last().Key);
+        Assert.Contains(migrations.Keys, x => x.EndsWith("AddSalesInvoiceSettlement", StringComparison.Ordinal));
+        Assert.Contains(migrations.Keys, x => x.EndsWith("AlignSalesInvoiceState", StringComparison.Ordinal));
+        Assert.Contains("AddSalesInvoiceBusinessHistory", migrations.Last().Key);
         await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(() => db.Database.ExecuteSqlInterpolatedAsync($"UPDATE SalesInvoiceLines SET TenantId={otherTenant} WHERE SalesInvoiceId={created.Id} AND TenantId={tenant}"));
         Assert.Equal(0, await db.Invoices.CountAsync(x => x.TenantId == tenant));
     }

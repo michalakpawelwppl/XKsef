@@ -1,4 +1,5 @@
 using xKsef.Domain.SalesInvoices.Calculation;
+using xKsef.Domain.SalesInvoices.History;
 
 namespace xKsef.Domain.SalesInvoices;
 
@@ -70,6 +71,7 @@ public sealed partial class SalesInvoice
         _approvals.Add(new(TenantId, Id, actor, now, Revision, approvedRevision, snapshotJson, approvalId ?? Guid.NewGuid()));
         CurrentApprovalId = _approvals[^1].Id; KsefStatus = IsKsefRequired ? global::xKsef.Domain.SalesInvoices.KsefStatus.Pending : global::xKsef.Domain.SalesInvoices.KsefStatus.NotRequired;
         DocumentStatus = DocumentStatus.Approved; Revision = approvedRevision; UpdatedBy = actor; UpdatedAt = now.ToUniversalTime();
+        RecordHistory(SalesInvoiceEventKind.Approved, actor, now, snapshot: true);
     }
 
     public void Unapprove(int expectedRevision, string actor, DateTimeOffset now)
@@ -78,9 +80,11 @@ public sealed partial class SalesInvoice
         if (string.IsNullOrWhiteSpace(actor) || actor.Length > 450) throw new ArgumentException("Nieprawidłowy użytkownik.");
         // The repository holds the numbering lock and rejects active/unresolved reservations.
         var revision = checked(Revision + 1);
+        var before = SalesInvoiceHistoryJson.Capture(this);
         var reasons = Array.AsReadOnly(ActionReasons.Select(x => x.ResolvedAt is null ? x with { ResolvedAt = now.ToUniversalTime() } : x).ToArray());
         CurrentApprovalId = null; KsefStatus = null; InvoiceIssueMode = null; ResumeKsefStatus = null; ActionReasons = reasons;
         DocumentStatus = DocumentStatus.Draft; Revision = revision; UpdatedBy = actor; UpdatedAt = now.ToUniversalTime();
+        RecordHistory(SalesInvoiceEventKind.ApprovalRevoked, actor, now, before: before);
     }
 
     public static SalesInvoice Create(Guid tenantId, SalesInvoiceDraft draft, string actor, DateTimeOffset now, SalesInvoiceCalculator calculator, bool isKsefRequired = true)
@@ -88,6 +92,7 @@ public sealed partial class SalesInvoice
         if (tenantId == Guid.Empty || string.IsNullOrWhiteSpace(actor) || actor.Length > 450) throw new ArgumentException("Nieprawidłowy tenant lub użytkownik.");
         var invoice = new SalesInvoice { Id = Guid.NewGuid(), TenantId = tenantId, IsKsefRequired = isKsefRequired, CreatedAt = now.ToUniversalTime(), CreatedBy = actor };
         invoice.UpdateDraft(draft, actor, now, calculator);
+        invoice.RecordHistory(SalesInvoiceEventKind.Created, actor, now);
         return invoice;
     }
 

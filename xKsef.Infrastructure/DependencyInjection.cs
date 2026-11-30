@@ -99,6 +99,7 @@ public static class DependencyInjection
         })
         .AddRoles<IdentityRole>()
         .AddEntityFrameworkStores<AppDbContext>();
+        services.AddScoped<xKsef.Application.SalesInvoices.History.ISalesInvoiceHistoryReader, xKsef.Infrastructure.Persistence.Repositories.SalesInvoiceHistoryReader>();
         services.AddScoped<IUserAuthenticationService, UserAuthenticationService>();
         services.AddScoped<IUserCreationService, UserCreationService>();
         services.AddScoped<DevelopmentUserSeeder>();

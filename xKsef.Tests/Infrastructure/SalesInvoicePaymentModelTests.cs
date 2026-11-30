@@ -10,7 +10,7 @@ public sealed class SalesInvoicePaymentModelTests
     [Fact]
     public void ExistingJsonColumnStoresAllPaymentDataWithoutAMigrationAndReadsHistoricalDetails()
     {
-        using var db = new AppDbContextFactory().CreateDbContext([]); Assert.True(db.Database.HasPendingModelChanges()); // 3B mappings await the explicitly deferred 3C migration.
+        using var db = new AppDbContextFactory().CreateDbContext([]); Assert.False(db.Database.HasPendingModelChanges());
         var converter = db.Model.FindEntityType(typeof(SalesInvoiceDetails))!.FindProperty(nameof(SalesInvoiceDetails.Data))!.GetValueConverter()!;
         var data = new SalesInvoiceDetailsData { PaymentStatus = InvoicePaymentStatus.PartiallyPaid, PartialPayments = [new(10m, new(2026, 11, 28), 6)], CashDiscount = new("7 dni", "3%"),
             PaymentTerms = [new(null, BigInteger.Parse("123456789012345678901234567890"), "dni", "zdarzenie")], PaymentLink = "https://pay.example/?IPKSeF=001ABC123DEF4", KsefPaymentId = "001ABC123DEF4" };

@@ -1,5 +1,11 @@
 ﻿using xKsef.Infrastructure.Ksef.Authentication;
 
+if (args.FirstOrDefault() == "--sales-invoice-preflight")
+{
+    Environment.ExitCode = await xKsef.DevelopmentTools.SalesInvoiceMigrationInspection.RunAsync(args);
+    return;
+}
+
 string nip = "1234567890"; // Przykładowy NIP testowy
 string path = @"C:\KsefTest\certificate.pfx";
 

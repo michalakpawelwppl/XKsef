@@ -127,11 +127,16 @@ public sealed partial class BrowserAuthenticationTests
                 if (Host is not null)
                 {
                     using var scope = Scope(); var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                    await SqlServerTestDatabase.VerifyAsync(db.Database.GetConnectionString()!);
+                    // Test-owned tenants only, on the verified disposable database. Never weaken production constraints.
                     await db.Invoices.Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
-                    await db.SalesInvoices.Where(row => _tenants.Contains(row.TenantId)).ExecuteUpdateAsync(s => s.SetProperty(x => x.FinalNumberReservationId, (Guid?)null).SetProperty(x => x.InvoiceNumber, (string?)null).SetProperty(x => x.NormalizedInvoiceNumber, (string?)null).SetProperty(x => x.KsefNumber, (string?)null));
+                    await db.SalesInvoices.Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
                     await db.Set<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberReservation>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
                     await db.Set<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberCounter>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
-                    await db.SalesInvoices.Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
+                    await db.Set<xKsef.Domain.SalesInvoices.History.SalesInvoiceBusinessEvent>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
+                    await db.Set<xKsef.Domain.SalesInvoices.History.SalesInvoiceHistorySnapshot>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
+                    await db.Set<xKsef.Domain.SalesInvoices.SalesInvoiceApproval>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
+                    await db.Set<xKsef.Domain.SalesInvoices.History.SalesInvoiceIdentity>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
                     await db.Set<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberSeriesDefault>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
                     await db.Set<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberSeries>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
                     var contractors = db.Contractors.Where(row => _tenants.Contains(row.TenantId));

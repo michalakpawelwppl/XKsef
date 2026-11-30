@@ -30,7 +30,7 @@ internal sealed class InvoiceNumberReservationConfiguration : IEntityTypeConfigu
         });
         b.HasKey(x => x.Id); b.Property(x => x.Id).ValueGeneratedNever();
         b.HasAlternateKey(x => new { x.TenantId, x.InvoiceId, x.Id });
-        b.HasOne<SalesInvoice>().WithMany().HasForeignKey(x => new { x.TenantId, x.InvoiceId }).HasPrincipalKey(x => new { x.TenantId, x.Id }).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<xKsef.Domain.SalesInvoices.History.SalesInvoiceIdentity>().WithMany().HasForeignKey(x => new { x.TenantId, x.InvoiceId }).HasPrincipalKey(x => new { x.TenantId, x.InvoiceId }).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<SalesInvoiceApproval>().WithMany().HasForeignKey(x => new { x.TenantId, x.InvoiceId, x.ApprovalId, x.ApprovedRevision }).HasPrincipalKey(x => new { x.TenantId, x.SalesInvoiceId, x.Id, x.ApprovedRevision }).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<InvoiceNumberCounter>().WithMany().HasForeignKey(x => new { x.TenantId, x.SeriesId, x.Period }).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<InvoiceNumberSeriesRevision>().WithMany().HasForeignKey(x => new { x.TenantId, x.SeriesId, x.SeriesRevision }).OnDelete(DeleteBehavior.Restrict);

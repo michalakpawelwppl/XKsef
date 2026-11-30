@@ -10,7 +10,7 @@ public sealed class SalesInvoiceBankAccountModelTests
     public void ExistingJsonColumnStoresBothCollectionsAndReadsHistoricalDataWithoutSchemaChanges()
     {
         using var db = new AppDbContextFactory().CreateDbContext([]);
-        Assert.True(db.Database.HasPendingModelChanges()); // 3B mappings await the explicitly deferred 3C migration.
+        Assert.False(db.Database.HasPendingModelChanges());
         var property = db.Model.FindEntityType(typeof(SalesInvoiceDetails))!.FindProperty(nameof(SalesInvoiceDetails.Data))!;
         var converter = property.GetValueConverter()!;
         var data = new SalesInvoiceDetailsData

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using xKsef.Domain.SalesInvoices;
 using xKsef.Domain.Tenants;
+using xKsef.Domain.SalesInvoices.History;
 
 namespace xKsef.Infrastructure.Persistence.Configurations;
 
@@ -64,6 +65,7 @@ internal sealed class SalesInvoiceConfiguration : IEntityTypeConfiguration<Sales
         b.Property(x => x.PendingInvoiceNumber).HasMaxLength(100);
         b.HasKey(x => x.Id); b.Property(x => x.Id).ValueGeneratedNever(); b.HasAlternateKey(x => new { x.TenantId, x.Id });
         b.HasOne<Tenant>().WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<SalesInvoiceIdentity>().WithOne().HasForeignKey<SalesInvoice>(x => new { x.TenantId, x.Id }).HasPrincipalKey<SalesInvoiceIdentity>(x => new { x.TenantId, x.InvoiceId }).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<SalesInvoiceApproval>().WithMany().HasForeignKey(x => new { x.TenantId, x.Id, x.CurrentApprovalId }).HasPrincipalKey(x => new { x.TenantId, x.SalesInvoiceId, x.Id }).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberSeries>().WithMany().HasForeignKey(x => new { x.TenantId, x.NumberSeriesId }).HasPrincipalKey(x => new { x.TenantId, x.Id }).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberReservation>().WithMany().HasForeignKey(x => new { x.TenantId, x.Id, x.FinalNumberReservationId }).HasPrincipalKey(x => new { x.TenantId, x.InvoiceId, x.Id }).OnDelete(DeleteBehavior.Restrict);
@@ -95,7 +97,7 @@ internal sealed class SalesInvoiceConfiguration : IEntityTypeConfiguration<Sales
         b.HasMany(x => x.TaxSummaries).WithOne().HasForeignKey(x => new { x.TenantId, x.SalesInvoiceId }).HasPrincipalKey(x => new { x.TenantId, x.Id }).OnDelete(DeleteBehavior.Cascade);
         b.HasMany(x => x.ExchangeRates).WithOne().HasForeignKey(x => new { x.TenantId, x.SalesInvoiceId }).HasPrincipalKey(x => new { x.TenantId, x.Id }).OnDelete(DeleteBehavior.Cascade);
         b.HasMany(x => x.References).WithOne().HasForeignKey(x => new { x.TenantId, x.SalesInvoiceId }).HasPrincipalKey(x => new { x.TenantId, x.Id }).OnDelete(DeleteBehavior.Cascade);
-        b.HasMany(x => x.Approvals).WithOne().HasForeignKey(x => new { x.TenantId, x.SalesInvoiceId }).HasPrincipalKey(x => new { x.TenantId, x.Id }).OnDelete(DeleteBehavior.Cascade);
+        b.HasMany(x => x.Approvals).WithOne().HasForeignKey(x => new { x.LiveTenantId, x.LiveSalesInvoiceId }).HasPrincipalKey(x => new { x.TenantId, x.Id }).OnDelete(DeleteBehavior.SetNull);
         b.HasMany(x => x.Participants).WithOne().HasForeignKey(x => new { x.TenantId, x.SalesInvoiceId }).HasPrincipalKey(x => new { x.TenantId, x.Id }).OnDelete(DeleteBehavior.Cascade);
         b.Navigation(x => x.Participants).UsePropertyAccessMode(PropertyAccessMode.Field);
         b.HasOne(x => x.Details).WithOne().HasForeignKey<SalesInvoiceDetails>(x => new { x.TenantId, x.SalesInvoiceId }).HasPrincipalKey<SalesInvoice>(x => new { x.TenantId, x.Id }).OnDelete(DeleteBehavior.Cascade);
@@ -127,6 +129,8 @@ internal sealed class SalesInvoiceApprovalConfiguration : IEntityTypeConfigurati
         b.HasKey(x => x.Id); b.Property(x => x.Id).ValueGeneratedNever();
         b.HasIndex(x => new { x.TenantId, x.SalesInvoiceId, x.ApprovedRevision }).IsUnique();
 
+        b.HasOne<SalesInvoiceIdentity>().WithMany().HasForeignKey(x => new { x.TenantId, x.SalesInvoiceId }).HasPrincipalKey(x => new { x.TenantId, x.InvoiceId }).OnDelete(DeleteBehavior.Restrict);
+        b.ToTable(t => t.HasCheckConstraint("CK_SalesInvoiceApprovals_LiveIdentity", "([LiveTenantId] IS NULL AND [LiveSalesInvoiceId] IS NULL) OR ([LiveTenantId] IS NOT NULL AND [LiveSalesInvoiceId] IS NOT NULL AND [LiveTenantId]=[TenantId] AND [LiveSalesInvoiceId]=[SalesInvoiceId])"));
         b.Property(x => x.ApprovedBy).HasMaxLength(450).IsRequired();
         b.Property(x => x.ApprovedAt).HasColumnType("datetimeoffset");
         b.Property(x => x.SnapshotJson).IsRequired();

@@ -11,7 +11,7 @@ using xKsef.Domain.SalesInvoices;
 
 namespace xKsef.Infrastructure.Persistence;
 
-public sealed class AppDbContext : IdentityDbContext<ApplicationUser>
+public sealed partial class AppDbContext : IdentityDbContext<ApplicationUser>
 {
     public AppDbContext(DbContextOptions<AppDbContext> options): base(options)
     {
@@ -36,21 +36,18 @@ public sealed class AppDbContext : IdentityDbContext<ApplicationUser>
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
-        GuardApprovalHistory();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
+        GuardBusinessHistory();
+        PrepareSalesInvoiceHistoryAsync(CancellationToken.None).GetAwaiter().GetResult();
+        var count = base.SaveChanges(acceptAllChangesOnSuccess);
+        AcknowledgeSalesInvoiceHistory(); return count;
     }
 
-    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
-        GuardApprovalHistory();
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
-    }
-
-    private void GuardApprovalHistory()
-    {
-        ChangeTracker.DetectChanges();
-        if (ChangeTracker.Entries<SalesInvoiceApproval>().Any(x => x.State is EntityState.Modified or EntityState.Deleted))
-            throw new InvalidOperationException("Historia zatwierdzeń jest niezmienna.");
+        GuardBusinessHistory();
+        await PrepareSalesInvoiceHistoryAsync(cancellationToken);
+        var count = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        AcknowledgeSalesInvoiceHistory(); return count;
     }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

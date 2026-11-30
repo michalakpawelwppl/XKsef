@@ -416,6 +416,9 @@ namespace xKsef.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int?>("LocalIssueMode")
+                        .HasColumnType("int");
+
                     b.Property<string>("NormalizedNumber")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -483,7 +486,7 @@ namespace xKsef.Infrastructure.Migrations
 
                     b.ToTable("InvoiceNumberReservations", null, t =>
                         {
-                            t.HasCheckConstraint("CK_InvoiceNumberReservations_Resolution", "([State] IN (0,3) AND [EvidenceId] IS NULL AND [KsefNumber] IS NULL AND [ResolvedAt] IS NULL AND [ResolvedBy] IS NULL AND [ConfirmedAt] IS NULL) OR ([State] IN (1,2) AND [EvidenceId] IS NOT NULL AND [ResolvedAt] IS NOT NULL AND [ResolvedBy] IS NOT NULL AND [ConfirmedAt] IS NOT NULL AND (([State] = 1 AND [KsefNumber] IS NOT NULL) OR ([State] = 2 AND [KsefNumber] IS NULL)))");
+                            t.HasCheckConstraint("CK_InvoiceNumberReservations_Resolution", "([State] IN (0,3) AND [LocalIssueMode] IS NULL AND [EvidenceId] IS NULL AND [KsefNumber] IS NULL AND [ResolvedAt] IS NULL AND [ResolvedBy] IS NULL AND [ConfirmedAt] IS NULL) OR ([State] IN (1,2) AND [EvidenceId] IS NOT NULL AND [ResolvedAt] IS NOT NULL AND [ResolvedBy] IS NOT NULL AND [ConfirmedAt] IS NOT NULL AND (([State] = 1 AND (([LocalIssueMode] IS NULL AND [KsefNumber] IS NOT NULL) OR ([LocalIssueMode] IS NOT NULL AND [LocalIssueMode] BETWEEN 1 AND 5 AND [KsefNumber] IS NULL))) OR ([State] = 2 AND [KsefNumber] IS NULL AND [LocalIssueMode] IS NULL)))");
 
                             t.HasCheckConstraint("CK_InvoiceNumberReservations_Values", "[NumericValue] > 0 AND [Period] BETWEEN 0 AND 9999 AND [State] BETWEEN 0 AND 3 AND (([State] = 2 AND [HoldsNumber] = 0) OR ([State] <> 2 AND [HoldsNumber] = 1))");
                         });
@@ -784,9 +787,129 @@ namespace xKsef.Infrastructure.Migrations
                     b.ToTable("KsefCredentials", (string)null);
                 });
 
+            modelBuilder.Entity("xKsef.Domain.SalesInvoices.History.SalesInvoiceBusinessEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ActorDisplayName")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("ActorIsSystem")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ActorNameIsIdentifier")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ActorUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<Guid?>("AfterSnapshotId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("BeforeSnapshotId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("InitiatorDisplayName")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool?>("InitiatorIsSystem")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("InitiatorUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<Guid>("InvoiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("OperationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "InvoiceId", "AfterSnapshotId");
+
+                    b.HasIndex("TenantId", "InvoiceId", "BeforeSnapshotId");
+
+                    b.HasIndex("TenantId", "InvoiceId", "OccurredAt", "Id");
+
+                    b.HasIndex("TenantId", "InvoiceId", "Revision", "Kind")
+                        .IsUnique();
+
+                    b.ToTable("SalesInvoiceBusinessEvents", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SalesInvoiceBusinessEvents_Actor", "([ActorIsSystem]=1 AND [ActorUserId] IS NULL) OR ([ActorIsSystem]=0 AND [ActorUserId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_SalesInvoiceBusinessEvents_Kind", "[Kind] BETWEEN 0 AND 7 AND [Revision]>0");
+                        });
+                });
+
+            modelBuilder.Entity("xKsef.Domain.SalesInvoices.History.SalesInvoiceHistorySnapshot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("FormatVersion")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("InvoiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Json")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SalesInvoiceHistorySnapshots", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SalesInvoiceHistorySnapshots_Format", "[FormatVersion]=1 AND ISJSON([Json])=1 AND JSON_VALUE([Json],'$.Version') IS NOT NULL AND JSON_VALUE([Json],'$.Version')='1' AND TRY_CONVERT(uniqueidentifier,JSON_VALUE([Json],'$.TenantId')) IS NOT NULL AND TRY_CONVERT(uniqueidentifier,JSON_VALUE([Json],'$.TenantId'))=[TenantId] AND TRY_CONVERT(uniqueidentifier,JSON_VALUE([Json],'$.InvoiceId')) IS NOT NULL AND TRY_CONVERT(uniqueidentifier,JSON_VALUE([Json],'$.InvoiceId'))=[InvoiceId]");
+                        });
+                });
+
+            modelBuilder.Entity("xKsef.Domain.SalesInvoices.History.SalesInvoiceIdentity", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("InvoiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("TenantId", "InvoiceId");
+
+                    b.ToTable("SalesInvoiceIdentities", (string)null);
+                });
+
             modelBuilder.Entity("xKsef.Domain.SalesInvoices.SalesInvoice", b =>
                 {
                     b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ActionReasons")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("ActiveOperationId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("CalculationComplete")
@@ -809,6 +932,12 @@ namespace xKsef.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(3)
                         .HasColumnType("nvarchar(3)");
+
+                    b.Property<Guid?>("CurrentApprovalId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("DocumentStatus")
+                        .HasColumnType("int");
 
                     b.Property<string>("Fa3")
                         .IsRequired()
@@ -833,9 +962,18 @@ namespace xKsef.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<bool>("HasUncertainOutcome")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("InvoiceIssueMode")
+                        .HasColumnType("int");
+
                     b.Property<string>("InvoiceNumber")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsKsefRequired")
+                        .HasColumnType("bit");
 
                     b.Property<string>("IssuePlace")
                         .HasMaxLength(256)
@@ -847,6 +985,12 @@ namespace xKsef.Infrastructure.Migrations
                     b.Property<string>("KsefNumber")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("KsefStatus")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("LastCompletedOperationId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("ModelVersion")
                         .ValueGeneratedOnAdd()
@@ -869,11 +1013,24 @@ namespace xKsef.Infrastructure.Migrations
                     b.Property<Guid?>("NumberSeriesId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int?>("OriginalIssueMode")
+                        .HasColumnType("int");
+
                     b.Property<int>("PdfLanguage")
                         .HasColumnType("int");
 
+                    b.Property<string>("PendingInvoiceNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid?>("PendingNumberReservationId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateOnly?>("PlannedIssueDate")
                         .HasColumnType("date");
+
+                    b.Property<int?>("ResumeKsefStatus")
+                        .HasColumnType("int");
 
                     b.Property<int>("Revision")
                         .IsConcurrencyToken()
@@ -894,7 +1051,7 @@ namespace xKsef.Infrastructure.Migrations
                     b.Property<string>("SettlementAmounts")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Status")
+                    b.Property<int?>("SubmissionMode")
                         .HasColumnType("int");
 
                     b.Property<Guid>("TenantId")
@@ -931,21 +1088,33 @@ namespace xKsef.Infrastructure.Migrations
 
                     b.HasIndex("TenantId", "NumberSeriesId");
 
+                    b.HasIndex("TenantId", "Id", "CurrentApprovalId");
+
                     b.HasIndex("TenantId", "Id", "FinalNumberReservationId");
 
-                    b.HasIndex("TenantId", "Status", "PlannedIssueDate", "Id");
+                    b.HasIndex("TenantId", "Id", "PendingNumberReservationId");
+
+                    b.HasIndex("TenantId", "DocumentStatus", "PlannedIssueDate", "Id");
 
                     b.ToTable("SalesInvoices", null, t =>
                         {
+                            t.HasCheckConstraint("CK_SalesInvoices_AcceptedNumber", "([KsefStatus] = 3 AND [KsefNumber] IS NOT NULL AND LEN([KsefNumber]) > 0) OR (([KsefStatus] IS NULL OR [KsefStatus] <> 3) AND [KsefNumber] IS NULL)");
+
+                            t.HasCheckConstraint("CK_SalesInvoices_ActionReasonsJson", "ISJSON([ActionReasons]) = 1");
+
+                            t.HasCheckConstraint("CK_SalesInvoices_ApprovalState", "([DocumentStatus] = 0 AND [CurrentApprovalId] IS NULL) OR ([DocumentStatus] <> 0 AND [CurrentApprovalId] IS NOT NULL)");
+
                             t.HasCheckConstraint("CK_SalesInvoices_DiscountBasis", "[GlobalDiscountBasis] IN (0,1)");
 
                             t.HasCheckConstraint("CK_SalesInvoices_Fa3Json", "ISJSON([Fa3]) = 1 AND JSON_VALUE([Fa3], '$.Version') IS NOT NULL AND JSON_VALUE([Fa3], '$.Version') = '1'");
 
-                            t.HasCheckConstraint("CK_SalesInvoices_FinalNumber", "([FinalNumberReservationId] IS NULL AND [InvoiceNumber] IS NULL AND [NormalizedInvoiceNumber] IS NULL AND [KsefNumber] IS NULL) OR ([FinalNumberReservationId] IS NOT NULL AND [InvoiceNumber] IS NOT NULL AND [NormalizedInvoiceNumber] IS NOT NULL AND [KsefNumber] IS NOT NULL)");
+                            t.HasCheckConstraint("CK_SalesInvoices_FinalNumber", "([FinalNumberReservationId] IS NULL AND [InvoiceNumber] IS NULL AND [NormalizedInvoiceNumber] IS NULL AND [KsefNumber] IS NULL) OR ([FinalNumberReservationId] IS NOT NULL AND [InvoiceNumber] IS NOT NULL AND [NormalizedInvoiceNumber] IS NOT NULL )");
 
                             t.HasCheckConstraint("CK_SalesInvoices_Kind", "[Kind] BETWEEN 0 AND 6");
 
                             t.HasCheckConstraint("CK_SalesInvoices_ModelVersion", "[ModelVersion] IN (1,2)");
+
+                            t.HasCheckConstraint("CK_SalesInvoices_NumberState", "([DocumentStatus] IN (0,1) AND [InvoiceNumber] IS NULL AND [KsefNumber] IS NULL) OR ([DocumentStatus] IN (2,3) AND [InvoiceNumber] IS NOT NULL AND LEN([InvoiceNumber]) > 0)");
 
                             t.HasCheckConstraint("CK_SalesInvoices_PdfLanguage", "[PdfLanguage] BETWEEN 0 AND 2");
 
@@ -953,7 +1122,11 @@ namespace xKsef.Infrastructure.Migrations
 
                             t.HasCheckConstraint("CK_SalesInvoices_SettlementAmounts", "[SettlementAmounts] IS NULL OR ISJSON([SettlementAmounts]) = 1");
 
-                            t.HasCheckConstraint("CK_SalesInvoices_Status", "[Status] BETWEEN 0 AND 5");
+                            t.HasCheckConstraint("CK_SalesInvoices_StateMatrix", "([DocumentStatus] = 0 AND [IsKsefRequired] = 0 AND [KsefStatus] IS NULL AND [InvoiceIssueMode] IS NULL) OR ([DocumentStatus] = 0 AND [IsKsefRequired] = 1 AND [KsefStatus] IS NULL AND [InvoiceIssueMode] IS NULL) OR ([DocumentStatus] = 1 AND [IsKsefRequired] = 0 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 0) AND [InvoiceIssueMode] IS NULL) OR ([DocumentStatus] = 1 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 1) AND [InvoiceIssueMode] IS NULL) OR ([DocumentStatus] = 1 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 2) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 0)) OR ([DocumentStatus] = 1 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 4) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 0)) OR ([DocumentStatus] = 1 AND [IsKsefRequired] = 0 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 5) AND [InvoiceIssueMode] IS NULL) OR ([DocumentStatus] = 1 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 5) AND [InvoiceIssueMode] IS NULL) OR ([DocumentStatus] = 1 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 5) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 0)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 0) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 4)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 0 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 0) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 5)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 0) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 5)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 1) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 1)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 1) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 2)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 1) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 3)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 0 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 1) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 5)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 1) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 5)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 2) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 1)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 2) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 2)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 2) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 3)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 0 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 2) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 5)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 2) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 5)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 0 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 3) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 0)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 3) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 0)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 3) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 1)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 3) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 2)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 3) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 3)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 4) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 1)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 4) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 2)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 4) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 3)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 0 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 4) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 5)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 4) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 5)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 5) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 1)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 5) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 2)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 5) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 3)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 0 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 5) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 5)) OR ([DocumentStatus] = 2 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 5) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 5)) OR ([DocumentStatus] = 3 AND [IsKsefRequired] = 0 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 0) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 5)) OR ([DocumentStatus] = 3 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 0) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 5)) OR ([DocumentStatus] = 3 AND [IsKsefRequired] = 0 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 4) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 5)) OR ([DocumentStatus] = 3 AND [IsKsefRequired] = 1 AND ([KsefStatus] IS NOT NULL AND [KsefStatus] = 4) AND ([InvoiceIssueMode] IS NOT NULL AND [InvoiceIssueMode] = 5))");
+
+                            t.HasCheckConstraint("CK_SalesInvoices_Status", "[DocumentStatus] BETWEEN 0 AND 3");
+
+                            t.HasCheckConstraint("CK_SalesInvoices_UncertainOperation", "[HasUncertainOutcome] = 0 OR ([ActiveOperationId] IS NOT NULL AND [KsefStatus] IS NOT NULL AND [KsefStatus] IN (2,5) AND [SubmissionMode] IS NOT NULL AND [DocumentStatus] IN (1,2))");
 
                             t.HasCheckConstraint("CK_SalesInvoices_VatMethod", "[VatMethod] BETWEEN 0 AND 3");
                         });
@@ -975,6 +1148,12 @@ namespace xKsef.Infrastructure.Migrations
                     b.Property<int>("ApprovedRevision")
                         .HasColumnType("int");
 
+                    b.Property<Guid?>("LiveSalesInvoiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("LiveTenantId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid>("SalesInvoiceId")
                         .HasColumnType("uniqueidentifier");
 
@@ -990,14 +1169,15 @@ namespace xKsef.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TenantId", "SalesInvoiceId")
-                        .IsUnique();
+                    b.HasIndex("LiveTenantId", "LiveSalesInvoiceId");
 
                     b.HasIndex("TenantId", "SalesInvoiceId", "ApprovedRevision")
                         .IsUnique();
 
                     b.ToTable("SalesInvoiceApprovals", null, t =>
                         {
+                            t.HasCheckConstraint("CK_SalesInvoiceApprovals_LiveIdentity", "([LiveTenantId] IS NULL AND [LiveSalesInvoiceId] IS NULL) OR ([LiveTenantId] IS NOT NULL AND [LiveSalesInvoiceId] IS NOT NULL AND [LiveTenantId]=[TenantId] AND [LiveSalesInvoiceId]=[SalesInvoiceId])");
+
                             t.HasCheckConstraint("CK_SalesInvoiceApprovals_Revisions", "[SourceRevision] > 0 AND [ApprovedRevision] = [SourceRevision] + 1");
 
                             t.HasCheckConstraint("CK_SalesInvoiceApprovals_Snapshot", "ISJSON([SnapshotJson]) = 1");
@@ -1439,6 +1619,11 @@ namespace xKsef.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool>("DefaultIsKsefRequired")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -1727,10 +1912,9 @@ namespace xKsef.Infrastructure.Migrations
 
             modelBuilder.Entity("xKsef.Domain.InvoiceNumberSeries.InvoiceNumberReservation", b =>
                 {
-                    b.HasOne("xKsef.Domain.SalesInvoices.SalesInvoice", null)
+                    b.HasOne("xKsef.Domain.SalesInvoices.History.SalesInvoiceIdentity", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "InvoiceId")
-                        .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -1811,11 +1995,56 @@ namespace xKsef.Infrastructure.Migrations
                     b.Navigation("TaxEntity");
                 });
 
+            modelBuilder.Entity("xKsef.Domain.SalesInvoices.History.SalesInvoiceBusinessEvent", b =>
+                {
+                    b.HasOne("xKsef.Domain.SalesInvoices.History.SalesInvoiceIdentity", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("xKsef.Domain.SalesInvoices.History.SalesInvoiceHistorySnapshot", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "InvoiceId", "AfterSnapshotId")
+                        .HasPrincipalKey("TenantId", "InvoiceId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("xKsef.Domain.SalesInvoices.History.SalesInvoiceHistorySnapshot", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "InvoiceId", "BeforeSnapshotId")
+                        .HasPrincipalKey("TenantId", "InvoiceId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("xKsef.Domain.SalesInvoices.History.SalesInvoiceHistorySnapshot", b =>
+                {
+                    b.HasOne("xKsef.Domain.SalesInvoices.History.SalesInvoiceIdentity", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("xKsef.Domain.SalesInvoices.History.SalesInvoiceIdentity", b =>
+                {
+                    b.HasOne("xKsef.Domain.Tenants.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("xKsef.Domain.SalesInvoices.SalesInvoice", b =>
                 {
                     b.HasOne("xKsef.Domain.Tenants.Tenant", null)
                         .WithMany()
                         .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("xKsef.Domain.SalesInvoices.History.SalesInvoiceIdentity", null)
+                        .WithOne()
+                        .HasForeignKey("xKsef.Domain.SalesInvoices.SalesInvoice", "TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -1825,9 +2054,21 @@ namespace xKsef.Infrastructure.Migrations
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("xKsef.Domain.SalesInvoices.SalesInvoiceApproval", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "Id", "CurrentApprovalId")
+                        .HasPrincipalKey("TenantId", "SalesInvoiceId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("xKsef.Domain.InvoiceNumberSeries.InvoiceNumberReservation", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "Id", "FinalNumberReservationId")
+                        .HasPrincipalKey("TenantId", "InvoiceId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("xKsef.Domain.InvoiceNumberSeries.InvoiceNumberReservation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "Id", "PendingNumberReservationId")
                         .HasPrincipalKey("TenantId", "InvoiceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
 
@@ -1863,9 +2104,14 @@ namespace xKsef.Infrastructure.Migrations
                 {
                     b.HasOne("xKsef.Domain.SalesInvoices.SalesInvoice", null)
                         .WithMany("Approvals")
-                        .HasForeignKey("TenantId", "SalesInvoiceId")
+                        .HasForeignKey("LiveTenantId", "LiveSalesInvoiceId")
                         .HasPrincipalKey("TenantId", "Id")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("xKsef.Domain.SalesInvoices.History.SalesInvoiceIdentity", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "SalesInvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
