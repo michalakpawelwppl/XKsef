@@ -16,7 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+xKsef.Api.Controllers.SalesInvoiceApiConfiguration.AddSalesInvoiceApi(builder.Services.AddControllers());
 
 //builder.Services.AddScoped<IInvoiceService, FakeInvoiceService>();
 builder.Services.AddKsefInfrastructure(builder.Configuration);
@@ -35,7 +35,7 @@ builder.Services.AddExceptionHandler<CredentialServiceExceptionHandler>();
 builder.Services.AddProblemDetails();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddSchemaTransformer<xKsef.Api.Controllers.SalesInvoiceEnumSchemaTransformer>());
 
 
 builder.Services.AddApiAuthentication(builder.Configuration, builder.Environment);

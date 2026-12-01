@@ -127,7 +127,7 @@ public sealed class SalesInvoiceOperationHashTests
     public void HistoricalVersionIsExplicitAndUnknownVersionIsRejected()
     {
         var command = Command(new SalesInvoiceDraft());
-        Assert.Equal(SalesInvoiceOperationHash.Compute(command), SalesInvoiceOperationHash.Compute(command, "sales-invoice/v1"));
+        Assert.NotEqual(SalesInvoiceOperationHash.Compute(command), SalesInvoiceOperationHash.Compute(command, "sales-invoice/v1"));
         Assert.Equal("UnsupportedHashVersion", Assert.Throws<SalesInvoiceOperationConflictException>(() => SalesInvoiceOperationHash.Compute(command, "future/unknown")).Code);
         // A CLR wrapper with extra properties cannot silently extend the frozen input graph.
         Assert.Throws<ArgumentException>(() => SalesInvoiceOperationHash.Compute(command with { Parameters = new { Draft = new SalesInvoiceDraft(), FutureProperty = 1 } }));
@@ -165,6 +165,26 @@ public sealed class SalesInvoiceOperationHashTests
         } } };
         Assert.Equal(expected, Convert.ToHexString(SalesInvoiceOperationHash.Compute(command, "sales-invoice/v1")));
     }
+    [Theory]
+    [InlineData(4, 0, null, false, "BC291B245C8A18C2E98223486F741917C1AB822491643CF3A4E94FED50DFAD38")]
+    [InlineData(5, 42, "0001020304050607", false, "D76450DDCEE55C783B97D1870C7B1F6305622421E5EA1D02DE3EDA62C35814DE")]
+    [InlineData(5, 43, "0001020304050607", false, "E523911E5378248DCC3CD5F36156AA7A0CAB6E0BD96774D739B31812552004E9")]
+    [InlineData(5, 42, "0101020304050607", false, "CB0F41907BC28BB8DEB3A1EE96A479ADB4DF1455DFEBDAAEEA56B0BEFCC044E5")]
+    [InlineData(4, 0, null, true, "021C845ACEC8F7542E392E086AA24B03CED5F81F3FB0F730C7CBC19E70D0987A")]
+    public void FrozenV2MatchesIndependentCombinedCommandVectors(int kind, int revision, string? versionHex, bool emptyParticipants, string expected)
+    {
+        // Independently calculated with Node crypto + ordinal JSON writer, not production code.
+        // Exact input inventory, inner/outer preimages and reproduction are documented in the implementation plan.
+        var data = new SalesInvoiceDraft
+        {
+            ModelVersion = 0, IssuePlace = null, SaleDateMode = null, SalePeriod = null, Participants = emptyParticipants ? [] : null!, Fa3 = null!, NumberSeriesId = null, Kind = 0,
+            PlannedIssueDate = null, SaleDate = null, Currency = "PLN", VatMethod = 0, GlobalDiscount = null, GlobalDiscountBasis = 0, PdfLanguage = 0,
+            Notes = null, Seller = null, Buyer = null, Lines = null!, ExchangeRates = null!, Details = null!
+        };
+        var command = Command(new SalesInvoiceRevisionInput(0)) with { Kind = (SalesInvoiceOperationKind)kind, ExpectedVersion = versionHex is null ? null : Convert.FromHexString(versionHex), Parameters = new SalesInvoiceSaveApproveInput(data, revision) };
+        Assert.Equal(expected, Convert.ToHexString(SalesInvoiceOperationHash.Compute(command, "sales-invoice/v2")));
+    }
+
     [Fact]
     public void CompletedOutcomeCannotBeRewrittenAndIdentityMustMatch()
     {

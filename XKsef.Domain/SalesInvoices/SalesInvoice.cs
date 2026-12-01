@@ -59,9 +59,13 @@ public sealed partial class SalesInvoice
     public IReadOnlyList<SalesInvoiceApproval> Approvals => _approvals.AsReadOnly();
 
     // The application service validates this exact aggregate before invoking the transition.
+    public bool CanEditDraft => DocumentStatus == DocumentStatus.Draft && ActiveOperationId is null && !HasUncertainOutcome;
+    public bool CanUnapprove => DocumentStatus == DocumentStatus.Approved && InvoiceNumber is null && KsefNumber is null && FinalNumberReservationId is null && ActiveOperationId is null
+        && PendingNumberReservationId is null && !HasUncertainOutcome && KsefStatus != global::xKsef.Domain.SalesInvoices.KsefStatus.Processing;
+
     public void Approve(int expectedRevision, string actor, DateTimeOffset now, string snapshotJson, Guid? approvalId = null)
     {
-        if (DocumentStatus != DocumentStatus.Draft || Revision != expectedRevision) throw new SalesInvoiceConflictException();
+        if (!CanEditDraft || Revision != expectedRevision) throw new SalesInvoiceConflictException();
         if (string.IsNullOrWhiteSpace(actor) || actor.Length > 450) throw new ArgumentException("Nieprawidłowy użytkownik.");
         if (string.IsNullOrWhiteSpace(snapshotJson)) throw new ArgumentException("Brak snapshotu zatwierdzanego dokumentu.");
         if (!SalesInvoiceCalculator.Supports(VatMethod)) throw new SalesInvoiceValidationException([new("vatMethod", "VatMethodNotImplemented", "Wybrana metoda VAT nie jest jeszcze obsługiwana.")]);
@@ -76,7 +80,7 @@ public sealed partial class SalesInvoice
 
     public void Unapprove(int expectedRevision, string actor, DateTimeOffset now)
     {
-        if (DocumentStatus != DocumentStatus.Approved || Revision != expectedRevision || InvoiceNumber is not null || KsefNumber is not null || FinalNumberReservationId is not null || ActiveOperationId is not null || PendingNumberReservationId is not null || HasUncertainOutcome || KsefStatus == global::xKsef.Domain.SalesInvoices.KsefStatus.Processing) throw new SalesInvoiceConflictException();
+        if (!CanUnapprove || Revision != expectedRevision) throw new SalesInvoiceConflictException();
         if (string.IsNullOrWhiteSpace(actor) || actor.Length > 450) throw new ArgumentException("Nieprawidłowy użytkownik.");
         // The repository holds the numbering lock and rejects active/unresolved reservations.
         var revision = checked(Revision + 1);
@@ -99,7 +103,7 @@ public sealed partial class SalesInvoice
 
     public void UpdateDraft(SalesInvoiceDraft draft, string actor, DateTimeOffset now, SalesInvoiceCalculator calculator)
     {
-        if (DocumentStatus != DocumentStatus.Draft) throw new SalesInvoiceConflictException();
+        if (!CanEditDraft) throw new SalesInvoiceConflictException();
         ApplyBusinessData(draft, actor, now, calculator);
     }
 

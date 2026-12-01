@@ -7,7 +7,7 @@ namespace xKsef.Application.SalesInvoices.Operations;
 
 public static class SalesInvoiceOperationHash
 {
-    public const string Version = "sales-invoice/v1";
+    public const string Version = "sales-invoice/v2";
     public static void Validate(SalesInvoiceOperationCommand command)
     {
         if (command.TenantId == Guid.Empty || command.OperationId == Guid.Empty || command.InvoiceId == Guid.Empty || !Enum.IsDefined(command.Kind)
@@ -20,11 +20,25 @@ public static class SalesInvoiceOperationHash
         return version switch
         {
             "sales-invoice/v1" => ComputeV1(command),
+            "sales-invoice/v2" => ComputeV2(command),
             _ => throw new SalesInvoiceOperationConflictException("UnsupportedHashVersion")
         };
     }
+    private static byte[] ComputeV2(SalesInvoiceOperationCommand command)
+    {
+        var revision = "";
+        var kind = (int)command.Kind;
+        if (command.Parameters is SalesInvoiceSaveApproveInput input)
+        {
+            revision = input.Revision.ToString(CultureInfo.InvariantCulture);
+            command = command with { Kind = xKsef.Domain.SalesInvoices.Operations.SalesInvoiceOperationKind.Create, Parameters = input.Data };
+        }
+        var text = "sales-invoice/v2|" + kind.ToString(CultureInfo.InvariantCulture) + "|" + revision + "|" + Convert.ToHexString(ComputeV1(command));
+        return SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text));
+    }
     private static byte[] ComputeV1(SalesInvoiceOperationCommand command)
     {
+        if ((int)command.Kind > 3) throw new SalesInvoiceOperationConflictException("UnsupportedHashVersion");
         const string version = "sales-invoice/v1";
         var parameters = SalesInvoiceOperationV1.Parameters(command.Parameters);
         var input = new Dictionary<string, object?> { ["Version"] = version, ["Kind"] = (int)command.Kind, ["InvoiceId"] = command.InvoiceId,
@@ -86,3 +100,5 @@ public static class SalesInvoiceOperationHash
         }
     }
 }
+
+public sealed record SalesInvoiceSaveApproveInput(xKsef.Domain.SalesInvoices.SalesInvoiceDraft Data, int Revision);

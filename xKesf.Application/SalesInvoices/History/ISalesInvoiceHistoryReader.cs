@@ -8,5 +8,6 @@ public sealed record SalesInvoiceHistoryEntry(Guid Id, SalesInvoiceEventKind Kin
 public interface ISalesInvoiceHistoryReader
 {
     Task<IReadOnlyList<SalesInvoiceHistoryEntry>> ListAsync(Guid tenantId, Guid invoiceId, int skip = 0, int take = 50, CancellationToken cancellationToken = default);
+    Task<string?> ReadSnapshotJsonAsync(Guid tenantId, Guid invoiceId, Guid snapshotId, CancellationToken cancellationToken = default);
     Task<SalesInvoiceHistoryImage?> ReadSnapshotAsync(Guid tenantId, Guid invoiceId, Guid snapshotId, CancellationToken cancellationToken = default);
 }

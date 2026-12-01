@@ -13,6 +13,7 @@ namespace xKsef.Infrastructure.Persistence;
 
 public sealed partial class AppDbContext : IdentityDbContext<ApplicationUser>
 {
+    internal bool InvoiceTransactionDiscarded { get; set; }
     public AppDbContext(DbContextOptions<AppDbContext> options): base(options)
     {
     }

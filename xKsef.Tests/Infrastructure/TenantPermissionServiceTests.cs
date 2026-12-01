@@ -15,10 +15,15 @@ public sealed class TenantPermissionServiceTests
     [InlineData("Admin", "Unknown", false)]
     public async Task PermissionRequiresExplicitRoleGrantInTheSelectedTenant(string role, string permission, bool expected)
     {
-        var tenant = Guid.NewGuid(); var access = new Access(tenant, role); var service = new TenantPermissionService(access);
+        var tenant = Guid.NewGuid(); var access = new Access(tenant, role); var service = new TenantPermissionService(access, new Overrides());
         Assert.Equal(expected, await service.HasPermissionAsync("user", tenant, permission));
         Assert.False(await service.HasPermissionAsync("user", Guid.NewGuid(), permission));
         Assert.False(await service.HasPermissionAsync("other", tenant, permission));
+    }
+    private sealed class Overrides : ITenantPermissionOverrideReader
+    {
+        public Task<IReadOnlyDictionary<string, xKsef.Domain.Tenants.TenantPermissionOverrideValue>> ReadAsync(string userId, Guid tenantId, CancellationToken cancellationToken)
+            => Task.FromResult<IReadOnlyDictionary<string, xKsef.Domain.Tenants.TenantPermissionOverrideValue>>(new Dictionary<string, xKsef.Domain.Tenants.TenantPermissionOverrideValue>());
     }
     private sealed class Access(Guid tenant, string role) : ITenantAccessService
     {

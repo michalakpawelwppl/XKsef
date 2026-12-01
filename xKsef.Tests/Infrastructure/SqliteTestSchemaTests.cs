@@ -1,4 +1,5 @@
 using System.Data;
+using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -27,11 +28,31 @@ public sealed class SqliteTestSchemaTests
         foreach (var table in model.Tables)
             foreach (var check in table.CheckConstraints)
             {
-                Assert.Contains(Assert.IsType<string>(check.Name), tables[table.Name]); Assert.Contains(check.Sql, tables[table.Name]);
+                Assert.Contains(Assert.IsType<string>(check.Name), tables[table.Name]); Assert.Contains(SqliteTestSchema.AdaptCheckSql(check.Sql), tables[table.Name]);
             }
         await using var pragma = connection.CreateCommand(); pragma.CommandText = "PRAGMA foreign_keys"; Assert.Equal(1L, await pragma.ExecuteScalarAsync());
         Assert.Equal("{\"Version\":1}", await EvaluateDefaultAsync(connection, "SalesInvoices", "Fa3"));
         Assert.Equal("{}", await EvaluateDefaultAsync(connection, "SalesInvoiceLines", "Annex15"));
+    }
+
+    [Theory]
+    [InlineData("{}", null)]
+    [InlineData("{\"Version\":1}", "1")]
+    [InlineData("{\"Version\":\"1\"}", "1")]
+    [InlineData("{\"Version\":null}", null)]
+    [InlineData("{\"Version\":{}}", null)]
+    public async Task HistoryJsonScalarsRetainChecksAndRejectInvalidGuidConversions(string json, string? expected)
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:"); await connection.OpenAsync();
+        await using var context = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection).Options);
+        await SqliteTestSchema.CreateAsync(context, connection);
+        await using var command = connection.CreateCommand(); command.CommandText = "SELECT JSON_VALUE($json,'$.Version')"; command.Parameters.AddWithValue("$json", json);
+        var actual = await command.ExecuteScalarAsync(); if (expected is null) Assert.IsType<DBNull>(actual); else Assert.Equal(expected, actual);
+        command.Parameters.Clear(); command.CommandText = "CREATE TABLE HistoryFixtureProbe (Id TEXT NOT NULL, Json TEXT NOT NULL, CHECK (ISJSON(Json)=1 AND JSON_VALUE(Json,'$.Version')='1' AND TRY_CONVERT('uniqueidentifier',JSON_VALUE(Json,'$.Id')) IS NOT NULL AND TRY_CONVERT('uniqueidentifier',JSON_VALUE(Json,'$.Id'))=Id))";
+        await command.ExecuteNonQueryAsync(); var id = Guid.NewGuid(); command.CommandText = "INSERT INTO HistoryFixtureProbe(Id,Json) VALUES($id,$json)"; command.Parameters.AddWithValue("$id", id);
+        command.Parameters.AddWithValue("$json", JsonSerializer.Serialize(new { Version = 1, Id = id })); Assert.Equal(1, await command.ExecuteNonQueryAsync());
+        command.Parameters["$json"].Value = "{\"Version\":1,\"Id\":\"invalid\"}";
+        Assert.Equal(19, (await Assert.ThrowsAsync<SqliteException>(() => command.ExecuteNonQueryAsync())).SqliteErrorCode);
     }
 
     [Theory]

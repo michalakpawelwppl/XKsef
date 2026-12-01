@@ -44,10 +44,10 @@ public sealed class SalesInvoiceOperationExecutor(AppDbContext db, ISalesInvoice
             operation = new(command.TenantId, command.OperationId, command.InvoiceId, command.Kind, command.InitiatorId, name, SalesInvoiceOperationHash.Version, hash, clock.GetUtcNow());
             await transaction.CreateSavepointAsync("BeforeInvoiceOperation", cancellationToken);
             db.LocalSalesInvoiceOperation = (command.TenantId, command.InvoiceId, command.OperationId);
-            SalesInvoiceOperationEffect effect; bool failed = false;
+            SalesInvoiceOperationEffect effect; bool failed = false; IReadOnlyList<InvoiceValidationIssue>? validationIssues = null;
             try
             {
-                if (command.Kind == SalesInvoiceOperationKind.Create && await db.Set<xKsef.Domain.SalesInvoices.History.SalesInvoiceIdentity>().AnyAsync(x => x.TenantId == command.TenantId && x.InvoiceId == command.InvoiceId, cancellationToken))
+                if (command.Kind is SalesInvoiceOperationKind.Create or SalesInvoiceOperationKind.CreateAndApprove && await db.Set<xKsef.Domain.SalesInvoices.History.SalesInvoiceIdentity>().AnyAsync(x => x.TenantId == command.TenantId && x.InvoiceId == command.InvoiceId, cancellationToken))
                     throw new SalesInvoiceConflictException(); // A deleted identity cannot be reused by a new create either.
                 effect = await action(cancellationToken);
             }
@@ -55,17 +55,18 @@ public sealed class SalesInvoiceOperationExecutor(AppDbContext db, ISalesInvoice
             {
                 await transaction.RollbackToSavepointAsync("BeforeInvoiceOperation", cancellationToken); db.ChangeTracker.Clear();
                 failed = true; effect = new(BusinessFailure(exception)!);
+                validationIssues = (exception as SalesInvoiceValidationException)?.Issues;
             }
             var invoice = await invoices.GetAsync(command.TenantId, command.InvoiceId, false, cancellationToken);
             operation.Record(invoice, effect.ReservationId, effect.Complete, effect.Code, clock.GetUtcNow(), failed);
             db.Set<SalesInvoiceOperation>().Add(operation); await db.SaveChangesAsync(cancellationToken);
-            var result = await ReadAsync(operation, false, cancellationToken);
+            var result = (await ReadAsync(operation, false, cancellationToken)) with { ValidationIssues = validationIssues };
             await authorize(cancellationToken);
             await transaction.CommitAsync(cancellationToken); return result;
         }
         catch (DbUpdateConcurrencyException) { throw new SalesInvoiceOperationConflictException("ConcurrencyConflict"); }
         catch (Exception exception) when (IsSqlConcurrencyFailure(exception)) { throw new SalesInvoiceOperationConflictException("ConcurrencyConflict", exception); }
-        finally { db.LocalSalesInvoiceOperation = null; db.ChangeTracker.Clear(); }
+        finally { db.LocalSalesInvoiceOperation = null; if (!db.InvoiceTransactionDiscarded) db.ChangeTracker.Clear(); }
     }
 
     private async Task<SalesInvoiceOperationResult> ReadAsync(SalesInvoiceOperation operation, bool replayed, CancellationToken cancellationToken)

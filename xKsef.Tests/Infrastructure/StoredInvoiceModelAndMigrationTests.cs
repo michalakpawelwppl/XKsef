@@ -128,7 +128,7 @@ public sealed class StoredInvoiceModelAndMigrationTests
             "20261119181911_AddContractorsCatalog", "20261121100931_ExpandContractorsCatalog", "20261121120514_AddGusCallPermits",
             "20261127075952_AddSalesInvoiceDrafts", "20261127195022_AddSalesInvoiceApprovals", "20261127200653_AddInvoiceNumberSeries",
             "20261127203409_AddInvoiceNumberReservations", "20261128084146_AddBasicSalesInvoiceFa3Data", "20261128091012_AddFourVatCalculationMethods",
-            "20261128094943_EnableSalesInvoiceApprovalSnapshotV2", "20261128151346_SimplifySalesInvoiceApprovalSnapshots", "20261128162009_AddSalesInvoiceSettlement"
+            "20261128094943_EnableSalesInvoiceApprovalSnapshotV2", "20261128151346_SimplifySalesInvoiceApprovalSnapshots", "20261128162009_AddSalesInvoiceSettlement", "20261129194143_AlignSalesInvoiceState", "20261129194904_AddSalesInvoiceBusinessHistory", "20261130064905_AddSalesInvoiceOperations", "20261201063612_AddSalesInvoicePermissionsAndCommands"
         }, migrations);
         var current = context.GetService<IDesignTimeModel>().Model;
         var operations = context.GetService<IMigrationsModelDiffer>().GetDifferences(null, current.GetRelationalModel());
@@ -138,7 +138,7 @@ public sealed class StoredInvoiceModelAndMigrationTests
             "BrowserSessions", "Contractors", "ContractorsData", "GusCallPermits", "InvoiceNumberCounters", "InvoiceNumberReservations", "InvoiceNumberSeries",
             "InvoiceNumberSeriesDefaults", "InvoiceNumberSeriesHistory", "KsefAuthenticationContexts", "KsefCredentials", "SalesInvoiceApprovals", "SalesInvoiceDetails",
             "SalesInvoiceExchangeRates", "SalesInvoiceLines", "SalesInvoiceParticipants", "SalesInvoiceParties", "SalesInvoiceReferences", "SalesInvoiceTaxSummaries",
-            "SalesInvoices", "TaxEntities", "Tenants", "UserTenants", "invoices"
+            "SalesInvoices", "SalesInvoiceIdentities", "SalesInvoiceBusinessEvents", "SalesInvoiceHistorySnapshots", "SalesInvoiceOperations", "TenantPermissionOverrides", "TaxEntities", "Tenants", "UserTenants", "invoices"
         }.OrderBy(name => name, StringComparer.Ordinal), operations.OfType<CreateTableOperation>().Select(table => table.Name).OrderBy(name => name, StringComparer.Ordinal));
         Assert.All(operations, operation => Assert.True(operation is CreateTableOperation or CreateIndexOperation or EnsureSchemaOperation or AddForeignKeyOperation));
         // Number reservations introduce cyclic relationships. EF emits their FKs after the tables exist.

@@ -13,7 +13,7 @@ public sealed class SalesInvoiceOperationConfiguration : IEntityTypeConfiguratio
     {
         builder.ToTable("SalesInvoiceOperations", table =>
         {
-            table.HasCheckConstraint("CK_SalesInvoiceOperations_Kind", "[Kind] BETWEEN 0 AND 3");
+            table.HasCheckConstraint("CK_SalesInvoiceOperations_Kind", "[Kind] BETWEEN 0 AND 5");
             table.HasCheckConstraint("CK_SalesInvoiceOperations_ResultKsefStatus", "[ResultKsefStatus] IS NULL OR [ResultKsefStatus] BETWEEN 0 AND 5");
             table.HasCheckConstraint("CK_SalesInvoiceOperations_ResultIssueMode", "[ResultIssueMode] IS NULL OR [ResultIssueMode] BETWEEN 0 AND 5");
             table.HasCheckConstraint("CK_SalesInvoiceOperations_Status", "([Status]=0 AND [CompletedAt] IS NULL) OR ([Status] IN (1,2) AND [CompletedAt] IS NOT NULL AND [CompletedAt]>=[CreatedAt])");

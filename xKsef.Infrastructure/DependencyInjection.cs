@@ -109,6 +109,8 @@ public static class DependencyInjection
         services.AddSingleton<xKsef.Domain.SalesInvoices.Calculation.SalesInvoiceCalculator>();
         services.AddSingleton<xKsef.Application.SalesInvoices.SalesInvoiceIssuanceValidator>();
         services.AddScoped<xKsef.Application.SalesInvoices.ISalesInvoiceRepository, SalesInvoiceRepository>();
+        services.AddScoped<xKsef.Application.SalesInvoices.ISalesInvoiceReadRepository, SalesInvoiceReadRepository>();
+        services.AddScoped<xKsef.Application.SalesInvoices.SalesInvoiceReadService>();
         services.AddScoped<xKsef.Application.SalesInvoices.ISalesInvoiceService, xKsef.Application.SalesInvoices.SalesInvoiceService>();
         services.AddScoped<xKsef.Application.SalesInvoices.Operations.ISalesInvoiceOperationExecutor, SalesInvoiceOperationExecutor>();
         services.AddScoped<xKsef.Application.SalesInvoices.Operations.ISalesInvoiceOperations, xKsef.Application.SalesInvoices.Operations.SalesInvoiceOperations>();
@@ -122,6 +124,8 @@ public static class DependencyInjection
         services.AddScoped<ITenantUsersService, TenantUsersService>();
         services.AddScoped<ITenantAccessService, TenantAccessService>();
         services.AddScoped<ITenantPermissionService, TenantPermissionService>();
+        services.AddScoped<ITenantPermissionOverrideReader, TenantPermissionOverrideReader>();
+        services.AddScoped<ITenantPermissionAdministrationService, TenantPermissionAdministrationService>();
         services.AddScoped<xKsef.Application.InvoiceNumbering.IInvoiceNumberSeriesRepository, InvoiceNumberSeriesRepository>();
         services.AddScoped<xKsef.Application.InvoiceNumbering.IInvoiceNumberSeriesService, xKsef.Application.InvoiceNumbering.InvoiceNumberSeriesService>();
         services.AddScoped<xKsef.Application.InvoiceNumbering.IInvoiceNumberingRepository, InvoiceNumberingRepository>();

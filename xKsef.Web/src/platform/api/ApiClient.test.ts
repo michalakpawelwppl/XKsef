@@ -9,6 +9,13 @@ function setup(fetcher: Fetch) { const context = new RequestContext(); context.s
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; }
 
 describe('API transport and CSRF', () => {
+  it.each([400, 409])('handles shared tenant ProblemDetails HTTP %s without retry or diagnostics disclosure', async status => {
+    let calls = 0;
+    const { api } = setup(async () => { calls++; return json({ status, title: 'Request failed', code: status === 400 ? 'InvalidTenantHeader' : 'ConcurrencyConflict', traceId: 'test', detail: 'SYNTHETIC_DETAIL' }, status, { 'Content-Type': 'application/problem+json' }); });
+    await expect(api.request('/api/sales-invoices', { scope: 'tenant' })).rejects.toMatchObject({ status });
+    try { await api.request('/api/sales-invoices', { scope: 'tenant' }); } catch (error) { expect((error as Error).message).not.toContain('SYNTHETIC_DETAIL'); }
+    expect(calls).toBe(2);
+  });
   it('uses same-origin cookies and captures the tenant, without Authorization', async () => {
     const fetch = vi.fn<Fetch>(async () => json({ ok: true })); const { api } = setup(fetch);
     await api.request('/api/data', { scope: 'tenant' });

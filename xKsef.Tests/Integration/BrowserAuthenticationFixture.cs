@@ -45,6 +45,8 @@ public sealed partial class BrowserAuthenticationTests
         public string KeyPath { get; } = Path.Combine(Path.GetTempPath(), "xksef-browser-tests-" + Guid.NewGuid().ToString("N"));
         public BrowserTestClock Clock { get; } = new(); public BrowserRequestGate Gate { get; } = new(); public StoreFailure Failure { get; } = new();
         public InvoiceReadSqlInterceptor InvoiceSql { get; } = new();
+        public BrowserExceptionProbe Exceptions { get; } = new();
+        public SalesInvoiceSqlProbe SalesSql { get; } = new();
         public DocumentPdfGenerator Pdf { get; } = new();
         public SecurityGusClient Gus { get; } = new();
         public IHost Host { get; private set; } = null!; public HttpClient Client { get; private set; } = null!;
@@ -78,7 +80,7 @@ public sealed partial class BrowserAuthenticationTests
                 .ConfigureServices((context, services) =>
                 {
                     services.AddSingleton(Configuration); services.AddDatabaseInfrastructure(Configuration);
-                    services.AddDbContext<AppDbContext>(options => options.AddInterceptors(Failure, InvoiceSql));
+                    services.AddDbContext<AppDbContext>(options => options.AddInterceptors(Failure, InvoiceSql, SalesSql));
                     // Query uses the real SQL query service; all legacy/KSeF invoice operations fail immediately.
                     services.AddScoped<IInvoiceService, UnexpectedInvoiceService>();
                     services.AddSingleton<IInvoicePdfGenerator>(Pdf);
@@ -90,17 +92,19 @@ public sealed partial class BrowserAuthenticationTests
                         Gus.ContextAccessor = provider.GetRequiredService<Microsoft.AspNetCore.Http.IHttpContextAccessor>();
                         return Gus;
                     });
-                    services.AddControllers().AddApplicationPart(typeof(AuthController).Assembly).AddApplicationPart(typeof(BrowserTestController).Assembly);
+                    services.AddControllers().AddSalesInvoiceApi().AddApplicationPart(typeof(AuthController).Assembly).AddApplicationPart(typeof(BrowserTestController).Assembly);
+                    services.AddOpenApi(options => options.AddSchemaTransformer<SalesInvoiceEnumSchemaTransformer>());
                     services.AddScoped<TenantAuthorizationFilter>(); services.AddScoped<CredentialManagementAuthorizationFilter>(); services.AddApplicationOperatorAuthorization();
                     services.AddApiAuthentication(Configuration, context.HostingEnvironment);
                     services.AddRegistrationRateLimiting();
                     services.AddRateLimiter(options => { options.RejectionStatusCode = 429; options.AddFixedWindowLimiter("login", limiter => { limiter.PermitLimit = 5; limiter.Window = TimeSpan.FromMinutes(1); limiter.QueueLimit = 0; }); });
+                    services.AddSingleton<Microsoft.AspNetCore.Diagnostics.IExceptionHandler>(Exceptions);
                     services.AddExceptionHandler<BrowserSessionExceptionHandler>(); services.AddExceptionHandler<GusExceptionHandler>(); services.AddExceptionHandler<SalesInvoiceExceptionHandler>(); services.AddExceptionHandler<InvoiceNumberSeriesExceptionHandler>(); services.AddProblemDetails();
                     services.AddHttpClient("CredentialService").ConfigurePrimaryHttpMessageHandler(() => new RejectExternalCalls());
                     services.AddScoped<ICredentialServiceClient, CredentialServiceClient>();
                 }).Configure(app =>
                 {
-                    app.UseExceptionHandler(); app.UseRouting(); app.UseRateLimiter(); app.UseAuthentication(); app.UseAuthorization(); app.UseEndpoints(endpoints => endpoints.MapControllers());
+                    app.UseExceptionHandler(); app.UseRouting(); app.UseRateLimiter(); app.UseAuthentication(); app.UseAuthorization(); app.UseEndpoints(endpoints => { endpoints.MapControllers(); endpoints.MapOpenApi(); });
                 })).StartAsync();
             Client = Host.GetTestClient(); Client.BaseAddress = new Uri("https://localhost");
         }
@@ -166,6 +170,15 @@ public sealed partial class BrowserAuthenticationTests
             }
         }
     }
+    private sealed class BrowserExceptionProbe : Microsoft.AspNetCore.Diagnostics.IExceptionHandler
+    {
+        private readonly System.Collections.Concurrent.ConcurrentQueue<Exception> _exceptions = new();
+        public IReadOnlyCollection<Exception> Captured => _exceptions.ToArray();
+        public string Diagnostics => string.Join(Environment.NewLine, _exceptions.SelectMany(Chain).Select(x => $"{x.GetType().Name}: {(x is SqlException sql ? sql.Number.ToString() : "")} {x.StackTrace}"));
+        private static IEnumerable<Exception> Chain(Exception error) { for (Exception? current = error; current is not null; current = current.InnerException) yield return current; }
+        public ValueTask<bool> TryHandleAsync(Microsoft.AspNetCore.Http.HttpContext context, Exception exception, CancellationToken cancellationToken)
+        { _exceptions.Enqueue(exception); return ValueTask.FromResult(false); }
+    }
     private sealed class Browser(Fixture fixture)
     {
         private readonly Dictionary<string, string> _cookies = new(); public string? Token { get; set; }
@@ -182,6 +195,13 @@ public sealed partial class BrowserAuthenticationTests
         }
         public async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body = null, string? authorization = null, Guid? tenantId = null)
         {
+            if (method == HttpMethod.Post && path == "/api/sales-invoices" && body is xKsef.Contracts.SalesInvoices.SalesInvoiceDraftDto data)
+                body = new xKsef.Contracts.SalesInvoices.CreateSalesInvoiceRequest(Guid.NewGuid(), Guid.NewGuid(), data);
+            if (method == HttpMethod.Post && path == "/api/sales-invoices" && body is JsonElement raw && raw.ValueKind == JsonValueKind.Object
+                && !raw.TryGetProperty("invoiceId", out _) && !raw.TryGetProperty("InvoiceId", out _))
+                body = new { InvoiceId = Guid.NewGuid(), OperationId = Guid.NewGuid(), Data = raw };
+            if (method == HttpMethod.Post && body is xKsef.Contracts.SalesInvoices.ApproveSalesInvoiceRequest command && command.OperationId == Guid.Empty)
+                body = command with { OperationId = Guid.NewGuid() };
             using var request = new HttpRequestMessage(method, path);
             if (body is not null) request.Content = JsonContent.Create(body);
             if (_cookies.Count > 0) request.Headers.TryAddWithoutValidation("Cookie", string.Join("; ", _cookies.Select(pair => pair.Key + "=" + pair.Value)));

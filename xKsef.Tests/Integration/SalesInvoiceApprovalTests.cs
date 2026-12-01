@@ -35,11 +35,11 @@ public sealed partial class BrowserAuthenticationTests
     {
         await using var f = await Fixture.CreateAsync(); var (tenant, browser, created) = await ApprovalScenarioAsync(f);
         using var before = await browser.SendAsync(HttpMethod.Get, $"/api/sales-invoices/{created.Id}", tenantId: tenant);
-        var source = (await before.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var source = (await ReadSalesDocumentAsync(before.Content))!;
         f.Clock.Advance(TimeSpan.FromMinutes(2)); var expectedTime = f.Clock.GetUtcNow();
         using var response = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{created.Id}/approve", new ApproveSalesInvoiceRequest(created.Version, created.Revision), tenantId: tenant);
         Assert.True(response.StatusCode == HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
-        var approved = (await response.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var approved = (await ReadSalesDocumentAsync(response.Content))!;
         Assert.Equal((int)DocumentStatus.Approved, approved.DocumentStatus); Assert.Equal(created.Revision + 1, approved.Revision); Assert.NotEqual(created.Version, approved.Version);
         Assert.NotNull(approved.Approval); Assert.Equal(f.UserId, approved.Approval.ApprovedBy); Assert.Equal(expectedTime, approved.Approval.ApprovedAt);
         Assert.Equal(created.Revision, approved.Approval.SourceRevision); Assert.Equal(approved.Revision, approved.Approval.ApprovedRevision);
@@ -59,7 +59,7 @@ public sealed partial class BrowserAuthenticationTests
         using var recalc = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{created.Id}/recalculate", new RecalculateSalesInvoiceRequest(approved.Version), tenantId: tenant);
         Assert.Equal(HttpStatusCode.Conflict, recalc.StatusCode);
         using var read = await browser.SendAsync(HttpMethod.Get, $"/api/sales-invoices/{created.Id}", tenantId: tenant);
-        Assert.Equal(JsonSerializer.Serialize(approved), JsonSerializer.Serialize((await read.Content.ReadFromJsonAsync<SalesInvoiceDto>())!));
+        Assert.Equal(JsonSerializer.Serialize(approved), JsonSerializer.Serialize((await ReadSalesDocumentAsync(read.Content))!));
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed partial class BrowserAuthenticationTests
         await using var f = await Fixture.CreateAsync(); var (tenant, browser, created) = await ApprovalScenarioAsync(f, admin: false);
         var path = $"/api/sales-invoices/{created.Id}/approve"; var body = new ApproveSalesInvoiceRequest(created.Version, created.Revision);
         using var denied = await browser.SendAsync(HttpMethod.Post, path, body, tenantId: tenant);
-        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode); Assert.Contains("SalesInvoices.Issue", await denied.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode); Assert.Contains("SalesInvoices.Approve", await denied.Content.ReadAsStringAsync());
         using (var scope = f.Scope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -86,10 +86,10 @@ public sealed partial class BrowserAuthenticationTests
     {
         await using var f = await Fixture.CreateAsync(); var (tenant, browser, created) = await ApprovalScenarioAsync(f, complete: false);
         using var response = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{created.Id}/approve", new ApproveSalesInvoiceRequest(created.Version, created.Revision), tenantId: tenant);
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         using var errors = JsonDocument.Parse(await response.Content.ReadAsStringAsync()); Assert.True(errors.RootElement.GetProperty("issues").GetArrayLength() > 1);
         using var read = await browser.SendAsync(HttpMethod.Get, $"/api/sales-invoices/{created.Id}", tenantId: tenant);
-        var actual = (await read.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var actual = (await ReadSalesDocumentAsync(read.Content))!;
         Assert.Equal(created.Version, actual.Version); Assert.Equal(created.Revision, actual.Revision); Assert.Equal(0, actual.DocumentStatus); Assert.Null(actual.Approval);
     }
 
@@ -145,7 +145,7 @@ public sealed partial class BrowserAuthenticationTests
         finally { gate.Release.TrySetResult(); }
         await Assert.ThrowsAsync<SalesInvoiceConflictException>(() => delayed);
         using var check = f.Scope(); var db = check.ServiceProvider.GetRequiredService<AppDbContext>();
-        var actual = (await check.ServiceProvider.GetRequiredService<ISalesInvoiceService>().GetAsync(tenant, created.Id))!;
+        var actual = (await check.ServiceProvider.GetRequiredService<ISalesInvoiceService>().GetAsync(tenant, created.Id, f.UserId))!;
         Assert.Equal(approvalWins ? DocumentStatus.Approved : DocumentStatus.Draft, actual.DocumentStatus);
         Assert.Equal(approvalWins ? created.Draft.Notes : "Edycja", actual.Notes);
         Assert.Equal(approvalWins ? 1 : 0, await db.Set<SalesInvoiceApproval>().CountAsync(x => x.TenantId == tenant));
@@ -199,11 +199,14 @@ public sealed partial class BrowserAuthenticationTests
     {
         public TaskCompletionSource Arrived { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public Task<SalesInvoice> UnapproveAsync(Guid tenantId, Guid id, byte[] expectedVersion, int expectedRevision, string actor, DateTimeOffset now, CancellationToken cancellationToken) => repository.UnapproveAsync(tenantId, id, expectedVersion, expectedRevision, actor, now, cancellationToken);
+        public Task<SalesInvoice> UnapproveAsync(Guid tenantId, Guid id, byte[] expectedVersion, int expectedRevision, string actor, DateTimeOffset now, CancellationToken cancellationToken, Func<CancellationToken, Task>? authorize = null) => repository.UnapproveAsync(tenantId, id, expectedVersion, expectedRevision, actor, now, cancellationToken, authorize);
         public Task<SalesInvoice?> GetAsync(Guid tenantId, Guid id, bool tracking, CancellationToken cancellationToken) => repository.GetAsync(tenantId, id, tracking, cancellationToken);
-        public async Task SaveAsync(SalesInvoice invoice, byte[] expectedVersion, CancellationToken cancellationToken)
-        { Arrived.TrySetResult(); await Release.Task.WaitAsync(TimeSpan.FromSeconds(20), cancellationToken); await repository.SaveAsync(invoice, expectedVersion, cancellationToken); }
-        public Task AddAsync(SalesInvoice invoice, CancellationToken cancellationToken) => repository.AddAsync(invoice, cancellationToken);
+        public async Task SaveAsync(SalesInvoice invoice, byte[] expectedVersion, CancellationToken cancellationToken, Func<CancellationToken, Task>? authorize = null)
+        { Arrived.TrySetResult(); await Release.Task.WaitAsync(TimeSpan.FromSeconds(20), cancellationToken); await repository.SaveAsync(invoice, expectedVersion, cancellationToken, authorize); }
+        public Task<SalesInvoiceListPage> ListAsync(Guid tenantId, SalesInvoiceListQuery query, CancellationToken cancellationToken) => repository.ListAsync(tenantId, query, cancellationToken);
+        public Task<bool> HasForeignIdsAsync(Guid tenantId, Guid? invoiceId, IReadOnlyCollection<Guid> lines, IReadOnlyCollection<Guid> participants, CancellationToken cancellationToken) => repository.HasForeignIdsAsync(tenantId, invoiceId, lines, participants, cancellationToken);
+        public Task DeleteAsync(Guid tenantId, Guid id, byte[] expectedVersion, CancellationToken cancellationToken, Func<CancellationToken, Task>? authorize = null) => repository.DeleteAsync(tenantId, id, expectedVersion, cancellationToken, authorize);
+        public Task AddAsync(SalesInvoice invoice, CancellationToken cancellationToken, Func<CancellationToken, Task>? authorize = null) => repository.AddAsync(invoice, cancellationToken, authorize);
         public Task<SalesInvoiceListPage> ListDraftsAsync(Guid tenantId, int page, int pageSize, CancellationToken cancellationToken) => repository.ListDraftsAsync(tenantId, page, pageSize, cancellationToken);
     }
 }

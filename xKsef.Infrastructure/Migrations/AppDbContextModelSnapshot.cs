@@ -994,11 +994,13 @@ namespace xKsef.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("CK_SalesInvoiceOperations_CompletedResult", "[Status]<>1 OR [ResultInvoiceId] IS NOT NULL");
 
-                            t.HasCheckConstraint("CK_SalesInvoiceOperations_Kind", "[Kind] BETWEEN 0 AND 3");
-                            t.HasCheckConstraint("CK_SalesInvoiceOperations_ResultKsefStatus", "[ResultKsefStatus] IS NULL OR [ResultKsefStatus] BETWEEN 0 AND 5");
-                            t.HasCheckConstraint("CK_SalesInvoiceOperations_ResultIssueMode", "[ResultIssueMode] IS NULL OR [ResultIssueMode] BETWEEN 0 AND 5");
+                            t.HasCheckConstraint("CK_SalesInvoiceOperations_Kind", "[Kind] BETWEEN 0 AND 5");
 
                             t.HasCheckConstraint("CK_SalesInvoiceOperations_Result", "([ResultInvoiceId] IS NULL AND [ResultRevision] IS NULL AND [ResultVersion] IS NULL AND [ResultDocumentStatus] IS NULL AND [ResultKsefStatus] IS NULL AND [ResultIssueMode] IS NULL AND [ResultInvoiceNumber] IS NULL AND [ResultKsefNumber] IS NULL) OR ([ResultInvoiceId] IS NOT NULL AND [ResultInvoiceId]=[InvoiceId] AND [ResultRevision] IS NOT NULL AND [ResultRevision]>0 AND [ResultVersion] IS NOT NULL AND [ResultDocumentStatus] IS NOT NULL AND [ResultDocumentStatus] BETWEEN 0 AND 3)");
+
+                            t.HasCheckConstraint("CK_SalesInvoiceOperations_ResultIssueMode", "[ResultIssueMode] IS NULL OR [ResultIssueMode] BETWEEN 0 AND 5");
+
+                            t.HasCheckConstraint("CK_SalesInvoiceOperations_ResultKsefStatus", "[ResultKsefStatus] IS NULL OR [ResultKsefStatus] BETWEEN 0 AND 5");
 
                             t.HasCheckConstraint("CK_SalesInvoiceOperations_Status", "([Status]=0 AND [CompletedAt] IS NULL) OR ([Status] IN (1,2) AND [CompletedAt] IS NOT NULL AND [CompletedAt]>=[CreatedAt])");
                         });
@@ -1748,6 +1750,46 @@ namespace xKsef.Infrastructure.Migrations
                     b.ToTable("Tenants", (string)null);
                 });
 
+            modelBuilder.Entity("xKsef.Domain.Tenants.TenantPermissionOverride", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Permission")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("Value")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "TenantId", "Permission");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("UserId", "TenantId", "Permission"), false);
+
+                    b.ToTable("TenantPermissionOverrides", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TenantPermissionOverrides_Value", "[Value] IN (0,1,2)");
+                        });
+                });
+
             modelBuilder.Entity("xKsef.Domain.Tenants.UserTenant", b =>
                 {
                     b.Property<string>("UserId")
@@ -2396,6 +2438,15 @@ namespace xKsef.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("TaxEntity");
+                });
+
+            modelBuilder.Entity("xKsef.Domain.Tenants.TenantPermissionOverride", b =>
+                {
+                    b.HasOne("xKsef.Domain.Tenants.UserTenant", null)
+                        .WithMany()
+                        .HasForeignKey("UserId", "TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("xKsef.Domain.Tenants.UserTenant", b =>

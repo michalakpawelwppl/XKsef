@@ -34,7 +34,10 @@ public sealed class TenantAuthorizationFilter : IAsyncAuthorizationFilter
 
         if (!Guid.TryParse(tenantHeader, out var tenantId) || tenantId == Guid.Empty)
         {
-            context.Result = new BadRequestObjectResult("Brak lub nieprawidłowy nagłówek X-Tenant-Id.");
+            var problem = new ProblemDetails { Status = 400, Title = "Brak lub nieprawidłowy nagłówek X-Tenant-Id." };
+            problem.Extensions["code"] = "InvalidTenantHeader";
+            problem.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+            context.Result = new BadRequestObjectResult(problem) { ContentTypes = { "application/problem+json" } };
             return;
         }
 

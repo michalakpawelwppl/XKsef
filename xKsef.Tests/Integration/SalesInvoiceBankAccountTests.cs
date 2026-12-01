@@ -23,20 +23,20 @@ public sealed partial class BrowserAuthenticationTests
         Assert.Equal(factors, created.Draft.Details.FactorBankAccounts);
         await f.RestartAsync();
         using var get = await browser.SendAsync(HttpMethod.Get, $"/api/sales-invoices/{created.Id}", tenantId: tenant);
-        var stored = (await get.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var stored = (await ReadSalesDocumentAsync(get.Content))!;
         Assert.Equal(seller, Assert.Single(stored.Draft.Details.BankAccounts)); Assert.Equal(factors, stored.Draft.Details.FactorBankAccounts);
 
         var changed = stored.Draft with { Details = stored.Draft.Details with { BankAccounts = [seller with { BankOwnAccountType = 3 }], FactorBankAccounts = factors.Reverse().ToArray() } };
         using var update = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{created.Id}", new UpdateSalesInvoiceRequest(stored.Version, changed), tenantId: tenant);
-        Assert.Equal(HttpStatusCode.OK, update.StatusCode); var current = (await update.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        Assert.Equal(HttpStatusCode.OK, update.StatusCode); var current = (await ReadSalesDocumentAsync(update.Content))!;
         Assert.Equal(stored.Revision + 1, current.Revision); Assert.NotEqual(stored.Version, current.Version); Assert.Equal(stored.Totals, current.Totals);
         using var stale = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{created.Id}", new UpdateSalesInvoiceRequest(stored.Version, stored.Draft), tenantId: tenant);
         Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
         using var confirm = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{created.Id}", new UpdateSalesInvoiceRequest(current.Version,
             current.Draft with { Fa3 = current.Draft.Fa3 with { Qualifications = SalesInvoiceSnapshotTestData.ConfirmedQualificationsDto() } }), tenantId: tenant);
-        Assert.Equal(HttpStatusCode.OK, confirm.StatusCode); current = (await confirm.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        Assert.Equal(HttpStatusCode.OK, confirm.StatusCode); current = (await ReadSalesDocumentAsync(confirm.Content))!;
         using var approval = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{created.Id}/approve", new ApproveSalesInvoiceRequest(current.Version, current.Revision), tenantId: tenant);
-        Assert.True(approval.IsSuccessStatusCode, await approval.Content.ReadAsStringAsync()); var approved = (await approval.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        Assert.True(approval.IsSuccessStatusCode, await approval.Content.ReadAsStringAsync()); var approved = (await ReadSalesDocumentAsync(approval.Content))!;
         string json;
         using (var scope = f.Scope())
         {
@@ -72,7 +72,7 @@ public sealed partial class BrowserAuthenticationTests
         using var denied = await browser.SendAsync(HttpMethod.Get, path, tenantId: foreign); Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
         using var anonymous = await f.Browser().SendAsync(HttpMethod.Get, path, tenantId: tenant); Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
         using var clear = await browser.SendAsync(HttpMethod.Put, path, new UpdateSalesInvoiceRequest(created.Version, created.Draft with { Details = new() }), tenantId: tenant);
-        Assert.Equal(HttpStatusCode.OK, clear.StatusCode); var empty = (await clear.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        Assert.Equal(HttpStatusCode.OK, clear.StatusCode); var empty = (await ReadSalesDocumentAsync(clear.Content))!;
         Assert.Empty(empty.Draft.Details.BankAccounts); Assert.Empty(empty.Draft.Details.FactorBankAccounts);
     }
 
@@ -92,7 +92,7 @@ public sealed partial class BrowserAuthenticationTests
         using var response = await browser.SendAsync(HttpMethod.Put, path, new UpdateSalesInvoiceRequest(created.Version,
             created.Draft with { Details = created.Draft.Details with { FactorBankAccounts = factors } }), tenantId: tenant);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        using var get = await browser.SendAsync(HttpMethod.Get, path, tenantId: tenant); var unchanged = (await get.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        using var get = await browser.SendAsync(HttpMethod.Get, path, tenantId: tenant); var unchanged = (await ReadSalesDocumentAsync(get.Content))!;
         Assert.Equal(created.Revision, unchanged.Revision); Assert.Equal(created.Version, unchanged.Version);
         Assert.Equal(created.Draft.Details.BankAccounts, unchanged.Draft.Details.BankAccounts); Assert.Empty(unchanged.Draft.Details.FactorBankAccounts);
     }

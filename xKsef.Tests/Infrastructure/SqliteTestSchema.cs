@@ -19,14 +19,40 @@ internal static class SqliteTestSchema
         connection.CreateFunction<byte[]?, int?>("DATALENGTH", value => value?.Length, isDeterministic: true);
         connection.CreateFunction<string?, int?>("LEN", value => value?.TrimEnd(' ').Length, isDeterministic: true);
         connection.CreateFunction<string?, int?>("ISJSON", IsJson, isDeterministic: true);
+        connection.CreateFunction<string?, string?, string?>("JSON_VALUE", JsonValue, isDeterministic: true);
+        connection.CreateFunction<string?, string?, string?>("TRY_CONVERT", TryConvert, isDeterministic: true);
 
         // Preserve every table, index, FK and CHECK. Adapt only SQL Server-specific SQLite syntax.
-        var schema = context.Database.GenerateCreateScript().Replace("varbinary(max)", "BLOB", StringComparison.Ordinal);
+        var schema = AdaptCheckSql(context.Database.GenerateCreateScript()).Replace("varbinary(max)", "BLOB", StringComparison.Ordinal);
         schema = Regex.Replace(schema, @"(\bDEFAULT\s*\(?\s*)N(?=')", "$1", RegexOptions.CultureInvariant);
         await using var command = connection.CreateCommand();
         command.CommandText = "PRAGMA foreign_keys = ON;\n" + schema;
         // A generated DDL script is literal SQL, not an EF composite-format string. JSON braces must survive intact.
         await command.ExecuteNonQueryAsync();
+    }
+
+    // SQLite treats SQL Server's unquoted type argument as a column. Preserve the CHECK,
+    // quoting only the type token so the local scalar function can evaluate it.
+    internal static string AdaptCheckSql(string sql) => sql.Replace("TRY_CONVERT(uniqueidentifier,", "TRY_CONVERT('uniqueidentifier',", StringComparison.Ordinal);
+
+    private static string? JsonValue(string? value, string? path)
+    {
+        if (value is null || path is null) return null;
+        if (!Regex.IsMatch(path, @"\A\$\.[A-Za-z_][A-Za-z0-9_]*\z")) throw new NotSupportedException("Unsupported JSON path in the isolated fixture.");
+        using var document = JsonDocument.Parse(value);
+        if (document.RootElement.ValueKind != JsonValueKind.Object || !document.RootElement.TryGetProperty(path[2..], out var property)) return null;
+        var result = property.ValueKind switch
+        {
+            JsonValueKind.String => property.GetString(), JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False => property.GetRawText(), _ => null
+        };
+        return result?.Length > 4000 ? null : result;
+    }
+
+    private static string? TryConvert(string? type, string? value)
+    {
+        if (type != "uniqueidentifier") throw new NotSupportedException("Unsupported conversion in the isolated fixture.");
+        // Current history writes canonical D-format GUIDs. Do not silently emulate other SQL conversions.
+        return Guid.TryParseExact(value, "D", out var id) ? id.ToString("D").ToUpperInvariant() : null;
     }
 
     private static int? IsJson(string? value)

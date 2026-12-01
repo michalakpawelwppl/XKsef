@@ -18,15 +18,15 @@ public sealed partial class BrowserAuthenticationTests
         var oldId = approved.Approval!.Id;
         using var response = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{approved.Id}/unapprove", new ApproveSalesInvoiceRequest(approved.Version, approved.Revision), tenantId: tenant);
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
-        var draft = (await response.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var draft = (await ReadSalesDocumentAsync(response.Content))!;
         Assert.Equal(0, draft.DocumentStatus); Assert.Null(draft.Approval); Assert.Equal(approved.Revision + 1, draft.Revision); Assert.NotEqual(approved.Version, draft.Version);
         using var edit = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{draft.Id}", new UpdateSalesInvoiceRequest(draft.Version, draft.Draft with { Notes = "Nowa treść" }), tenantId: tenant);
-        Assert.True(edit.IsSuccessStatusCode, await edit.Content.ReadAsStringAsync()); draft = (await edit.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        Assert.True(edit.IsSuccessStatusCode, await edit.Content.ReadAsStringAsync()); draft = (await ReadSalesDocumentAsync(edit.Content))!;
         using var confirm = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{draft.Id}", new UpdateSalesInvoiceRequest(draft.Version,
             draft.Draft with { Fa3 = draft.Draft.Fa3 with { Qualifications = SalesInvoiceSnapshotTestData.ConfirmedQualificationsDto() } }), tenantId: tenant);
-        Assert.True(confirm.IsSuccessStatusCode, await confirm.Content.ReadAsStringAsync()); draft = (await confirm.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        Assert.True(confirm.IsSuccessStatusCode, await confirm.Content.ReadAsStringAsync()); draft = (await ReadSalesDocumentAsync(confirm.Content))!;
         using var again = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{draft.Id}/approve", new ApproveSalesInvoiceRequest(draft.Version, draft.Revision), tenantId: tenant);
-        Assert.True(again.IsSuccessStatusCode, await again.Content.ReadAsStringAsync()); var current = (await again.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        Assert.True(again.IsSuccessStatusCode, await again.Content.ReadAsStringAsync()); var current = (await ReadSalesDocumentAsync(again.Content))!;
         Assert.NotEqual(oldId, current.Approval!.Id); Assert.Equal(approved.Totals, current.Totals);
         using var scope = f.Scope(); var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var rows = await db.Set<SalesInvoiceApproval>().Where(x => x.TenantId == tenant && x.SalesInvoiceId == current.Id).ToArrayAsync();
@@ -48,7 +48,7 @@ public sealed partial class BrowserAuthenticationTests
         {
             await ResolveTestNumberAsync(f, tenant, number, false);
             using var current = await browser.SendAsync(HttpMethod.Get, $"/api/sales-invoices/{invoice.Id}", tenantId: tenant);
-            invoice = (await current.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+            invoice = (await ReadSalesDocumentAsync(current.Content))!;
         }
         using var response = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{invoice.Id}/unapprove", new ApproveSalesInvoiceRequest(invoice.Version, invoice.Revision), tenantId: tenant);
         Assert.Equal(state == "released" ? HttpStatusCode.OK : HttpStatusCode.Conflict, response.StatusCode);

@@ -1,6 +1,6 @@
 # xKsef — plan implementacji faktur sprzedaży
 
-Aktualizacja etapu 3, pakiet 3D: 30.11.2026. Gałąź master, HEAD bazowy 8f75ffb00a996a0c6be3a1718e8673d178bcd001 (zaakceptowany i zakomitowany 3C). Specyfikacja 2.2 pozostaje bez zmian. Pakiet 3D po poprawkach audytu P1–P3, oczekuje odbioru; bez commita/push. Pakiet 3E nie został rozpoczęty.
+Formalne zamknięcie pakietu 3E: **2026-12-01 — zakończony i ostatecznie zaakceptowany przez użytkownika**, wraz ze wszystkimi poprawkami 3E-A01–3E-A05. Baza prac: master, acf02b148160fc505a820da964b0d54b99a0edda; przed zamknięciem lokalny HEAD, origin/master i zdalny master zgodne. Specyfikacja 2.2 bez zmian. Kolejny punkt wznowienia: **pakiet 3F, jeszcze nierozpoczęty**, po osobnym zleceniu. Odbiór 3E nie stanowi zgody na migrację lub uruchomienie aplikacji na roboczej bazie 3C. Szczegóły zamknięcia: §13.
 
 ## 1. Obowiązywanie planu
 
@@ -10,7 +10,7 @@ Stan istniejącej implementacji opisuje [XKSEF_CONTEXT.md](XKSEF_CONTEXT.md). Za
 
 Statusy: **zakończony** — zakres odebrany; **następny** — do rozpoczęcia po zleceniu użytkownika; **w toku** — rozpoczęto prace w podanym zakresie; **planowany** — zakres v2.2 nieukończony, nawet jeśli istnieją fundamenty; **odroczony** — przewidziany po standardowych fakturach. Zakończenie wymaga kryteriów i wyników weryfikacji, nie samej obecności kodu.
 
-Każdy etap dostarcza osobno weryfikowalny rezultat i testy odpowiednie do zmiany. Szczegółowe decyzje techniczne i prawne rozstrzyga się przed rozpoczęciem właściwego etapu. Otwarte kwestie blokują zależną część, nie upoważniają do zgadywania. Etap 2 zakończył zapis 24 zaakceptowanych decyzji (commit 7f37443). Projektowanie techniczne etapu 3 zakończono: 71 decyzji w podetapach 3.1–3.9. Etap 3 jest w toku: 3A zakomitowany w f8eb161, 3B zakomitowany w b5ac97e, 3C zaakceptowany w 8f75ffb, 3D po poprawkach audytu, oczekuje odbioru, 3E–3F nierozpoczęte. Nie uzgadniać ponownie wybranych wariantów; otwarte pozostają szczegóły techniczne i bramki prawne wskazane w specyfikacji.
+Każdy etap dostarcza osobno weryfikowalny rezultat i testy odpowiednie do zmiany. Szczegółowe decyzje techniczne i prawne rozstrzyga się przed rozpoczęciem właściwego etapu. Otwarte kwestie blokują zależną część, nie upoważniają do zgadywania. Etap 2 zakończył zapis 24 zaakceptowanych decyzji (commit 7f37443). Projektowanie techniczne etapu 3 zakończono: 71 decyzji w podetapach 3.1–3.9. Etap 3 jest w toku: 3A zakomitowany w f8eb161, 3B zakomitowany w b5ac97e, 3C zaakceptowany w 8f75ffb, 3D zaakceptowany i zakomitowany w acf02b1, 3E zakończony i ostatecznie zaakceptowany 2026-12-01 wraz z poprawkami A01–A05; następny 3F pozostaje nierozpoczęty. Nie uzgadniać ponownie wybranych wariantów; otwarte pozostają szczegóły techniczne i bramki prawne wskazane w specyfikacji.
 
 ## 2. Zaakceptowane etapy
 
@@ -34,7 +34,7 @@ Każdy etap dostarcza osobno weryfikowalny rezultat i testy odpowiednie do zmian
 - **Zakres:** niezależne DocumentStatus, nullable KsefStatus/InvoiceIssueMode i IsKsefRequired; wejścia pozycji dla metody VAT/rabatu jednostkowego, kontekst zatwierdzającego, snapshoty i rozdział danych publicznych/wewnętrznych. Przygotowanie numeracji dla numeru bez KSeF i przejść po odrzuceniu. Migracje według wariantu B (2.1), selektywna kompatybilność zachowywanych danych i snapshotów bez niejawnego przeliczania historii. Wykonanie procesów trybów w etapach 12–15.
 - **Zależności:** etapy 1–2; analiza użyć enumów, DTO i zatwierdzeń.
 - **Kryteria zakończenia / testy:** dozwolone/zabronione przejścia, round-trip API/SQL/snapshotów, zachowywane stare payloady według 2.1/2.11, tenanty i wersje. Brak obowiązku obsługi usuniętych danych testowych i uniwersalnego silnika wersji JSON. Nieczynne procesy nie są prezentowane jako dostępne; zachowana zgodność importu i odczytu.
-- **Status:** w toku — projektowanie techniczne zakończone; 3A zakomitowany w f8eb161. Pakiet 3B zakomitowany w b5ac97e. Pakiet 3C zaakceptowany i zakomitowany w 8f75ffb; operator potwierdził wykonanie kontrolowanej migracji roboczej i działanie API/React. Pakiet 3D po poprawkach audytu P1–P3, oczekuje odbioru, 3E–3F nierozpoczęte. Nowa migracja 3D pozostaje niewykonana na bazie roboczej.
+- **Status:** w toku — projektowanie techniczne zakończone; 3A zakomitowany w f8eb161. Pakiet 3B zakomitowany w b5ac97e. Pakiet 3C zaakceptowany i zakomitowany w 8f75ffb; operator potwierdził wykonanie kontrolowanej migracji roboczej i działanie API/React. Pakiet 3D zaakceptowany w acf02b1. Pakiet 3E zakończony i ostatecznie zaakceptowany przez użytkownika 2026-12-01, wraz z A01–A05; następny 3F nierozpoczęty. Migracje 3D i 3E pozostają niezastosowane na roboczej bazie 3C.
 - **Decyzje etapu 2:** [2.1](SalesInvoiceFunctionalSpecification.md#decyzja-2-1), [2.2](SalesInvoiceFunctionalSpecification.md#decyzja-2-2), [2.3](SalesInvoiceFunctionalSpecification.md#decyzja-2-3), [2.4](SalesInvoiceFunctionalSpecification.md#decyzja-2-4), [2.5](SalesInvoiceFunctionalSpecification.md#decyzja-2-5), [2.9](SalesInvoiceFunctionalSpecification.md#decyzja-2-9), [2.10](SalesInvoiceFunctionalSpecification.md#decyzja-2-10), [2.11](SalesInvoiceFunctionalSpecification.md#decyzja-2-11), [2.12](SalesInvoiceFunctionalSpecification.md#decyzja-2-12), [2.13](SalesInvoiceFunctionalSpecification.md#decyzja-2-13), [2.15](SalesInvoiceFunctionalSpecification.md#decyzja-2-15), [2.16](SalesInvoiceFunctionalSpecification.md#decyzja-2-16), [2.17](SalesInvoiceFunctionalSpecification.md#decyzja-2-17), [2.18](SalesInvoiceFunctionalSpecification.md#decyzja-2-18), [2.19](SalesInvoiceFunctionalSpecification.md#decyzja-2-19), [2.20](SalesInvoiceFunctionalSpecification.md#decyzja-2-20), [2.22](SalesInvoiceFunctionalSpecification.md#decyzja-2-22), [2.23](SalesInvoiceFunctionalSpecification.md#decyzja-2-23), [2.24](SalesInvoiceFunctionalSpecification.md#decyzja-2-24).
 - **Uzupełnienie odbioru i testów:** Wdrożyć kombinacje/przejścia nullable KsefStatus i InvoiceIssueMode oraz IsKsefRequired według decyzji 3.1.1–3.1.15; nowy Draft ma oba nullable pola null. Fundamenty OperationId, pełnego GET/PUT i prostych DTO list. Walidacja GUID z React, własności i unikalności, bez zmiany ID w autosave. Niezależne uprawnienia z oceną TenantPermissionService, rolami i nadpisaniami Inherit/Allow/Deny według 3.4; bez wcześniejszych grup operacji i bez pełnego UI administracji. Wariant migracji B: nowe migracje i zachowanie historii; analiza zależności/kopia/potwierdzenie zakresu przed usunięciem wyłącznie testowych własnych faktur i dzieci. Ewentualne usunięcie przez migrację EF Core (3.7.8), bez odrębnego skryptu SQL; w 3A żadnych operacji danych. Zachować pozostałe dane/realne numery, analizować liczniki. Testować integralność, tenanty, retry/restart OperationId, inny payload i zakazane przejścia; procesy wysyłki nadal później.
 
@@ -171,7 +171,7 @@ Każdy etap dostarcza osobno weryfikowalny rezultat i testy odpowiednie do zmian
 - Testy jednostkowe: jawne dane. Integracyjne: izolowane bazy i kontrolowane zależności. E2E: deterministyczne scenariusze. Awaria usługi nie uzasadnia zgadywania wyniku wysyłki.
 - Wyniki przypisywać do etapu i rewizji; otwarte bramki i niewykonane testy wykazać w raporcie, bez zastępowania ich starszym audytem.
 - Osobny commit etapu dopiero po akceptacji i wyraźnym zleceniu operacji Git. Plan nie upoważnia do automatycznych commitów/push.
-- Aktualizacja z 30.11.2026 obejmuje implementację 3D. Pakiety 3A–3C zaakceptowane; migrację roboczą 3C i działanie API/React potwierdził operator. W 3D nie wykonywano operacji na roboczych bazach ani wywołań usług zewnętrznych; 3E–3F i etapy 4–17 nie zostały rozpoczęte.
+- Historyczna aktualizacja z 30.11.2026 obejmowała implementację 3D; aktualny stan 3E określa §11. Pakiety 3A–3C zaakceptowane; migrację roboczą 3C i działanie API/React potwierdził operator. W 3D nie wykonywano operacji na roboczych bazach ani wywołań usług zewnętrznych; 3E–3F i etapy 4–17 nie zostały rozpoczęte.
 
 ## 4. Mapa decyzji etapu 2
 
@@ -219,8 +219,8 @@ Wspólna podstawa: [decyzja 3.9.1](SalesInvoiceFunctionalSpecification.md#decyzj
 | 3A — dokumentacja | Specyfikacja 2.2, wszystkie 71 decyzji, plan i kontekst; usunięcie sprzecznych zapisów | Zakończone etapy 1–2 i zaakceptowane projektowanie etapu 3 | Kontrola kompletności i dokumentów; bez testów aplikacji | Zakończony; commit f8eb161 |
 | 3B — model domenowy i statusy | Model, niezależne statusy i przejścia, kontrakty, testy; zaakceptowane mapowania EF, konieczne zmiany repozytoriów/numeracji i zachowanie zatwierdzeń | Odbiór 3A; zaakceptowane przesunięcie zakresu 3C → 3B | Parametryzowane testy macierzy, przejść i odmów bez mutacji, numeracji, historii zatwierdzeń, tenantów, terminalnych stanów i spóźnionych wyników; metadane EF bez połączenia; kompilacja rozwiązania. Bez migracji i rzeczywistego wystawiania | Zakończony; commit b5ac97e |
 | 3C — persystencja, historia, snapshoty i migracje | Dwie nowe migracje i bieżący snapshot EF; jawna polityka danych z preflight, zachowanie historii zatwierdzeń, historia biznesowa, niezmienne snapshoty i kontrola startu | Odebrany 3B; zaakceptowana polityka migracji istniejących tenantów i jednoznacznych Draft/Approved | Izolowane migracje nowej i poprzedniej bazy, blokada niejednoznaczności bez częściowych zmian, round-trip, FK/CHECK, trwała historia, bezpieczny Down, 101 odroczonych testów i regresja zmienionych modułów | Zakończony; commit 8f75ffb; migracja 3C potwierdzona przez operatora |
-| 3D — idempotencja i współbieżność | Trwały rejestr, znormalizowany SHA-256, replay, istniejący RowVersion i atomowość; blokady dokumentu/licznika oraz integracja operacji aplikacyjnych i numeracji | Odebrane 3B–3C; istniejące rezerwacje i historia | Izolowane testy rzeczywistej współbieżności, osobnego procesu, nowych instancji, payloadu, praw, rollbacku, numeracji i zachowania usuniętego projektu | Przygotowany do odbioru; migracja robocza niewykonana |
-| 3E — uprawnienia, serwisy aplikacyjne i API | Role i niezależne uprawnienia z nadpisaniami; egzekwowanie, serwisy, kontrakty API i integracja z domeną w zakresie etapu 3 | Odebrane 3B–3D; aktualne mechanizmy tenantów/sesji | Testy API/SQL: tenanty, bieżące prawa, read jako warunek, operacje połączone i wyjątek natychmiastowego wystawiania, Base64 RowVersion, ExactDecimal, ProblemDetails, allowedActions oraz atomowość dostępnych operacji. Przyszłe endpointy i UI dopiero z właściwymi procesami | Nierozpoczęty |
+| 3D — idempotencja i współbieżność | Trwały rejestr, znormalizowany SHA-256, replay, istniejący RowVersion i atomowość; blokady dokumentu/licznika oraz integracja operacji aplikacyjnych i numeracji | Odebrane 3B–3C; istniejące rezerwacje i historia | Izolowane testy rzeczywistej współbieżności, osobnego procesu, nowych instancji, payloadu, praw, rollbacku, numeracji i zachowania usuniętego projektu | Zakończony; zaakceptowany w acf02b1; migracja robocza niewykonana |
+| 3E — uprawnienia, serwisy aplikacyjne i API | Role i niezależne uprawnienia z nadpisaniami; egzekwowanie, serwisy, kontrakty API i integracja z domeną w zakresie etapu 3 | Odebrane 3B–3D; aktualne mechanizmy tenantów/sesji | Testy API/SQL: tenanty, bieżące prawa, read jako warunek, operacje połączone i wyjątek natychmiastowego wystawiania, Base64 RowVersion, ExactDecimal, ProblemDetails, allowedActions oraz atomowość dostępnych operacji. Przyszłe endpointy i UI dopiero z właściwymi procesami | Zakończony i ostatecznie zaakceptowany 2026-12-01 wraz z 3E-A01–A05; §13 |
 | 3F — pełna regresja i odbiór | Pełne testy, zgodność ze specyfikacją, bezpieczeństwo i tenanty, aktualizacja dokumentacji, przygotowanie odbioru | Odebrane 3B–3E | Pełna właściwa regresja .NET, API/SQL, migracji, React i Playwright według 3.8.2; izolowane środowiska, bez KSeF/GUS i roboczych baz; zero niepowodzeń, jawne wyłączenia/ostrzeżenia, raport i akceptacja etapu | Nierozpoczęty |
 
 Po każdym pakiecie: weryfikacja, odpowiednie testy (wyjątek: dokumentacyjny 3A), raport i commit dopiero po akceptacji użytkownika. Nie wykonywać automatycznie commita/push. Konieczne niewielkie przesunięcia między pakietami wynikające z zależności kodu należy najpierw przedstawić z uzasadnieniem. Implementacyjnego pakietu nie oznaczać jako zakończonego bez wykonania i odbioru prac.
@@ -242,7 +242,7 @@ Wszystkie poniższe decyzje zapisano dokumentacyjnie w 3A. Tabela rozdziela fund
 | [3.7 — SQL i migracje](SalesInvoiceFunctionalSpecification.md#podetap-3-7), 3.7.1–3.7.10 | 10 | 3B: niezbędne mapowania, FK, indeksy i CHECK; 3C–3D: migracje i dane, historia, start/rollback i kontrolowane usuwanie Draft | 10/11: docelowy magazyn plików, artefakty i Gzip XML/UPO bez zmiany bajtów; 12–15: niezmienniki numeracji procesów; pomiary wydajności |
 | [3.8 — testy](SalesInvoiceFunctionalSpecification.md#podetap-3-8), 3.8.1–3.8.2 | 2 | Testy właściwe w 3B–3E, pełna regresja i odbiór w 3F; wyłącznie izolowane środowiska | Rozszerzanie testów wraz z procesami 4–17; historyczna baza nie dowodzi zgodności nowego modelu |
 | [3.9 — pakiety i odbiór](SalesInvoiceFunctionalSpecification.md#podetap-3-9), 3.9.1 | 1 | 3A–3F według §6 tego planu; bez rozpoczęcia 3B w pakiecie 3A | Zachowanie 17 etapów, raport/testy i akceptacja każdego pakietu |
-| **Łącznie** | **71** | **Projektowanie zakończone; 3A–3C zaakceptowane; 3D po poprawkach audytu, oczekuje odbioru; 3E–3F nierozpoczęte** | **Standardowe faktury przed etapami 16–17** |
+| **Łącznie** | **71** | **Projektowanie zakończone; 3A–3E zaakceptowane; odbiór 3E 2026-12-01, 3F nierozpoczęty** | **Standardowe faktury przed etapami 16–17** |
 
 ## 8. Historyczny raport 3B i zaakceptowane przesunięcie zakresu
 
@@ -378,6 +378,8 @@ Aktualizacja: zlecony następnie pakiet 3D opisuje §10; poniższy zapis określ
 Po odbiorze 3C można osobno zlecić 3D: trwały rejestr operacji/idempotencji, normalizacja i hash payloadu, replay z bieżącymi prawami, scenariusze restartu/wielu instancji, pełna współbieżność. Nie dodano tych funkcji w 3C. Uprawnienia i kompletne API należą do 3E, pełna regresja do 3F. Retencja historii przy przyszłym usuwaniu całego tenanta, prawne reguły wystawiania oraz szczegóły przyszłych formatów/artefaktów wymagają weryfikacji przed odpowiednim procesem. Akceptacja polityki true w migracji nie zamyka bramek prawnych.
 
 ## 10. Realizacja 3D: rejestr operacji, idempotencja i współbieżność
+
+Zapis historyczny prac 3D. Użytkownik następnie zaakceptował, zakomitował i wypchnął pakiet jako acf02b1. Aktualny stan 3E opisuje §11; poniższe stwierdzenia o oczekiwaniu na odbiór odnoszą się do chwili zakończenia tamtego zadania.
 
 Baza prac: master, 8f75ffb00a996a0c6be3a1718e8673d178bcd001, początkowo czysty git status. 3A–3C zaakceptowane. Migracja 3C do roboczej bazy została potwierdzona przez operatora (szczegóły uzupełnienia §9); nie przeprowadzano jej ponownie. 3D po poprawkach audytu, oczekuje odbioru, 3E nie rozpoczęto. Bez commita/push, bez operacji na roboczych bazach xKsef i xKsefCredentials, bez odczytywania lub usuwania istniejących baz testowych, bez KSeF/GUS.
 
@@ -538,3 +540,460 @@ Pliki zmienione w korekcie względem zastanego, nieodebranego 3D (22, w tym 3 do
 - xKsef.Tests/Integration/SalesInvoiceOperationNumberingTests.cs
 - xKsef.Tests/Integration/SalesInvoiceOperationAuditTests.cs (nowy)
 - xKsef.Tests.OperationReplayProbe/Program.cs
+
+## 11. Realizacja 3E — uprawnienia, serwisy aplikacyjne i HTTP
+
+Baza: master, acf02b148160fc505a820da964b0d54b99a0edda, zgodna z odczytem origin/master; początkowy status czysty. 3D zaakceptowany przez użytkownika. Robocza baza celowo pozostaje na 3C; nie otwierano jej ani CredentialService, nie wykonywano migracji roboczych ani KSeF/GUS. Implementacja 3E wymaga nowej migracji. Opis §11 dokumentuje historyczny stan przed poprawkami audytowymi; wyniki końcowe są w §12.6, a ostateczny odbiór 2026-12-01 w §13. 3F nie rozpoczęto.
+
+### 11.1. Kolejność i zrealizowany zakres
+
+1. Analiza specyfikacji 2.2, mapy etapów, istniejących uprawnień, koordynatora i fixtures — wykonana przed implementacją.
+2. Rozszerzenie istniejącego modelu uprawnień i jego koniecznej persystencji — zaimplementowane.
+3. Egzekwowanie praw w serwisach, wspólne warunki domeny/walidacji, integracja istniejącego rejestru — zaimplementowane.
+4. DTO/HTTP, operacje połączone, usuwanie, allowedActions, historia i lekkie statusy — zaimplementowane.
+5. Nowe testy, regresja, zgodność modelu i przegląd bezpieczeństwa — wykonane; końcowe wyniki poniżej.
+
+Nie przeniesiono do 3E procesów wystawiania. Batch, utrwalone zaznaczenia i wykluczenia pozostają w późniejszym etapie według §6–7 planu i 3.3.14 specyfikacji. Nie utworzono nieużywanego modelu zadania zbiorczego ani atrap endpointów issue/cancel/retry. Udostępniono podstawową listę SQL z deterministycznym sortowaniem i filtrami, bez przyszłych sum różnych walut i zaawansowanego zaznaczania/UI.
+
+### 11.2. Uprawnienia i aktualność kontroli
+
+TenantPermissionService korzysta z istniejącego ITenantAccessService i nowego readera nadpisań. Inherit=0, Allow=1, Deny=2; brak wiersza oznacza Inherit. Domyślne prawa User: SalesInvoices.Read, SalesInvoices.EditDraft, SalesInvoices.DeleteDraft. Pozostałe wymagają nadania. Admin dziedziczy katalog biznesowy, ale podlega Deny. Read jest warunkiem innych praw dokumentowych; zarządzanie seriami jest uprawnieniem kartoteki, bez wymagania read dokumentów. Katalog zawiera niezależne Approve, Unapprove, Issue, EditOutsideKsef, Cancel, MarginSettlement, Diagnostics i InvoiceNumberSeries.Manage. Zadeklarowanie prawa nie implementuje przyszłego procesu.
+
+Tenant.PermissionsManage wynika z bieżącej roli Admin i nie podlega nadpisaniu biznesowemu ani blokadzie read. API nie pozwala dodać go jako override. Administrator zachowuje zarządzanie tenantem i może ponownie nadać sobie biznesowe prawo; nie przedstawiamy tego jako ochrony przed administratorem. Każdy odczyt polityki korzysta z aktualnego członkostwa/aktywności i danych SQL, nie z roli w JWT. Jednorazowe pobranie pełnego zestawu praw na potrzeby allowedActions nie tworzy trwałego cache.
+
+Core serwisów przyjmuje jawny actorId także przy GET, liście i walidacji. Zapisy przekazują kontrolę praw do istniejącego repozytorium: po oczekiwaniu na wspólną blokadę dokumentu i ponownie przed COMMIT. Brak uprawnienia po SQL wycofuje transakcję; tracker jest czyszczony, aby ponowienie w tym samym scope korzystało z prawdziwego obrazu. Nie wprowadzono tenantowego mutexu dla zwykłych zapisów faktur. Administracja nadpisań współdzieli dotychczasową blokadę administracyjną tenanta z zarządzaniem członkami, reautoryzuje po oczekiwaniu i wymaga RowVersion przy zmianie istniejącego override. Nowy override wymaga braku Version. Wykonawca/czas są backendowe.
+
+Core ISalesInvoiceService zawiera uwierzytelnione operacje składowe. Dla idempotentnego create/approve/unapprove i operacji połączonych wejściem HTTP i zalecanym wejściem procesów backendowych jest ISalesInvoiceOperations. Zwykły zapis/recalculate używa RowVersion; nie utrwala rejestru każdego autosave. Nie wymaga to sesji HTTP w serwisie aplikacyjnym.
+
+### 11.3. Endpointy i kontrakty
+
+| Metoda i trasa | Wymagania |
+|---|---|
+| GET /api/sales-invoices | Read; page/pageSize, status, currency, sort/descending; filtrowanie i paging SQL |
+| GET /api/sales-invoices/{id} | Read; pełny dokument, obliczenia, walidacja, wersja, allowedActions |
+| POST /api/sales-invoices | Read + EditDraft; InvoiceId, OperationId, Data |
+| PUT /api/sales-invoices/{id} | Read + EditDraft; pełny Draft i Base64 Version |
+| DELETE /api/sales-invoices/{id} | Read + DeleteDraft; body z Version; tylko dopuszczalny Draft |
+| POST /api/sales-invoices/{id}/approve | Read + Approve; OperationId, Version, Revision |
+| POST /api/sales-invoices/{id}/unapprove | Read + Unapprove; OperationId, Version, Revision; blokady rezerwacji pozostają |
+| POST /api/sales-invoices/{id}/save-and-approve | Read + EditDraft + Approve; OperationId, Data, opcjonalne Version/Revision dla istniejącego dokumentu; bez Version tworzy dokument o podanym GUID |
+| POST /api/sales-invoices/{id}/recalculate | Read + EditDraft; Version; dotychczasowy kalkulator, bez zmiany jego reguł |
+| POST /api/sales-invoices/{id}/validate-issuance | Read; nie zmienia dokumentu i nie wystawia faktury |
+| GET /api/sales-invoices/{id}/status | Read; lekka projekcja nagłówka i aktywnych przyczyn |
+| GET /api/sales-invoices/{id}/operations/{operationId} | Read; tenantowe powiązanie z dokumentem, utrwalony wynik i lekki bieżący status |
+| GET /api/sales-invoices/{id}/history | Read; skip/take, metadane zdarzeń bez payloadów snapshotów |
+| GET /api/sales-invoices/{id}/history/snapshots/{snapshotId} | Read; pełny niezmienny obraz biznesowy w jawnym DTO |
+| GET /api/sales-invoices/{id}/history/compare | Read; before/after jako GUID snapshotów tego samego dokumentu; różnice z mechanizmu 3C |
+| GET /api/tenants/{tenantId}/users/{userId}/permissions | Bieżący Admin tenanta; wartości i efektywne prawa oraz wersje |
+| PUT /api/tenants/{tenantId}/users/{userId}/permissions/{permission} | Bieżący Admin; Value=Inherit/Allow/Deny i Version istniejącego wiersza |
+
+Zachowano wspólny SalesInvoiceDraftDto jako strukturę edytowalnych danych, oddzielając ją od requestu tworzenia i odpowiedzi operacji. Dane tenanta, wykonawcy, statusów, wyników, uprawnień, historii i numerów nie są sterowane DTO wejściowym. Nowe requesty odrzucają nieznane pola. Token/JWT nie trafia do hashy ani rejestru. GUID/ISO/Base64 i ExactDecimal zachowują dotychczasowe mechanizmy; lokalne konwertery nadają enumom sprzedaży nazwy tekstowe bez zmiany globalnego JSON pozostałych modułów. Dodatkowy transformer OpenAPI odzwierciedla te same enumy oraz finansowe stringi ExactDecimal; CLR starego DTO i numery SQL pozostają stabilne. Nie zmieniono interfejsu React/WPF.
+
+GUID nowych pozycji i uczestników można podać już przy tworzeniu/dodawaniu: pozostają niezmienne przy zapisie i zmianie kolejności. Obce istniejące identyfikatory są odrzucane, a PK SQL zabezpiecza również wyścig lub kolizję między tenantami; nie dochodzi do aktualizacji cudzego wiersza. Zgodność obecnego GUID faktury z tenantem jest sprawdzana przy każdym odczycie/operacji.
+
+### 11.4. Idempotencja, współbieżność i błędy
+
+HTTP korzysta wyłącznie z koordynatora 3D i jego hierarchii blokad. CreateAndApprove=4 i UpdateAndApprove=5 rozszerzają katalog, nie zmieniają znaczenia 0–3. Nowy sales-invoice/v2 jest potrzebny dla jawnych parametrów złożonego zapisu: używa zamrożonej reprezentacji danych v1 i obejmuje rodzaj, oczekiwaną wersję oraz Revision. V1, jego projekcja i pięć literalnych wektorów pozostają dostępne; istniejący wpis wybiera implementację według HashVersion. To rzeczywista nowa wersja, nie fikcyjna historyczna implementacja błędnego algorytmu.
+
+Odpowiedź operacji zawiera OperationId, Replayed, InProgress, Original i Current. First create: 201; ukończenie lub replay: 200; trwająca operacja: 202 i Location, bez udawania wystawienia. Original jest zwięzłym utrwalonym wynikiem z pierwotną wersją/statusami; Current jest aktualnym dokumentem albo null po usunięciu. Replay nie odtwarza usuniętego Draft i ponownie sprawdza aktualne prawa. Odczyt statusu operacji jest lekki i odrębny od pełnego GET dokumentu. Przy bardzo krótkiej lokalnej, jeszcze niezatwierdzonej operacji wpis nie musi być widoczny dla pollingu: bezpieczne ponowienie tego samego żądania rozstrzyga wynik; nie czytamy niezatwierdzonych danych.
+
+Zapis i zatwierdzenie w save-and-approve należą do jednej transakcji/savepointu; odmowa zatwierdzenia nie zapisuje automatycznie Draft. Dla istniejącego dokumentu wymagane są stare Version i Revision; nie nadpisujemy nowszych danych i nie ponawiamy automatycznie konfliktu. Zapis i zatwierdzenie zachowują własne przyrosty rewizji, więc udane UpdateAndApprove zwiększa Revision o 2 względem żądania. Natychmiastowe wystawianie nie jest implementowane, więc nie dodano sztucznej ścieżki wymagającej/omijającej Approve; przyszły wyjątek 3.1.3 pozostaje obowiązującym wymaganiem.
+
+400 oznacza wadliwy request lub niepoprawne dane tworzenia/zapisu, 401 brak uwierzytelnienia, 403 brak bieżącego prawa, 404 niedostępny zasób w tenantcie, 409 konflikt wersji/statusu/idempotencji, 422 niedopuszczalne zatwierdzanie. API zwraca ProblemDetails, stabilny code i traceId, odpowiednio errors/issues. Pierwsze szczegóły walidacji są przekazywane w pamięci, bez archiwizacji pełnych odpowiedzi w rejestrze. Replay zachowuje zapisany wynik/kod; nie odtwarza niearchiwizowanej listy szczegółów pierwszej walidacji. Błąd struktury/model binding przed rejestracją nie tworzy operacji. Niezarejestrowane/wycofane nieoczekiwane błędy można ponowić tym samym kluczem. Obsługa nieoczekiwanych błędów maskuje wyjątek, infrastrukturę i stack trace; zakres handlera/fabryki 400 ograniczono do modułu i nowych tras uprawnień. Istniejące mechanizmy 429/innych modułów nie zostały zastąpione.
+
+### 11.5. allowedActions i historia
+
+Stan edycji/cofnięcia jest współdzielony z agregatem; kwalifikacja zatwierdzenia korzysta z tych samych SalesInvoiceIssuanceRules co rzeczywista operacja i z tego samego obrazu danych. Uzupełnieniem są aktualne prawa i rezerwacje HoldsNumber. Każde wykonanie sprawdza wszystko ponownie, łącznie z wersją; wynik allowedActions jest informacją o przeczytanym stanie, nie rezerwacją operacji. SaveAndApprove wymaga praw i stanu Draft; nowe dane przechodzą walidację po przesłaniu. Przyszłe procesy mają stabilny powód ProcessNotImplemented, zamiast pozornej dostępności.
+
+Historia pozostaje po usunięciu Draft. Snapshot DTO zawiera oryginalne dane, statusy, obliczenia/pozycje/grupy podatkowe, rozliczenie, kwalifikacje z audytem, numery/powiązania, ostrzeżenia i przyczyny. Nie przeliczamy, nie odświeżamy kartotek i nie wystawiamy tych DTO jako XML/PDF. Porównanie korzysta z istniejącego mechanizmu 3C i GUID pozycji. Nie ma endpointu modyfikacji historii. Szczegółowa diagnostyka techniczna i przyszłe artefakty pozostają późniejszym zakresem.
+
+### 11.6. Migracja i bezpieczeństwo środowisk
+
+20261201063612_AddSalesInvoicePermissionsAndCommands dodaje tylko TenantPermissionOverrides oraz rozszerza CK_SalesInvoiceOperations_Kind do 0–5. FK do UserTenants, PK UserId/TenantId/Permission, CHECK 0/1/2, RowVersion. PK jest nieklastrowany, aby zmieścić dopuszczone długości kluczy w limicie SQL Server. Dotychczasowe role dziedziczą prawa bez backfillu; nie przepisano dokumentów, operacji v1, historii, numerów ani liczników. Nowa migracja nie zmienia zaakceptowanych migracji 3C/3D i ich historycznych snapshotów. Down odmawia usunięcia nadpisań lub pozostawienia nowych rodzajów/hashy operacji nieobsługiwanych przez 3D (51035); wymagany kontrolowany restore zamiast kasowania danych.
+
+Robocza baza nadal ma 3C według użytkownika. Nie używano jej do testów i nie stosowano 3D/3E. Kontrola startu API odmówi uruchomienia nowej aplikacji na takim schemacie. Przyszłe wdrożenie wymaga osobnego kontrolowanego procesu, backupu i próby na odtworzonej kopii; poniższy raport nie stanowi zgody na migrację roboczą.
+
+SQL testów: wyłącznie świeże, losowe i zweryfikowane xKsef_Tests_<GUID>, usuwane tylko przez fixture, które je utworzyło. CredentialService testowany tylko przez istniejący prywatny SQLite/moki. TestHost nie wykonuje produkcyjnego Program/API warmup; transporty KSeF/GUS/CredentialService są kontrolowane. Nie uruchomiono live GUS ani Playwright live. Nie zmieniono pakietów, środowiskowych connection stringów, kryptografii, credential storage, UI ani specyfikacji 2.2.
+
+### 11.7. Weryfikacja i odbiór
+
+Końcowy pełny przebieg: 3709/3709, 0 niepowodzeń i 0 pominięć, 3 min 20 s. Obejmuje 593 przypadki Integration i 3116 pozostałych .NET (unit/model/infrastructure/WPF). W tym 48 nowych przypadków: 26 polityki/DTO/OpenAPI, 5 adaptera SQLite, 15 API/konkurencji i 2 migracji SQL. Wszystkie nowe przypadki przeszły. Dodatkowy celowany przebieg SQL 18/18 (17 nowych i istniejący wyścig edycji), 16 s. Nie sumować powtórzeń jako odrębnych testów.
+
+| Grupa | Powodzenie | Niepowodzenie | Pominięte w końcowym runnerze | Czas |
+|---|---:|---:|---:|---|
+| Pełny xKsef.Tests, z bezpiecznymi SQL quota | 3709 | 0 | 0 | 3 min 20 s |
+| GusBirLoginOnlySafetyTests, wyłącznie offline | 13 | 0 | 0 | 104 ms runner / 1,92 s polecenie |
+| React/Vitest, 17 plików | 398 | 0 | 0 | 2,07 s runner |
+| Playwright, lokalny preview i mockowane API | 164 | 0 | 0 | ok. 5 min 30 s |
+
+Całe rozwiązanie: ostatni build 0 błędów, 4 istniejące ostrzeżenia, 6,87 s; wcześniejsza przebudowa wszystkich dotkniętych projektów 0 błędów, 5 ostrzeżeń, 63,54 s. Istniejące ostrzeżenia: NU1510 w Infrastructure/CredentialService, CS8765 KsefAuthenticationXmlValidator, CS8602 KsefInvoiceXsltTransformer, xUnit2031 w manualnym teście bezpieczeństwa GUS (przy jego przebudowie). Nie aktualizowano pakietów ani niezwiązanego kodu. TypeScript tsc --noEmit i Vite build: powodzenie, 9,60 s polecenie; istniejący warning chunka AG Grid >500 kB. Pozostałe ostrzeżenia środowiskowe: eksperymentalne strip-types Node oraz NO_COLOR/FORCE_COLOR. Diagnostic security scanner frontendu: 3 pliki, 0 wykryć.
+
+Kontrola EF uruchomiona offline przez Infrastructure, bez API i bez połączenia do bazy: No changes have been made to the model since the last migration. git diff --check: exit 0. Dodatkowo 21 nowych plików: brak trailing whitespace i markerów konfliktów. Statyczny przegląd 65 zmienionych/nowych plików i skan typowych kluczy/tokenów: 0 dopasowań; dokumentacja nie zawiera sekretów ani rzeczywistych danych uwierzytelniających. Ostateczny status: 44 M, 21 ??, 0 staged; master/HEAD pozostają acf02b148160fc505a820da964b0d54b99a0edda. Bez commita i push.
+
+Nie uruchomiono 2 rzeczywistych live GUS i 5 Playwright live korzystających z roboczego środowiska. To świadome wyłączenie zakresu, nie sukces ani pominięcie w liczniku uruchomionego runnera. SQL quota włączono wyłącznie przez istniejący GusQuota.Sql.runsettings: nowe własne bazy LocalDB, bez rzeczywistych wywołań GUS. Żaden przebieg nie korzystał z roboczych baz xKsef/CredentialService.
+
+Pośrednie wyniki nie były zielone. Pierwszy pełny przebieg: 3562/3697, 122 błędy, 13 wyłączonych domyślnie SQL quota; przyczyny obejmowały brak JSON_VALUE w starej fixture SQLite, oczekiwania starego kontraktu/400 zamiast 422 i historyczne metadane. Poprawki fixture/kontraktów opisuje §11.8. Następne przebiegi ujawniły rzeczywisty deadlock odczytu split SELECT, wariant anulowania SqlClient oraz test wymagający wcześniejszego przeplatania SELECT z zapisem; wszystkie te przypadki naprawiono bez usuwania asercji integralności. Nowe testy operacji połączonej skorygowano do istniejącej reguły unieważniania kwalifikacji i dwóch przyrostów Revision. W części przebiegów istniejące testy WPF miały niestabilne błędy schowka/focus; nie modyfikowano ich ani kodu WPF, w ostatnim pełnym przebiegu wszystkie przeszły. Pierwsze npm test w sandboxie otrzymało EPERM przy uruchomieniu git przez scanner; ponowienie z uprawnieniami wykonania przeszło bez zmian kodu/pakietów. Końcowy wynik powyżej pochodzi z ponownej pełnej regresji po ostatniej zmianie helpera anulowania.
+
+Główne wykonane polecenia (TRX/logi w prywatnym TEMP poza repozytorium):
+
+~~~powershell
+git branch --show-current
+git rev-parse HEAD
+git status --short
+git diff
+git ls-remote origin refs/heads/master
+dotnet build xKsef.slnx --no-restore --nologo -m:1 -nr:false -v:quiet
+dotnet ef migrations has-pending-model-changes --project xKsef.Infrastructure --startup-project xKsef.Infrastructure --no-build
+dotnet test xKsef.Tests/xKsef.Tests.csproj --settings xKsef.Tests/GusQuota.Sql.runsettings --no-build --no-restore --logger 'console;verbosity=minimal' --logger 'trx;LogFileName=3e-acceptance.trx' --results-directory "$env:TEMP/xksef-3e-tests"
+dotnet test xKsef.GusBir.ManualTests/xKsef.GusBir.ManualTests.csproj --no-build --no-restore --filter 'FullyQualifiedName~GusBirLoginOnlySafetyTests'
+# W xKsef.Web:
+npm test
+npm run build
+npm run test:e2e
+# W katalogu głównym:
+git diff --check
+git status --short
+~~~
+
+Wykonano też celowane filtry polityki/metadanych, API/migracji, anulowania oraz 15 samodzielnych powtórzeń poprzedniego testu wyścigu do diagnostyki; nie zastępują one końcowego pełnego przebiegu. Pliki TRX zachowano poza repozytorium. W chwili tego historycznego przebiegu pakiet 3E był gotowy do przeglądu; późniejsze poprawki opisano w §12, a ostateczny odbiór w §13. 3F i dalszych procesów nie rozpoczęto. Nie należy uruchamiać nowej aplikacji na roboczym schemacie 3C; wdrożenie migracji 3D/3E wymaga osobnego kontrolowanego działania operatora.
+
+### 11.8. Zmiany istniejących testów i ograniczenia
+
+Istniejące asercje danych, wersji, rollbacku, izolacji tenantów, rezerwacji i liczby zapisów pozostają. Adapter żądań BrowserAuthenticationFixture opakowuje stare dane create w jawny request InvoiceId/OperationId/Data, a testowy reader odczytuje Current z odpowiedzi operacji. To zmiana kontraktu HTTP, nie ukrywanie niepoprawnego wyniku. Biznesowe odmowy zatwierdzania mają teraz 422 zamiast 400; wadliwe dane zwykłego create/update nadal 400. Test braku uprawnienia zatwierdzania oczekuje niezależnego Approve zamiast Issue. Mocki otrzymały nowe porty/signatury, a metadane testowe uwzględniają faktycznie istniejące migracje 3C/3D/3E.
+
+Pełna regresja ujawniła starszą lukę SQLite: CHECK historii 3C używa JSON_VALUE i TRY_CONVERT, których adapter nie implementował. Dodano deterministyczne lokalne funkcje dla używanych ścieżek skalarnych i GUID oraz 5 przypadków ochrony CHECK; nie usuwano ograniczeń, FK ani testów. Fixture historycznej migracji VAT zasila dawną tabelę Tenants przez parametr SQL zamiast bieżącej encji z nowszą kolumną. Nie modyfikowano historycznej migracji.
+
+Nowe testy: 26 przypadków polityki/DTO/OpenAPI, 15 przypadków API/współbieżności/utraty praw oraz 2 migracji SQL i 5 adaptera SQLite. Obejmują również atomowe create-and-approve i update-and-approve, rollback niepoprawnego zatwierdzenia, replay i stale version. Odmowa prawa przed blokadą i po SQL przed COMMIT ma osobne warianty; oba sprawdzają rollback wersji/danych/historii i poprawny retry w tym samym scope. Diagnostyczny observer wyjątku w fixture nie obsługuje ani nie zmienia odpowiedzi; test wyścigu nadal wymaga dokładnie jednego 200 i jednego 409.
+
+Ograniczenia: implementacja API zmienia kontrakt tworzenia, zatwierdzania oraz reprezentację enumów zgodnie z zaakceptowanymi decyzjami; przyszły formularz musi używać nowych kontraktów. Pełne odpowiedzi/szczegóły pierwszej walidacji nie są archiwizowane. Polling lokalnej niezakończonej transakcji może nie widzieć jej wpisu. Prawa przyszłych procesów nie oznaczają ich implementacji. Brak wdrożenia na roboczą bazę, potwierdzenia podatkowego/FA(3) i realnego KSeF/GUS. Historyczny brak odbioru z §11 zastępuje ostateczna akceptacja z §13. 3F pozostaje nierozpoczęty.
+
+
+Zapis Draft sprawdza teraz bieżący RowVersion pod już pozyskaną blokadą nagłówka, przed stagingiem ordynatów i zapisem kolekcji. To dodatkowa ochrona poprawnego 409 przed możliwym wcześniejszym błędem ograniczenia podrzędnego. Test opóźnionego zapisu sprawdza zachowanie danych zwycięzcy i brak nowej historii po konflikcie. Zwykłe autosave Draft nadal nie tworzy zdarzenia historii dla każdego zapisu (reguła 3C).
+
+Nie zmieniono dotychczasowej konserwatywnej reguły kwalifikacji: zmiana danych wcześniej potwierdzonego projektu może unieważnić potwierdzenia. Save-and-approve nadal podlega temu walidatorowi i zwraca 422 z rollbackiem. Test pozytywnej aktualizacji uzupełnia niekompletny Draft i jawnie potwierdza jego kwalifikacje; nie omija istniejących zasad. Dalsza precyzja reguł kwalifikacji/kalkulatora pozostaje odpowiednim kolejnym etapem.
+
+Uzupełnienie hierarchii odczytów po regresji 3E: observer testowy potwierdził SqlException 1205 opakowany przez SqlServerExecutionStrategy w GetAsync/PopulateSplitIncludeCollectionAsync. Był to cykl odczytu split SELECT z zapisem; sama kontrola wersji przed DML nie rozwiązywała tego przypadku. Nie zmieniono asercji 200/409 ani nie dodano retry.
+
+Odczyt pełnego agregatu bez transakcji nadrzędnej rozpoczyna krótką transakcję READ COMMITTED i pobiera Shared applock tenant–InvoiceId przed dowolnym SELECT nagłówka/dzieci. Trzyma go do końca całego obrazu. Czytelnicy tego samego dokumentu mogą działać równolegle; piszący używa tego samego zasobu w trybie Exclusive przed nagłówkiem U. Nie ma globalnej blokady tenanta ani zmian RCSI/ustawień bazy. Odczyt wewnątrz istniejącej transakcji pobiera od razu Exclusive i nagłówek U, ponieważ ta transakcja może następnie zapisywać; nie występuje upgrade Shared→Exclusive. Transakcje koordynatora zachowują wcześniejszy poziom OperationId→InvoiceId. Lekki status/lista nie wczytują kolekcji i nie uzyskują tej dodatkowej blokady agregatu.
+
+Testy SQL kontrolują zatrzymany odczyt, drugi równoległy odczyt, oczekujący zapis i kompletność zwróconego obrazu. Osobny test anuluje odczyt oczekujący na zapis i sprawdza poprawny kolejny odczyt po COMMIT. Historyczny opis §10 odzwierciedla wcześniejszy odbiór 3D; niniejsze uzupełnienie jest aktualną zasadą dla pełnych odczytów w 3E.
+
+Test SalesInvoiceSplitReadRetriesWhenAWriterCommitsBetweenHeaderAndChildren z poprzedniej implementacji czekał na COMMIT piszącego przed zwolnieniem bramki odczytu. Nowa synchronizacja celowo uniemożliwia takie przeplatanie. Test przemianowano na SalesInvoiceSplitReadKeepsCompleteImageAndDelaysConcurrentWriter: sprawdza kompletny stary obraz, oczekiwanie piszącego, a po jego COMMIT zachowuje wszystkie wcześniejsze asercje końcowych cen/sum/revision. Nie osłabiono spójności odczytu ani sprawdzania końcowego zapisu. Nie zmieniono ochronnego guardu testu globalnego cleanup sesji.
+
+SqlClient w rzeczywistym teście anulowania licznika zgłosił również InvalidOperationException podczas wysyłania RPC (ExecuteFlush), zamiast wcześniej obserwowanego SqlException. Wspólny helper tłumaczy oba warianty na OperationCanceledException wyłącznie przy rzeczywiście anulowanym tokenie. Zachowano oryginalną asercję anulowania, brak wpisu operacji/rezerwacji/licznika oraz retry tego samego klucza.
+
+### 11.9. Pliki do przeglądu
+
+44 pliki zmodyfikowane (M), 21 nowych (??); żadnych zmian staged. Wszystkie pozostawiono do przeglądu, bez commita/push. Pełny manifest:
+
+```text
+ M XKsef.Domain/SalesInvoices/Operations/SalesInvoiceOperation.cs
+ M XKsef.Domain/SalesInvoices/SalesInvoice.cs
+ M docs/SalesInvoiceImplementationPlan.md
+ M docs/XKSEF_CONTEXT.md
+ M xKesf.Application/SalesInvoices/History/ISalesInvoiceHistoryReader.cs
+ M xKesf.Application/SalesInvoices/ISalesInvoiceRepository.cs
+ M xKesf.Application/SalesInvoices/Operations/ISalesInvoiceOperationExecutor.cs
+ M xKesf.Application/SalesInvoices/Operations/SalesInvoiceOperationHash.cs
+ M xKesf.Application/SalesInvoices/Operations/SalesInvoiceOperations.cs
+ M xKesf.Application/SalesInvoices/SalesInvoiceContractMapper.cs
+ M xKesf.Application/SalesInvoices/SalesInvoiceService.cs
+ M xKesf.Application/Tenants/ITenantPermissionService.cs
+ M xKsef.Api/Controllers/SalesInvoicesController.cs
+ M xKsef.Api/ExceptionHandlers/SalesInvoiceExceptionHandler.cs
+ M xKsef.Api/Program.cs
+ M xKsef.Contracts/SalesInvoices/SalesInvoiceContracts.cs
+ M xKsef.Contracts/SalesInvoices/SalesInvoiceFa3Contracts.cs
+ M xKsef.Infrastructure/DependencyInjection.cs
+ M xKsef.Infrastructure/Migrations/AppDbContextModelSnapshot.cs
+ M xKsef.Infrastructure/Persistance/Configuration/SalesInvoiceOperationConfiguration.cs
+ M xKsef.Infrastructure/Persistance/Repositories/SalesInvoiceHistoryReader.cs
+ M xKsef.Infrastructure/Persistance/Repositories/SalesInvoiceOperationExecutor.cs
+ M xKsef.Infrastructure/Persistance/Repositories/SalesInvoiceRepository.cs
+ M xKsef.Infrastructure/Persistance/SqlTransactionLocks.cs
+ M xKsef.Infrastructure/Tenants/TenantPermissionService.cs
+ M xKsef.Tests/Application/SalesInvoiceApprovalTests.cs
+ M xKsef.Tests/Application/SalesInvoiceOperationHashTests.cs
+ M xKsef.Tests/Infrastructure/FourVatCalculationModelTests.cs
+ M xKsef.Tests/Infrastructure/SqliteTestSchema.cs
+ M xKsef.Tests/Infrastructure/SqliteTestSchemaTests.cs
+ M xKsef.Tests/Infrastructure/StoredInvoiceModelAndMigrationTests.cs
+ M xKsef.Tests/Infrastructure/TenantPermissionServiceTests.cs
+ M xKsef.Tests/Integration/BrowserAuthenticationFixture.cs
+ M xKsef.Tests/Integration/FourVatCalculationTests.cs
+ M xKsef.Tests/Integration/InvoiceNumberSeriesTests.cs
+ M xKsef.Tests/Integration/InvoiceNumberingTests.cs
+ M xKsef.Tests/Integration/SalesInvoiceApprovalTests.cs
+ M xKsef.Tests/Integration/SalesInvoiceBankAccountTests.cs
+ M xKsef.Tests/Integration/SalesInvoiceFa3Tests.cs
+ M xKsef.Tests/Integration/SalesInvoicePaymentTests.cs
+ M xKsef.Tests/Integration/SalesInvoiceSettlementTests.cs
+ M xKsef.Tests/Integration/SalesInvoiceSnapshotTests.cs
+ M xKsef.Tests/Integration/SalesInvoiceTests.cs
+ M xKsef.Tests/Integration/SalesInvoiceUnapprovalTests.cs
+?? XKsef.Domain/Tenants/TenantPermissionOverride.cs
+?? xKesf.Application/SalesInvoices/ISalesInvoiceReadRepository.cs
+?? xKesf.Application/SalesInvoices/SalesInvoiceIssuanceRules.cs
+?? xKesf.Application/SalesInvoices/SalesInvoiceReadService.cs
+?? xKesf.Application/Tenants/ITenantPermissionAdministrationService.cs
+?? xKesf.Application/Tenants/TenantPermissionPolicy.cs
+?? xKsef.Api/Controllers/SalesInvoiceApiConfiguration.cs
+?? xKsef.Api/Controllers/SalesInvoiceEnumSchemaTransformer.cs
+?? xKsef.Api/Controllers/TenantPermissionsController.cs
+?? xKsef.Contracts/SalesInvoices/SalesInvoiceOperationContracts.cs
+?? xKsef.Contracts/SalesInvoices/SalesInvoiceWireEnums.cs
+?? xKsef.Contracts/Tenants/TenantPermissionContracts.cs
+?? xKsef.Infrastructure/Migrations/20261201063612_AddSalesInvoicePermissionsAndCommands.Designer.cs
+?? xKsef.Infrastructure/Migrations/20261201063612_AddSalesInvoicePermissionsAndCommands.cs
+?? xKsef.Infrastructure/Persistance/Configuration/TenantPermissionOverrideConfiguration.cs
+?? xKsef.Infrastructure/Persistance/Repositories/SalesInvoiceReadRepository.cs
+?? xKsef.Infrastructure/Tenants/TenantPermissionAdministrationService.cs
+?? xKsef.Infrastructure/Tenants/TenantPermissionOverrideReader.cs
+?? xKsef.Tests/Application/TenantPermissionPolicyTests.cs
+?? xKsef.Tests/Integration/SalesInvoice3EMigrationTests.cs
+?? xKsef.Tests/Integration/SalesInvoiceApi3ETests.cs
+```
+
+## 12. Poprawki po audycie 3E — realizacja zaakceptowanych wariantów B
+
+Stan początkowy: master, acf02b148160fc505a820da964b0d54b99a0edda, 44 M / 21 nowych / 0 staged, bez usunięć. W chwili rozpoczęcia poprawek użytkownik zaakceptował sposób rozwiązania A01–A05, bez odbioru implementacji; ostatecznie zaakceptował całość 2026-12-01 (§13). Opis §11 i jego manifest/wyniki dokumentują stan przed tymi poprawkami. Wyniki końcowej weryfikacji poprawek podano w §12.6; 3F nie rozpoczęto. Robocza baza nadal celowo ma schemat 3C i nie jest używana przez narzędzia/testy.
+
+### 12.1. A01 — lokalne savepointy i granica jednostki pracy
+
+Znalezisko: przy dołączeniu do transakcji nadrzędnej odmowa autoryzacji po SQL nie cofała SQL, a samo Clear trackera nie zapobiegało COMMIT przez wywołującego. Zaakceptowany wariant B: lokalny savepoint dla każdej mutacji. Wspólny SalesInvoicePersistenceScope obejmuje Add/Save/Delete/Unapprove, a przez Save również Approve i Recalculate. Own transaction jest zatwierdzana przez helper; w transakcji nadrzędnej powstaje unikalny 32-znakowy savepoint. Kolejność zasobów pozostaje operation key (gdy dotyczy) → dokument → nagłówek U → zależne dane. SAVE TRANSACTION nie wprowadza dodatkowej blokady danych.
+
+Wyjątek, w tym anulowanie, uruchamia sprzątanie z CancellationToken.None. Przy XACT_STATE()=1 następuje rollback do checkpointu i selektywne odłączenie grafu tej faktury wraz z własną historią/obrazami; inne śledzone zasoby pozostają. W razie braku możliwości bezpiecznego rollbacku następuje przerwanie całej transakcji, zamknięcie/dispose rzeczywistego połączenia i dispose kontekstu. Nie opieramy ochrony COMMIT tylko na fladze lub zalogowaniu wyjątku. Właściciel musi wtedy porzucić cały scope.
+
+SaveChanges zapisuje cały kontekst, dlatego helper odmawia rozpoczęcia mutacji przy niezapisanych zmianach innych zasobów: pozostawia je w trackerze, ale nie dołącza do nieudanej faktury. Można je wcześniej zapisać w tej samej transakcji lub użyć oddzielnej jednostki pracy. Wcześniejsze poprawne SQL pozostaje po skutecznym rollbacku lokalnym. Dla SQL Server również przy MARS używane są jawne savepointy, tak jak w istniejącym koordynatorze: SupportsSavepoints=false dotyczy automatycznych checkpointów EF, a nie zakazu jawnego SAVE TRANSACTION. Kod repozytorium nie utrzymuje otwartego readera między poleceniami. Nieobsługiwany checkpoint innego providera jest odrzucany przed DML; błąd utworzenia/rollbacku jawnego checkpointu SQL powoduje porzucenie całej transakcji. Nie deklarujemy wsparcia dowolnych jednoczesnych aktywnych batchy MARS. Savepointy koordynatora 3D i operacji składowych mają odrębne nazwy, zachowując atomowość save-and-approve.
+
+### 12.2. A02 — wspólny kontrakt błędów tenantowych
+
+Znalezisko: tekstowe 400 dla złego nagłówka i 500 dla znanego konfliktu serii. Zaakceptowany wariant B obejmuje cały wspólny TenantAuthorizationFilter. Dla uwierzytelnionego żądania błędny/brakujący X-Tenant-Id zwraca application/problem+json, status=400, title, code=InvalidTenantHeader i traceId. Uwierzytelnianie (401), 403 i kontrola członkostwa pozostają bez zmian. SalesInvoiceExceptionHandler mapuje InvoiceNumberSeriesConflictException na 409, zachowując jego dotychczasowy code (domyślnie ConcurrencyConflict). Nie zmienia się kontrakt niezwiązanych błędów. React i WPF są weryfikowane pod kątem kompatybilności; nie zmienia się zachowania ani wyglądu UI.
+
+Przegląd wszystkich użyć wspólnego filtra obejmuje SalesInvoices, Invoices, InvoicePdf, InvoiceImport, Contractors, InvoiceNumberSeries, KsefTest oraz oznaczone akcje KsefAuthentication. Testy HTTP błędnych nagłówków bezpośrednio obejmują cztery rodziny (sprzedaż, odczyt faktur, kontrahenci, serie); pozostałe przeanalizowano jako użytkowników tego samego filtra, bez rzeczywistych wywołań integracji. Istniejące metody WPF korzystają z EnsureSuccessStatusCode lub odczytu ProblemDetails z bezpiecznym fallbackiem; nowe testy kompatybilności używają transportu w pamięci, a pełna regresja obejmuje wcześniejsze testy klientów.
+
+### 12.3. A03 — odczyty bez zbędnych kolekcji i bez cache praw
+
+Znalezisko: pełna historia/defaulty serii dla samego IsActive oraz zbędne powtórzenie tych samych kontroli przy mapowaniu DTO. Zaakceptowany wariant B: IsActiveAsync jest pojedynczym tenantowym AnyAsync bez Include; wykorzystywany przez walidację, allowedActions i przygotowanie projektu. List/ToDto korzystają z jednego świeżego zestawu praw w danym punkcie decyzyjnym zamiast powtarzania sprawdzenia Read tuż przed pobraniem tego zestawu. Kontrole na wejściu/wyjściu core, po oczekiwaniu na blokadę, po SQL, przed COMMIT i przy replay pozostają. Nie ma cache między żądaniami. Nie zmieniono indeksów, schematu ani OFFSET; pozostają przyszłe pomiary planów wykonania na reprezentatywnej skali. Akcji per wiersz nie dodano.
+
+Pomiar przed zmianą: lista 13, szczegóły 27, allowedActions/DTO 11, aktywność serii 4 polecenia EF SQL. Po zmianie odpowiednio: **11, 22, 6, 1**. Test `SalesInvoice3EQueryMeasurementsUseTheSameInvoiceAndControlledSqlContext` używa takiej samej kontrolowanej faktury z aktywną serią; pierwszy pomiar wykonano przed zmianą kodu Application. Nie jest to wcześniejszy szacunek statyczny 11 (który pomijał obsługę sesji). Lista i szczegóły są rzeczywistymi żądaniami HTTP z sesją; allowedActions/DTO mierzy mapowanie wcześniej odczytanego dokumentu, a nie cały GET. Interceptor liczy polecenia EF, nie liczy natywnych applocków ani BEGIN/COMMIT. To pomiar liczby poleceń dla tego scenariusza, nie benchmark czasu/przepustowości ani gwarantowany limit zapytań.
+
+### 12.4. A04 — trwałość hashy, prawdziwe OpenAPI i rzeczywiste oczekiwania SQL
+
+Zaakceptowany wariant B: literalne wektory v2, wygenerowany dokument OpenAPI, obserwacja rzeczywistych oczekiwań DMV i konkurencyjna zmiana serii. Algorytmy v1/v2 i dotychczasowe wektory v1 nie są zmieniane. Obserwator SQL testów wymaga nazwy własnej bazy xKsef_Tests_<GUID>, sprawdza realny WAIT/CONVERT na APPLICATION X albo konkretną sesję LCK_M_*, ma timeout 10 s i krótko odpytuje DMV. Upływ czasu sam nie pozwala zaliczyć testu. Zadania są zwalniane i kończone przed kontrolą stanu końcowego.
+
+Test `SalesInvoice3EGeneratedOpenApiMatchesRealWireEnumsAndOperationContracts` pobiera `/openapi/v1.json` z testowego hosta skonfigurowanego z rzeczywistym generatorem i transformerem produkcyjnym. Sprawdza schematy, tekstowe wartości enumów, nullable, dokładne decimal, endpointy i rzeczywistą serializację DTO. Host nie uruchamia produkcyjnego Program ani migracji roboczej bazy. Test ujawnił błąd generatora .NET 10 przy opcjonalnym parametrze `Guid OperationId = default`: eksport próbował serializować null jako Guid. Usunięto domyślność parametru głównego konstruktora `ApproveSalesInvoiceRequest`, dodając jawny JsonConstructor oraz zachowując kompatybilny konstruktor dwuargumentowy z Guid.Empty. Dotychczasowa walidacja żądania nadal odrzuca brak poprawnego OperationId. Projekt testowy dopuszcza namespace interceptorów generatora OpenAPI; bez zmiany pakietów lub konfiguracji środowiska.
+
+Test równoległej zmiany serii czeka na rzeczywistą blokadę odczytu konkretnej sesji SQL, zwalnia zapis konfiguracji i weryfikuje zakończenie obu zadań, `ActiveSeriesRequired`, niezmieniony Draft/wersję oraz izolację tenantów. Pozytywny wynik dotyczy tego scenariusza; nie dowodzi wyeliminowania wszystkich możliwych deadlocków.
+
+#### Niezależne wektory v2
+
+Test `FrozenV2MatchesIndependentCombinedCommandVectors` przechowuje pięć literalnych oczekiwanych SHA-256. Dane: InvoiceId `c8d7dc3f-60a1-4d26-a218-52fb72d0a0ed`; nowy Draft z liczbowymi zerami dla ModelVersion/Kind/VatMethod/GlobalDiscountBasis/PdfLanguage, Currency="PLN". Pola IssuePlace, SaleDateMode, SalePeriod, Participants, Fa3, NumberSeriesId, PlannedIssueDate, SaleDate, GlobalDiscount, Notes, Seller, Buyer, Lines, ExchangeRates i Details mają null; ostatni wariant zmienia tylko Participants na []. Kind=4 oznacza CreateAndApprove, Kind=5 SaveAndApprove. ExpectedVersion jest base64 wskazanych bajtów lub null.
+
+| Kind | Revision | ExpectedVersion (hex) | Participants | SHA-256 v2 |
+|---|---:|---|---|---|
+| 4 | 0 | null | null | BC291B245C8A18C2E98223486F741917C1AB822491643CF3A4E94FED50DFAD38 |
+| 5 | 42 | 0001020304050607 | null | D76450DDCEE55C783B97D1870C7B1F6305622421E5EA1D02DE3EDA62C35814DE |
+| 5 | 43 | 0001020304050607 | null | E523911E5378248DCC3CD5F36156AA7A0CAB6E0BD96774D739B31812552004E9 |
+| 5 | 42 | 0101020304050607 | null | CB0F41907BC28BB8DEB3A1EE96A479ADB4DF1455DFEBDAAEEA56B0BEFCC044E5 |
+| 4 | 0 | null | [] | 021C845ACEC8F7542E392E086AA24B03CED5F81F3FB0F730C7CBC19E70D0987A |
+
+Niezależna weryfikacja wykonana w Node.js, bez wywołania produkcyjnego hashera, według poniższego przepisu. Klucze sortowane porządkowo, brak spacji, kodowanie UTF-8; stałe liczby całkowite unikają różnic formatowania decimal. Wewnętrzny envelope zawsze ma Kind=0; rodzaj operacji połączonej i revision są w zewnętrznym preimage v2. Poniższy skrypt pozwala odtworzyć wszystkie pięć wartości:
+
+```js
+const crypto = require('node:crypto');
+const canonical = v => v === null ? 'null' : Array.isArray(v)
+  ? '[' + v.map(canonical).join(',') + ']'
+  : typeof v === 'object'
+    ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}'
+    : JSON.stringify(v);
+const sha = s => crypto.createHash('sha256').update(s, 'utf8').digest('hex').toUpperCase();
+const draft = {ModelVersion:0,Kind:0,VatMethod:0,GlobalDiscountBasis:0,PdfLanguage:0,Currency:'PLN'};
+for (const key of ['IssuePlace','SaleDateMode','SalePeriod','Participants','Fa3','NumberSeriesId',
+  'PlannedIssueDate','SaleDate','GlobalDiscount','Notes','Seller','Buyer','Lines','ExchangeRates','Details']) draft[key] = null;
+for (const [kind,revision,hex,empty] of [[4,0,null,false],[5,42,'0001020304050607',false],
+  [5,43,'0001020304050607',false],[5,42,'0101020304050607',false],[4,0,null,true]]) {
+  const parameters = {...draft, Participants: empty ? [] : null};
+  const inner = {Version:'sales-invoice/v1',Kind:0,InvoiceId:'c8d7dc3f-60a1-4d26-a218-52fb72d0a0ed',
+    ExpectedVersion:hex === null ? null : Buffer.from(hex,'hex').toString('base64'),Parameters:parameters};
+  console.log(sha('sales-invoice/v2|' + kind + '|' + revision + '|' + sha(canonical(inner))));
+}
+```
+
+### 12.5. A05 — zaakceptowane założenia skali
+
+Około 10 000 tenantów, 10 000 użytkowników, 100–10 000 faktur rocznie na tenant. Teoretyczny wspólny górny zakres 100 mln rocznie nie jest pomiarem ani gwarancją przepustowości. Przeszukano dokumentację; jedyne aktualne twierdzenie o limicie 1200 zastąpiono w kontekście. Historyczne wyniki i teksty pozostają bez zmian. Nie dodano indeksów/migracji na podstawie tych założeń.
+
+### 12.6. Weryfikacja poprawek i ograniczenia
+
+Końcowa pełna regresja po dostosowaniu jawnych savepointów MARS: **3744/3744, 0 błędów, 0 pominięć, 3 min 29 s**. Obejmuje 621 przypadków Integration i 3123 pozostałe .NET, w tym bezpieczne opt-in SQL quota. Dodatkowy celowany przebieg jawnych checkpointów MARS/SQL doomed: 4/4, 0 błędów/pominięć, 5 s; nie sumować powtórzeń. GUS offline safety: 13/13 (132 ms), React/Vitest: 400/400 w 17 plikach (2,52 s runnera), TypeScript/Vite: poprawne (Vite 1,14 s, całe polecenie około 10 s), Playwright: 164/164 (5,9 min), bez błędów i pominięć. Względem początku poprawek dodano **35 przypadków .NET** (28 SQL, 5 hash v2, 2 WPF) i **2 React**. EF has-pending-model-changes: brak różnic po końcowym buildzie; działa przez fabrykę projektową bez połączenia z bazą. Końcowy build całego rozwiązania: **0 błędów, 4 znane ostrzeżenia (2 NU1510, CS8765, CS8602), 1 min 25,42 s**.
+
+Końcowy git diff --check: kod 0, bez komunikatów. Osobno sprawdzono whitespace nowych plików: 0 ustaleń. Kontrola 78 plików całego 3E nie wykazała wzorców kluczy prywatnych, JWT, kluczy AWS/GitHub ani literalnych przypisań sekretów; diagnostyka frontendowa także bez ustaleń. To kontrola zawartości zmian, nie certyfikat bezpieczeństwa całego systemu. W chwili tej weryfikacji HEAD wskazywał acf02b148160fc505a820da964b0d54b99a0edda na master. Wszystkie A01–A05 zrealizowano i zweryfikowano w opisanym zakresie. Po tej regresji 3E było gotowe do końcowego przeglądu, bez commita/push. **Ostateczna akceptacja użytkownika: 2026-12-01 (§13)**. 3F nie rozpoczęto.
+
+Polecenia (wyniki TRX/logi przechowywane poza repozytorium, w prywatnym katalogu TEMP/xksef-3e-fixes):
+
+```text
+dotnet build xKsef.slnx --no-restore --nologo -m:1 -nr:false -v:quiet
+dotnet test xKsef.Tests/xKsef.Tests.csproj --settings xKsef.Tests/GusQuota.Sql.runsettings --no-build --no-restore
+dotnet test xKsef.GusBir.ManualTests/xKsef.GusBir.ManualTests.csproj --no-build --no-restore --filter FullyQualifiedName~GusBirLoginOnlySafetyTests
+npm test                         # w xKsef.Web
+npm run build                    # tsc --noEmit && vite build
+npm run test:e2e                  # lokalny preview, mockowane API
+dotnet ef migrations has-pending-model-changes --project xKsef.Infrastructure --startup-project xKsef.Infrastructure --no-build
+git diff --check
+```
+
+Diagnostyka pośrednia (nie są to końcowe wyniki): pierwszy test tworzenia błędnie przenosił Id pozycji z innego dokumentu; poprawiono dane testowe na nowe Id, bez poluzowania walidacji. Test WPF wymagał syntetycznego access tokena w kontekście żądania; transport pozostaje w pamięci. Nowy generator OpenAPI początkowo wymagał namespace interceptorów (CS9137); następnie wykrył rzeczywisty błąd domyślnego Guid opisany w §12.4. Resolver testowy uzupełniono o prawidłowe oneOf, obok anyOf. Test uszkodzonej transakcji odczytuje faktyczne XACT_STATE=-1 przez reader przed błędem batch-end 3998 i automatycznym rollbackiem SQL Server: ExecuteScalar drenował batch i nie oddawał wyniku, a GetInt32 wymagał zamiany na Convert.ToInt32, gdyż SQL zwraca Int16. Żadna z tych korekt obserwacji nie usuwa sprawdzenia niemożności COMMIT i końcowego stanu danych.
+
+Pierwsza pełna regresja: 3743/3744, 1 błąd, 0 pominięć, 4 min 17 s. Ujawniła nową zbyt szeroką odmowę MARS w helperze, sprzeczną z istniejącą obsługą jawnych checkpointów SQL Server. Zachowano bez zmian istniejący test `SalesInvoiceOperationBusinessFailureAfterWriteUsesSavepointAndPersistsOnlyFailedOutcome` dla MARS=false/true i poprawiono helper. Nowy test MARS sprawdza realny rollback po SQL, COMMIT wcześniejszej pracy i brak dokumentu/historii. Nie zmieniano istniejących oczekiwań idempotencji.
+
+Wcześniejsza pełniejsza przebudowa raportowała znane NU1510 (dwa projekty), CS8765 (XmlValidator), CS8602 (Xslt), xUnit2031 (test manual safety). Dodatkowe ostrzeżenia narzędzi: Node experimental strip-types, duży chunk AG Grid, NO_COLOR/FORCE_COLOR Playwright oraz fallback VSTEST_ARTIFACTS_DIRECTORY. Pakietów nie aktualizowano. Poprawiono mieszane końce linii repozytorium; nie zmienia to działania kodu.
+
+Bezpieczeństwo: SQL wyłącznie w bazach xKsef_Tests_<GUID> na LocalDB, sprawdzane IsLocalDB/DB_NAME i własność fixture; SQLite izolowane. Fixtures odrzucają rzeczywisty CredentialService i operacje integracji KSeF; GUS mockowany. Zestaw quota testuje wyłącznie magazyn SQL, nie SOAP. Playwright używa osobnego preview 127.0.0.1:4173 bez reuseExistingServer. Świadomie nie uruchomiono live GUS/KSeF, test:live ani aplikacji na roboczej bazie, testów obciążeniowych skali docelowej i przyszłych procesów 3F+. Nie ma nowych migracji, zmian indeksów lub schematu wynikających z tych poprawek; istniejące pliki migracji 3E/snapshot pozostały identyczne względem początku zadania. Nie zmieniono specyfikacji, pakietów, roboczych connection stringów, szyfrowania ani przechowywania poświadczeń. Baza robocza pozostaje na 3C; tego kodu nie wolno na niej uruchamiać bez odrębnego kontrolowanego wdrożenia migracji 3D/3E.
+
+### 12.7. Manifest: poprawki audytowe a cały pakiet 3E
+
+Poprawki względem zastanego katalogu roboczego: **20 istniejących plików zmienionych, 7 nowych**. Różnicę ustalono z zapisanych SHA-256 plików na początku zadania; obejmuje także pliki już nieśledzone z pierwotnego 3E. Stan całego pakietu przed commitem zamykającym względem bazowego HEAD: **50 M, 28 nowych, 0 staged, brak usunięć**. Obejmuje zachowane 44 M/21 nowych pierwotnego 3E. Poniżej najpierw dokładny zakres bieżących poprawek, następnie pełny status całego 3E.
+
+```text
+MOD docs/SalesInvoiceImplementationPlan.md
+MOD docs/XKSEF_CONTEXT.md
+MOD xKesf.Application/InvoiceNumbering/IInvoiceNumberSeriesRepository.cs
+MOD xKesf.Application/SalesInvoices/SalesInvoiceIssuanceRules.cs
+MOD xKesf.Application/SalesInvoices/SalesInvoiceReadService.cs
+MOD xKesf.Application/SalesInvoices/SalesInvoiceService.cs
+MOD xKsef.Api/Authorization/TenantAuthorizationFilter.cs
+MOD xKsef.Api/ExceptionHandlers/SalesInvoiceExceptionHandler.cs
+MOD xKsef.Contracts/SalesInvoices/SalesInvoiceContracts.cs
+MOD xKsef.Infrastructure/Persistance/AppDbContext.cs
+MOD xKsef.Infrastructure/Persistance/Repositories/InvoiceNumberSeriesRepository.cs
+MOD xKsef.Infrastructure/Persistance/Repositories/SalesInvoiceOperationExecutor.cs
+MOD xKsef.Infrastructure/Persistance/Repositories/SalesInvoiceRepository.cs
+NEW xKsef.Infrastructure/Persistance/SalesInvoicePersistenceScope.cs
+NEW xKsef.Tests/Application/InvoiceApiProblemCompatibilityTests.cs
+MOD xKsef.Tests/Application/SalesInvoiceApprovalTests.cs
+MOD xKsef.Tests/Application/SalesInvoiceOperationHashTests.cs
+MOD xKsef.Tests/Integration/BrowserAuthenticationFixture.cs
+NEW xKsef.Tests/Integration/SalesInvoice3EQueryTests.cs
+MOD xKsef.Tests/Integration/SalesInvoiceApi3ETests.cs
+NEW xKsef.Tests/Integration/SalesInvoiceApiContractAuditTests.cs
+NEW xKsef.Tests/Integration/SalesInvoiceSavepointTests.cs
+NEW xKsef.Tests/Integration/SalesInvoiceSeriesConcurrencyTests.cs
+MOD xKsef.Tests/Integration/SalesInvoiceTests.cs
+NEW xKsef.Tests/Integration/SqlServerLockObserver.cs
+MOD xKsef.Tests/xKsef.Tests.csproj
+MOD xKsef.Web/src/platform/api/ApiClient.test.ts
+```
+
+```text
+ M XKsef.Domain/SalesInvoices/Operations/SalesInvoiceOperation.cs
+ M XKsef.Domain/SalesInvoices/SalesInvoice.cs
+ M docs/SalesInvoiceImplementationPlan.md
+ M docs/XKSEF_CONTEXT.md
+ M xKesf.Application/InvoiceNumbering/IInvoiceNumberSeriesRepository.cs
+ M xKesf.Application/SalesInvoices/History/ISalesInvoiceHistoryReader.cs
+ M xKesf.Application/SalesInvoices/ISalesInvoiceRepository.cs
+ M xKesf.Application/SalesInvoices/Operations/ISalesInvoiceOperationExecutor.cs
+ M xKesf.Application/SalesInvoices/Operations/SalesInvoiceOperationHash.cs
+ M xKesf.Application/SalesInvoices/Operations/SalesInvoiceOperations.cs
+ M xKesf.Application/SalesInvoices/SalesInvoiceContractMapper.cs
+ M xKesf.Application/SalesInvoices/SalesInvoiceService.cs
+ M xKesf.Application/Tenants/ITenantPermissionService.cs
+ M xKsef.Api/Authorization/TenantAuthorizationFilter.cs
+ M xKsef.Api/Controllers/SalesInvoicesController.cs
+ M xKsef.Api/ExceptionHandlers/SalesInvoiceExceptionHandler.cs
+ M xKsef.Api/Program.cs
+ M xKsef.Contracts/SalesInvoices/SalesInvoiceContracts.cs
+ M xKsef.Contracts/SalesInvoices/SalesInvoiceFa3Contracts.cs
+ M xKsef.Infrastructure/DependencyInjection.cs
+ M xKsef.Infrastructure/Migrations/AppDbContextModelSnapshot.cs
+ M xKsef.Infrastructure/Persistance/AppDbContext.cs
+ M xKsef.Infrastructure/Persistance/Configuration/SalesInvoiceOperationConfiguration.cs
+ M xKsef.Infrastructure/Persistance/Repositories/InvoiceNumberSeriesRepository.cs
+ M xKsef.Infrastructure/Persistance/Repositories/SalesInvoiceHistoryReader.cs
+ M xKsef.Infrastructure/Persistance/Repositories/SalesInvoiceOperationExecutor.cs
+ M xKsef.Infrastructure/Persistance/Repositories/SalesInvoiceRepository.cs
+ M xKsef.Infrastructure/Persistance/SqlTransactionLocks.cs
+ M xKsef.Infrastructure/Tenants/TenantPermissionService.cs
+ M xKsef.Tests/Application/SalesInvoiceApprovalTests.cs
+ M xKsef.Tests/Application/SalesInvoiceOperationHashTests.cs
+ M xKsef.Tests/Infrastructure/FourVatCalculationModelTests.cs
+ M xKsef.Tests/Infrastructure/SqliteTestSchema.cs
+ M xKsef.Tests/Infrastructure/SqliteTestSchemaTests.cs
+ M xKsef.Tests/Infrastructure/StoredInvoiceModelAndMigrationTests.cs
+ M xKsef.Tests/Infrastructure/TenantPermissionServiceTests.cs
+ M xKsef.Tests/Integration/BrowserAuthenticationFixture.cs
+ M xKsef.Tests/Integration/FourVatCalculationTests.cs
+ M xKsef.Tests/Integration/InvoiceNumberSeriesTests.cs
+ M xKsef.Tests/Integration/InvoiceNumberingTests.cs
+ M xKsef.Tests/Integration/SalesInvoiceApprovalTests.cs
+ M xKsef.Tests/Integration/SalesInvoiceBankAccountTests.cs
+ M xKsef.Tests/Integration/SalesInvoiceFa3Tests.cs
+ M xKsef.Tests/Integration/SalesInvoicePaymentTests.cs
+ M xKsef.Tests/Integration/SalesInvoiceSettlementTests.cs
+ M xKsef.Tests/Integration/SalesInvoiceSnapshotTests.cs
+ M xKsef.Tests/Integration/SalesInvoiceTests.cs
+ M xKsef.Tests/Integration/SalesInvoiceUnapprovalTests.cs
+ M xKsef.Tests/xKsef.Tests.csproj
+ M xKsef.Web/src/platform/api/ApiClient.test.ts
+?? XKsef.Domain/Tenants/TenantPermissionOverride.cs
+?? xKesf.Application/SalesInvoices/ISalesInvoiceReadRepository.cs
+?? xKesf.Application/SalesInvoices/SalesInvoiceIssuanceRules.cs
+?? xKesf.Application/SalesInvoices/SalesInvoiceReadService.cs
+?? xKesf.Application/Tenants/ITenantPermissionAdministrationService.cs
+?? xKesf.Application/Tenants/TenantPermissionPolicy.cs
+?? xKsef.Api/Controllers/SalesInvoiceApiConfiguration.cs
+?? xKsef.Api/Controllers/SalesInvoiceEnumSchemaTransformer.cs
+?? xKsef.Api/Controllers/TenantPermissionsController.cs
+?? xKsef.Contracts/SalesInvoices/SalesInvoiceOperationContracts.cs
+?? xKsef.Contracts/SalesInvoices/SalesInvoiceWireEnums.cs
+?? xKsef.Contracts/Tenants/TenantPermissionContracts.cs
+?? xKsef.Infrastructure/Migrations/20261201063612_AddSalesInvoicePermissionsAndCommands.Designer.cs
+?? xKsef.Infrastructure/Migrations/20261201063612_AddSalesInvoicePermissionsAndCommands.cs
+?? xKsef.Infrastructure/Persistance/Configuration/TenantPermissionOverrideConfiguration.cs
+?? xKsef.Infrastructure/Persistance/Repositories/SalesInvoiceReadRepository.cs
+?? xKsef.Infrastructure/Persistance/SalesInvoicePersistenceScope.cs
+?? xKsef.Infrastructure/Tenants/TenantPermissionAdministrationService.cs
+?? xKsef.Infrastructure/Tenants/TenantPermissionOverrideReader.cs
+?? xKsef.Tests/Application/InvoiceApiProblemCompatibilityTests.cs
+?? xKsef.Tests/Application/TenantPermissionPolicyTests.cs
+?? xKsef.Tests/Integration/SalesInvoice3EMigrationTests.cs
+?? xKsef.Tests/Integration/SalesInvoice3EQueryTests.cs
+?? xKsef.Tests/Integration/SalesInvoiceApi3ETests.cs
+?? xKsef.Tests/Integration/SalesInvoiceApiContractAuditTests.cs
+?? xKsef.Tests/Integration/SalesInvoiceSavepointTests.cs
+?? xKsef.Tests/Integration/SalesInvoiceSeriesConcurrencyTests.cs
+?? xKsef.Tests/Integration/SqlServerLockObserver.cs
+```
+
+## 13. Formalne zamknięcie pakietu 3E — 2026-12-01
+
+**Status: zakończony i ostatecznie zaakceptowany przez użytkownika 2026-12-01**, łącznie z wszystkimi poprawkami po audycie 3E-A01–3E-A05. Odbiór obejmuje uprawnienia tenantowe, komendy i API pakietu 3E oraz zakończone poprawki bezpieczeństwa transakcji, błędów API, odczytów SQL, testów regresyjnych i dokumentacji skali. Historyczne stany oczekiwania na odbiór w §11–12 nie określają już aktualnego statusu. Specyfikacja 2.2 i zakres implementacji nie zostały zmienione podczas formalnego zamknięcia.
+
+### 13.1. Końcowa podstawa odbioru
+
+| Zestaw | Zaliczone | Nieudane | Pominięte w końcowym przebiegu |
+|---|---:|---:|---:|
+| .NET, w tym izolowane testy SQL | 3744 | 0 | 0 |
+| GUS offline safety | 13 | 0 | 0 |
+| React/Vitest | 400 | 0 | 0 |
+| Playwright z lokalnym preview i mockami | 164 | 0 | 0 |
+| **Łącznie, bez celowanych powtórzeń** | **4321** | **0** | **0** |
+
+Kompilacja całego rozwiązania, TypeScript/Vite i kontrola zgodności modelu EF ze snapshotem zakończyły się powodzeniem. Czasy, znane ostrzeżenia i diagnostyka pośrednich niepowodzeń pozostają w §12.6. Przy zamknięciu nie ponawiano testów: sprawdzono zapis ostatniej pozytywnej regresji i brak późniejszych zmian plików implementacji/testów; zmieniono wyłącznie ten plan i kontekst projektu. Testów live KSeF/GUS, Playwright live ani testów obciążeniowych skali docelowej nie wykonano i nie zaliczono do podanej sumy.
+
+### 13.2. Zachowane ograniczenia i punkt wznowienia
+
+- Odłożone pozostają pomiary wydajności na reprezentatywnych danych, analiza planów SQL, dopasowanie indeksów i koszt głębokiego OFFSET; nie zmieniono indeksów ani strategii stronicowania w A03. Założenie do 100 mln faktur rocznie jest teoretyczne, bez pomiaru lub gwarancji przepustowości.
+- Przy nieudanym bezpiecznym rollbacku helper porzuca całą transakcję/kontekst. Niezapisane zmiany innych zasobów należy zapisać przed mutacją faktury albo użyć osobnej jednostki pracy. Nie deklarujemy obsługi dowolnych jednoczesnych batchy MARS ani dowodu braku wszystkich możliwych deadlocków.
+- Odbiór nie oznacza produkcyjnego wdrożenia, potwierdzenia podatkowego/FA(3), uruchomienia integracji zewnętrznych ani realizacji przyszłych procesów wystawiania, kolejki lub UI.
+- **Robocza baza pozostaje na schemacie 3C**, ostatnia zastosowana migracja według operatora: 20261129194904_AddSalesInvoiceBusinessHistory. Migracje 3D AddSalesInvoiceOperations i 3E AddSalesInvoicePermissionsAndCommands pozostają niezastosowane. Nie otwierano ani nie modyfikowano tej bazy i roboczej bazy CredentialService, nie uruchamiano nowej aplikacji na tym schemacie. Przyszłe wdrożenie wymaga odrębnego kontrolowanego działania.
+- **Kolejny punkt wznowienia: pakiet 3F, jeszcze nierozpoczęty.** Oczekiwanie na osobne polecenie użytkownika; formalne zamknięcie nie rozpoczyna kolejnego pakietu.
+
+### 13.3. Zakres zamykającego commita i publikacji
+
+Stan wejściowy zamknięcia potwierdzony: master, HEAD acf02b148160fc505a820da964b0d54b99a0edda, 50 zmodyfikowanych plików śledzonych i 28 nowych, 0 staged, brak usunięć. Lokalny origin/master i rzeczywisty zdalny refs/heads/master wskazywały ten sam bazowy commit. Wszystkie **78 ścieżek** porównano z pełnym manifestem §12.7; brak różnic. Statusy M/?? w tym manifeście dokumentują stan przed stagingiem, nie stan repozytorium po zamknięciu.
+
+Jeden commit zamykający obejmuje wyłącznie te 78 plików: całą implementację 3E, poprawki audytowe i dokumentację odbioru. Komunikat: `Complete sales invoice package 3E with tenant permissions, commands and audit fixes`. Publikacja zgodnie ze zleceniem: standardowy push na origin/master, bez force; po push kontrola zgodności lokalnego HEAD, origin/master i rzeczywistego zdalnego master oraz czystości katalogu roboczego. Pełny hash i wynik publikacji podaje raport końcowy zadania, aby nie tworzyć samoodwołania hasha wewnątrz commita.
+
+Kontrola przed stagingiem i commitem obejmuje kompletność manifestu, brak przypadkowych plików/artefaktów/lokalnych konfiguracji, przegląd dokumentacji i sekretów, git diff --check, a po stagingu git diff --cached --check i dokładny zakres 78 ścieżek. W formalnym zamknięciu brak zmian kodu, testów, pakietów, konfiguracji środowisk, migracji lub baz. Nie wykonywano rzeczywistych wywołań KSeF/GUS i nie ingerowano w CredentialService.

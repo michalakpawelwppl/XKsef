@@ -36,7 +36,7 @@ public sealed partial class BrowserAuthenticationTests
         var created = await CreateSalesAsync(browser, tenant, draft);
         using var approvalResponse = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{created.Id}/approve", new ApproveSalesInvoiceRequest(created.Version, created.Revision), tenantId: tenant);
         Assert.True(approvalResponse.IsSuccessStatusCode, await approvalResponse.Content.ReadAsStringAsync());
-        var approved = (await approvalResponse.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var approved = (await ReadSalesDocumentAsync(approvalResponse.Content))!;
         string before;
         using (var scope = f.Scope())
         {
@@ -78,7 +78,7 @@ public sealed partial class BrowserAuthenticationTests
         if (reason == "transport") draft = draft with { Fa3 = draft.Fa3 with { Qualifications = draft.Fa3.Qualifications with { HasNewMeansOfTransport = new(2, null, true) } } };
         var created = await CreateSalesAsync(browser, tenant, draft);
         using var response = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{created.Id}/approve", new ApproveSalesInvoiceRequest(created.Version, created.Revision), tenantId: tenant);
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         var code = reason switch { "unresolved" => "QualificationUnresolved", "unconfirmed" => "QualificationNotConfirmed", "margin" => "MarginCalculationNotImplemented",
             "oss" => "TaxTreatmentCalculationNotImplemented", "selfBilling" => "SelfBillingNotSupported", _ => "NewTransportDataNotSupported" };
         Assert.Contains(code, await response.Content.ReadAsStringAsync());

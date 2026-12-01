@@ -63,7 +63,7 @@ public sealed class SalesInvoiceApprovalTests
     {
         var invoice = Invoice(); var repository = new Repository(invoice);
         var error = await Assert.ThrowsAsync<TenantPermissionDeniedException>(() => Service(repository, false).ApproveAsync(invoice.TenantId, invoice.Id, "user", invoice.RowVersion, invoice.Revision));
-        Assert.Equal(TenantPermissions.SalesInvoicesIssue, error.Permission); Assert.Equal(0, repository.Reads); Assert.Equal(0, repository.Saves);
+        Assert.Equal(TenantPermissions.SalesInvoicesApprove, error.Permission); Assert.Equal(0, repository.Reads); Assert.Equal(0, repository.Saves);
     }
 
     [Theory]
@@ -99,6 +99,7 @@ public sealed class SalesInvoiceApprovalTests
     private sealed class Clock : TimeProvider { public override DateTimeOffset GetUtcNow() => Now; }
     private sealed class SeriesRepository : IInvoiceNumberSeriesRepository
     {
+        public Task<bool> IsActiveAsync(Guid tenantId, Guid id, CancellationToken cancellationToken) => Task.FromResult(true);
         public Task<NumberSeries?> GetAsync(Guid tenantId, Guid id, bool tracking, CancellationToken cancellationToken)
         {
             var series = NumberSeries.Create(tenantId, new("FV", "FV", "{prefix}/{number}/{year}", 6, NumberSeriesResetMode.Yearly), "user", Now);
@@ -117,17 +118,20 @@ public sealed class SalesInvoiceApprovalTests
     private sealed class Permissions(bool allowed) : ITenantPermissionService
     {
         public Task<bool> HasPermissionAsync(string userId, Guid tenantId, string permission, CancellationToken cancellationToken = default)
-        { Assert.Equal(TenantPermissions.SalesInvoicesIssue, permission); return Task.FromResult(allowed); }
+        { Assert.Equal(TenantPermissions.SalesInvoicesApprove, permission); return Task.FromResult(allowed); }
     }
     private sealed class Repository(SalesInvoice invoice) : ISalesInvoiceRepository
     {
-        public Task<SalesInvoice> UnapproveAsync(Guid tenantId, Guid id, byte[] expectedVersion, int expectedRevision, string actor, DateTimeOffset now, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<SalesInvoice> UnapproveAsync(Guid tenantId, Guid id, byte[] expectedVersion, int expectedRevision, string actor, DateTimeOffset now, CancellationToken cancellationToken, Func<CancellationToken, Task>? authorize = null) => throw new NotSupportedException();
         public int Saves { get; private set; }
         public int Reads { get; private set; }
         public Task<SalesInvoice?> GetAsync(Guid tenantId, Guid id, bool tracking, CancellationToken cancellationToken)
         { Reads++; Assert.True(tracking); return Task.FromResult<SalesInvoice?>(tenantId == invoice.TenantId && id == invoice.Id ? invoice : null); }
-        public Task SaveAsync(SalesInvoice value, byte[] expectedVersion, CancellationToken cancellationToken) { Saves++; return Task.CompletedTask; }
-        public Task AddAsync(SalesInvoice value, CancellationToken cancellationToken) => throw new InvalidOperationException();
+        public Task SaveAsync(SalesInvoice value, byte[] expectedVersion, CancellationToken cancellationToken, Func<CancellationToken, Task>? authorize = null) { Saves++; return Task.CompletedTask; }
+        public Task<SalesInvoiceListPage> ListAsync(Guid tenantId, SalesInvoiceListQuery query, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<bool> HasForeignIdsAsync(Guid tenantId, Guid? invoiceId, IReadOnlyCollection<Guid> lines, IReadOnlyCollection<Guid> participants, CancellationToken cancellationToken) => Task.FromResult(false);
+        public Task DeleteAsync(Guid tenantId, Guid id, byte[] expectedVersion, CancellationToken cancellationToken, Func<CancellationToken, Task>? authorize = null) => throw new NotSupportedException();
+        public Task AddAsync(SalesInvoice value, CancellationToken cancellationToken, Func<CancellationToken, Task>? authorize = null) => throw new InvalidOperationException();
         public Task<SalesInvoiceListPage> ListDraftsAsync(Guid tenantId, int page, int pageSize, CancellationToken cancellationToken) => throw new InvalidOperationException();
     }
 }

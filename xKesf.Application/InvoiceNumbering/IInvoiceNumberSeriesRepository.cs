@@ -8,6 +8,7 @@ public interface IInvoiceNumberSeriesRepository
 {
     Task<T> ExecuteAsync<T>(Guid tenantId, Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken);
     Task<NumberSeries?> GetAsync(Guid tenantId, Guid id, bool tracking, CancellationToken cancellationToken);
+    Task<bool> IsActiveAsync(Guid tenantId, Guid id, CancellationToken cancellationToken);
     Task<IReadOnlyList<NumberSeries>> ListAsync(Guid tenantId, CancellationToken cancellationToken);
     Task<bool> NameExistsAsync(Guid tenantId, Guid excludedId, string normalizedName, CancellationToken cancellationToken);
     Task<bool> HasCountersAsync(Guid tenantId, Guid seriesId, CancellationToken cancellationToken);

@@ -33,14 +33,14 @@ public sealed class ExactDecimalConverter : JsonConverter<ExactDecimal>
     public override void Write(Utf8JsonWriter writer, ExactDecimal value, JsonSerializerOptions options) => writer.WriteStringValue(value.Value.ToString(CultureInfo.InvariantCulture));
 }
 
-public sealed record DiscountDto(int Kind, ExactDecimal Value);
+public sealed record DiscountDto([property: JsonConverter(typeof(DiscountKindWireConverter))] int Kind, ExactDecimal Value);
 public sealed record InvoiceAddressDto(string CountryCode, string Line1, string? Line2 = null, string? Gln = null);
 public sealed record InvoiceContactDto(string? Email, string? Phone);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record InvoicePartyDto
 {
     public string? Name { get; init; }
-    public int IdentifierKind { get; init; }
+    [JsonConverter(typeof(TaxIdentifierKindWireConverter))] public int IdentifierKind { get; init; }
     public string? Identifier { get; init; }
     public string? IdentifierCountryCode { get; init; }
     public InvoiceAddressDto? Address { get; init; }
@@ -50,8 +50,8 @@ public sealed record InvoicePartyDto
     public string? Eori { get; init; }
     public string? BuyerLinkKey { get; init; }
     public string? CustomerNumber { get; init; }
-    public int? SellerStatus { get; init; }
-    public int TaxpayerStatus { get; init; }
+    [JsonConverter(typeof(SellerInformationStatusWireConverter))] public int? SellerStatus { get; init; }
+    [JsonConverter(typeof(QualificationValueWireConverter))] public int TaxpayerStatus { get; init; }
     public QualificationDecisionDto PlPrefix { get; init; } = new();
 }
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
@@ -62,7 +62,7 @@ public sealed record SalesInvoiceLineDto
     public string? Unit { get; init; }
     public ExactDecimal? Quantity { get; init; }
     public ExactDecimal? UnitPrice { get; init; }
-    public int PriceBasis { get; init; }
+    [JsonConverter(typeof(PriceBasisWireConverter))] public int PriceBasis { get; init; }
     public string TaxCode { get; init; } = "23";
     public DiscountDto? Discount { get; init; }
     public string? ProductCode { get; init; }
@@ -73,7 +73,7 @@ public sealed record SalesInvoiceLineDto
     public DateOnly? SaleDate { get; init; }
     public InvoiceTaxTreatmentDto? TaxTreatment { get; init; }
     public InvoiceExemptionBasisDto? ExemptionBasis { get; init; }
-    public int? Procedure { get; init; }
+    [JsonConverter(typeof(InvoiceProcedureCodeWireConverter))] public int? Procedure { get; init; }
     public string? Pkob { get; init; }
     public QualificationDecisionDto Annex15 { get; init; } = new();
     public ExactDecimal? ExciseAmount { get; init; }
@@ -87,7 +87,7 @@ public sealed record ExchangeRateDto
     public ExactDecimal Rate { get; init; }
     public ExactDecimal QuotedUnits { get; init; } = new(1m);
     public ExactDecimal? OriginalRate { get; init; }
-    public int Source { get; init; }
+    [JsonConverter(typeof(ExchangeRateSourceWireConverter))] public int Source { get; init; }
     public string? SourceReference { get; init; }
     public DateOnly? RateDate { get; init; }
     public DateOnly? ReferenceDate { get; init; }
@@ -98,11 +98,11 @@ public sealed record ExchangeRateDto
     public Guid? OriginalSnapshotId { get; init; }
 }
 public sealed record PaymentTermDto(DateOnly? DueDate, [property: JsonConverter(typeof(PaymentTermQuantityConverter))] System.Numerics.BigInteger? Quantity = null, string? Unit = null, string? StartingEvent = null);
-public sealed record BankAccountDto(string Number, string? Swift = null, string? BankName = null, string? Description = null, int? BankOwnAccountType = null);
+public sealed record BankAccountDto(string Number, string? Swift = null, string? BankName = null, string? Description = null, [property: JsonConverter(typeof(BankOwnAccountTypeWireConverter))] int? BankOwnAccountType = null);
 public sealed record AdditionalDescriptionDto(string Key, string Value, Guid? LineId = null);
 public sealed record SalesInvoiceDetailsDto
 {
-    public int? PaymentStatus { get; init; }
+    [JsonConverter(typeof(InvoicePaymentStatusWireConverter))] public int? PaymentStatus { get; init; }
     public DateOnly? PaymentDate { get; init; }
     public IReadOnlyList<PartialPaymentDto> PartialPayments { get; init; } = [];
     public CashDiscountDto? CashDiscount { get; init; }
@@ -122,19 +122,19 @@ public sealed record SalesInvoiceDraftDto
 {
     public int ModelVersion { get; init; } = 1;
     public string? IssuePlace { get; init; }
-    public int? SaleDateMode { get; init; }
+    [JsonConverter(typeof(SaleDateModeWireConverter))] public int? SaleDateMode { get; init; }
     public InvoiceSalePeriodDto? SalePeriod { get; init; }
     public IReadOnlyList<InvoiceParticipantDto> Participants { get; init; } = [];
     public SalesInvoiceFa3Dto Fa3 { get; init; } = new();
     public Guid? NumberSeriesId { get; init; }
-    public int Kind { get; init; }
+    [JsonConverter(typeof(SalesInvoiceKindWireConverter))] public int Kind { get; init; }
     public DateOnly? PlannedIssueDate { get; init; }
     public DateOnly? SaleDate { get; init; }
     public string Currency { get; init; } = "PLN";
-    public int VatMethod { get; init; }
+    [JsonConverter(typeof(VatCalculationMethodWireConverter))] public int VatMethod { get; init; }
     public DiscountDto? GlobalDiscount { get; init; }
-    public int GlobalDiscountBasis { get; init; }
-    public int PdfLanguage { get; init; }
+    [JsonConverter(typeof(PriceBasisWireConverter))] public int GlobalDiscountBasis { get; init; }
+    [JsonConverter(typeof(PdfPresentationLanguageWireConverter))] public int PdfLanguage { get; init; }
     public string? Notes { get; init; }
     public InvoicePartyDto? Seller { get; init; }
     public InvoicePartyDto? Buyer { get; init; }
@@ -142,17 +142,24 @@ public sealed record SalesInvoiceDraftDto
     public IReadOnlyList<ExchangeRateDto> ExchangeRates { get; init; } = [];
     public SalesInvoiceDetailsDto Details { get; init; } = new();
 }
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record UpdateSalesInvoiceRequest(string Version, SalesInvoiceDraftDto Draft);
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record RecalculateSalesInvoiceRequest(string Version);
-public sealed record ApproveSalesInvoiceRequest(string Version, int Revision);
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+[method: JsonConstructor]
+public sealed record ApproveSalesInvoiceRequest(string Version, int Revision, Guid OperationId)
+{
+    public ApproveSalesInvoiceRequest(string Version, int Revision) : this(Version, Revision, Guid.Empty) { }
+}
 public sealed record SalesInvoiceApprovalDto(Guid Id, string ApprovedBy, DateTimeOffset ApprovedAt, int SourceRevision, int ApprovedRevision);
 public sealed record SalesInvoiceIssueDto(string Path, string Code, string Message);
 public sealed record SalesInvoiceIssuanceValidationDto(bool IsReadyForIssuance, IReadOnlyList<SalesInvoiceIssueDto> Errors, IReadOnlyList<SalesInvoiceIssueDto> Warnings);
 public sealed record SalesInvoiceTotalsDto(ExactDecimal? Net, ExactDecimal? Vat, ExactDecimal? Gross, ExactDecimal? VatPln, ExactDecimal GlobalDiscountAmount);
-public sealed record SalesInvoiceLineResultDto(Guid Id, ExactDecimal? Net, ExactDecimal? Vat, ExactDecimal? Gross, ExactDecimal? VatPln, ExactDecimal GlobalDiscountAllocation, ExactDecimal VatRoundingAdjustment, int? VatAmountOrigin = null, ExactDecimal? VatBaseRoundingAdjustment = null);
-public sealed record VatCalculationDetailsDto(int Version, int Method, int Basis, ExactDecimal TaxBase, ExactDecimal Rate);
+public sealed record SalesInvoiceLineResultDto(Guid Id, ExactDecimal? Net, ExactDecimal? Vat, ExactDecimal? Gross, ExactDecimal? VatPln, ExactDecimal GlobalDiscountAllocation, ExactDecimal VatRoundingAdjustment, [property: JsonConverter(typeof(VatAmountOriginWireConverter))] int? VatAmountOrigin = null, ExactDecimal? VatBaseRoundingAdjustment = null);
+public sealed record VatCalculationDetailsDto(int Version, [property: JsonConverter(typeof(VatCalculationMethodWireConverter))] int Method, [property: JsonConverter(typeof(PriceBasisWireConverter))] int Basis, ExactDecimal TaxBase, ExactDecimal Rate);
 public sealed record SalesInvoiceTaxSummaryDto(string TaxCode, ExactDecimal Net, ExactDecimal Vat, ExactDecimal Gross, ExactDecimal VatPln, VatCalculationDetailsDto? CalculationDetails = null);
 public sealed record ExchangeRateHistoryDto(ExchangeRateDto Snapshot, bool IsCurrent, DateTimeOffset CreatedAt, string CreatedBy);
-public sealed record SalesInvoiceDto(Guid Id, int DocumentStatus, int Revision, string Version, SalesInvoiceDraftDto Draft, bool CalculationComplete, string CalculationVersion, SalesInvoiceTotalsDto Totals, IReadOnlyList<SalesInvoiceLineResultDto> LineResults, IReadOnlyList<SalesInvoiceTaxSummaryDto> TaxSummaries, IReadOnlyList<ExchangeRateHistoryDto> ExchangeRateHistory, IReadOnlyList<SalesInvoiceIssueDto> MissingData, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, SalesInvoiceApprovalDto? Approval = null, string? InvoiceNumber = null, string? KsefNumber = null, Guid? FinalNumberReservationId = null, IReadOnlyList<QualificationDecisionStateDto>? QualificationDecisions = null, InvoiceSettlementAmountsDto? SettlementAmounts = null, int? KsefStatus = null, int? InvoiceIssueMode = null, bool IsKsefRequired = true);
-public sealed record SalesInvoiceListItemDto(Guid Id, int DocumentStatus, DateOnly? PlannedIssueDate, string Currency, ExactDecimal? Net, ExactDecimal? Vat, ExactDecimal? Gross, DateTimeOffset UpdatedAt, int Revision);
-public sealed record SalesInvoiceListDto(IReadOnlyList<SalesInvoiceListItemDto> Items, int TotalCount, int Page, int PageSize);
+public sealed record SalesInvoiceDto(Guid Id, [property: JsonConverter(typeof(DocumentStatusWireConverter))] int DocumentStatus, int Revision, string Version, SalesInvoiceDraftDto Draft, bool CalculationComplete, string CalculationVersion, SalesInvoiceTotalsDto Totals, IReadOnlyList<SalesInvoiceLineResultDto> LineResults, IReadOnlyList<SalesInvoiceTaxSummaryDto> TaxSummaries, IReadOnlyList<ExchangeRateHistoryDto> ExchangeRateHistory, IReadOnlyList<SalesInvoiceIssueDto> MissingData, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, SalesInvoiceApprovalDto? Approval = null, string? InvoiceNumber = null, string? KsefNumber = null, Guid? FinalNumberReservationId = null, IReadOnlyList<QualificationDecisionStateDto>? QualificationDecisions = null, InvoiceSettlementAmountsDto? SettlementAmounts = null, [property: JsonConverter(typeof(KsefStatusWireConverter))] int? KsefStatus = null, [property: JsonConverter(typeof(InvoiceIssueModeWireConverter))] int? InvoiceIssueMode = null, bool IsKsefRequired = true, IReadOnlyList<SalesInvoiceActionDto>? AllowedActions = null);
+public sealed record SalesInvoiceListItemDto(Guid Id, [property: JsonConverter(typeof(DocumentStatusWireConverter))] int DocumentStatus, DateOnly? PlannedIssueDate, string Currency, ExactDecimal? Net, ExactDecimal? Vat, ExactDecimal? Gross, DateTimeOffset UpdatedAt, int Revision);
+public sealed record SalesInvoiceListDto(IReadOnlyList<SalesInvoiceListItemDto> Items, int TotalCount, int Page, int PageSize, IReadOnlyList<SalesInvoiceActionDto>? AllowedActions = null);

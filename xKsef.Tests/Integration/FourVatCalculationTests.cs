@@ -28,16 +28,16 @@ public sealed partial class BrowserAuthenticationTests
         Assert.Equal("sales-v3", created.CalculationVersion);
         using var recalc = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{created.Id}/recalculate", new RecalculateSalesInvoiceRequest(created.Version), tenantId: tenant);
         Assert.True(recalc.IsSuccessStatusCode, await recalc.Content.ReadAsStringAsync());
-        var recalculated = (await recalc.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var recalculated = (await ReadSalesDocumentAsync(recalc.Content))!;
         Assert.Equal(created.Totals, recalculated.Totals);
         using var get = await browser.SendAsync(HttpMethod.Get, $"/api/sales-invoices/{created.Id}", tenantId: tenant);
-        var saved = (await get.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var saved = (await ReadSalesDocumentAsync(get.Content))!;
         Assert.Equal((int)method, saved.Draft.VatMethod); Assert.Equal(recalculated.Version, saved.Version);
         Assert.All(saved.LineResults, x => Assert.Equal(method is VatCalculationMethod.ByNetTotals or VatCalculationMethod.ByGrossTotals ? (int)VatAmountOrigin.TaxGroupAllocation : (int)VatAmountOrigin.PerLineCalculation, x.VatAmountOrigin));
         Assert.Equal((int)method, Assert.Single(saved.TaxSummaries).CalculationDetails!.Method);
         using var approval = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{created.Id}/approve", new ApproveSalesInvoiceRequest(saved.Version, saved.Revision), tenantId: tenant);
         Assert.True(approval.IsSuccessStatusCode, await approval.Content.ReadAsStringAsync());
-        var approved = (await approval.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var approved = (await ReadSalesDocumentAsync(approval.Content))!;
         using (var scope = f.Scope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -64,7 +64,7 @@ public sealed partial class BrowserAuthenticationTests
         var created = await CreateSalesAsync(browser, tenant, source);
         using var put = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{created.Id}", new UpdateSalesInvoiceRequest(created.Version, created.Draft with { VatMethod = 2 }), tenantId: tenant);
         Assert.True(put.IsSuccessStatusCode, await put.Content.ReadAsStringAsync());
-        var changed = (await put.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var changed = (await ReadSalesDocumentAsync(put.Content))!;
         Assert.Equal(.03m, created.Totals.Vat!.Value.Value); Assert.Equal(.02m, changed.Totals.Vat!.Value.Value);
         Assert.Equal(created.Revision + 1, changed.Revision); Assert.NotEqual(created.Version, changed.Version);
         Assert.Equal(created.Draft.Lines.Select(x => x.Id), changed.Draft.Lines.Select(x => x.Id));
@@ -86,7 +86,7 @@ public sealed partial class BrowserAuthenticationTests
         Assert.True(recalc.IsSuccessStatusCode, await recalc.Content.ReadAsStringAsync());
         using var get = await browser.SendAsync(HttpMethod.Get, $"/api/sales-invoices/{created.Id}", tenantId: tenant);
         Assert.True(get.IsSuccessStatusCode, await get.Content.ReadAsStringAsync());
-        var saved = (await get.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var saved = (await ReadSalesDocumentAsync(get.Content))!;
         Assert.Equal(decimal.Parse(net, System.Globalization.CultureInfo.InvariantCulture), saved.Totals.Net!.Value.Value);
         Assert.Equal(decimal.Parse(vat, System.Globalization.CultureInfo.InvariantCulture), saved.Totals.Vat!.Value.Value);
         Assert.Equal(decimal.Parse(gross, System.Globalization.CultureInfo.InvariantCulture), saved.Totals.Gross!.Value.Value);

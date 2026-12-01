@@ -11,6 +11,11 @@ namespace xKsef.Infrastructure.Persistence.Repositories;
 
 public sealed class InvoiceNumberSeriesRepository(AppDbContext db) : IInvoiceNumberSeriesRepository
 {
+    public Task<bool> IsActiveAsync(Guid tenantId, Guid id, CancellationToken cancellationToken)
+    {
+        Guard(tenantId);
+        return db.Set<NumberSeries>().AsNoTracking().AnyAsync(x => x.TenantId == tenantId && x.Id == id && x.IsActive, cancellationToken);
+    }
     public async Task<T> ExecuteAsync<T>(Guid tenantId, Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken)
     {
         Guard(tenantId);

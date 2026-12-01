@@ -43,6 +43,8 @@ public static partial class SalesInvoiceContractMapper
             invoice.SettlementAmounts is not { } settlement ? null : new(Exact(settlement.ChargesTotal), Exact(settlement.DeductionsTotal), Exact(settlement.AmountDue), Exact(settlement.Overpayment)), (int?)invoice.KsefStatus, (int?)invoice.InvoiceIssueMode, invoice.IsKsefRequired);
     }
     public static SalesInvoiceListDto ToDto(SalesInvoiceListPage page) => new(page.Items.Select(x => new SalesInvoiceListItemDto(x.Id, (int)x.DocumentStatus, x.PlannedIssueDate, x.Currency, Exact(x.NetAmount), Exact(x.VatAmount), Exact(x.GrossAmount), x.UpdatedAt, x.Revision)).ToArray(), page.TotalCount, page.Page, page.PageSize);
+    public static IReadOnlyList<QualificationDecisionStateDto> ToQualificationStates(SalesInvoiceDraft data) => SalesInvoiceFa3Validator.Decisions(data).Select(x => State(x.Path, x.Decision)).ToArray();
+    public static SalesInvoiceDraftDto ToDataDto(SalesInvoiceDraft data) => Draft(data);
     private static SalesInvoiceDraftDto Draft(SalesInvoiceDraft x) => new()
     {
         ModelVersion = x.ModelVersion, IssuePlace = x.IssuePlace, SaleDateMode = (int?)x.SaleDateMode, SalePeriod = x.SalePeriod is null ? null : new(x.SalePeriod.From, x.SalePeriod.To), Participants = x.Participants.Select(Participant).ToArray(), Fa3 = Fa3(x.Fa3), NumberSeriesId = x.NumberSeriesId, Kind = (int)x.Kind, PlannedIssueDate = x.PlannedIssueDate, SaleDate = x.SaleDate, Currency = x.Currency, VatMethod = (int)x.VatMethod, GlobalDiscount = Discount(x.GlobalDiscount), GlobalDiscountBasis = (int)x.GlobalDiscountBasis, PdfLanguage = (int)x.PdfLanguage, Notes = x.Notes,

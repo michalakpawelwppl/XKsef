@@ -1,6 +1,6 @@
 namespace xKsef.Domain.SalesInvoices.Operations;
 
-public enum SalesInvoiceOperationKind { Create = 0, Approve = 1, Unapprove = 2, OnlineIssuance = 3 }
+public enum SalesInvoiceOperationKind { Create = 0, Approve = 1, Unapprove = 2, OnlineIssuance = 3, CreateAndApprove = 4, UpdateAndApprove = 5 }
 public enum SalesInvoiceOperationStatus { InProgress = 0, Succeeded = 1, Failed = 2 }
 
 /// <summary>Business operation metadata and compact outcome; never a request/response archive.</summary>

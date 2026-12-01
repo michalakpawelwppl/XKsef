@@ -4,8 +4,8 @@ namespace xKsef.Contracts.SalesInvoices;
 
 public sealed record InvoiceSalePeriodDto(DateOnly? From, DateOnly? To);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed record QualificationDecisionDto(int Value = 0, int? SuggestedValue = null, bool Confirm = false, string? Reason = null);
-public sealed record QualificationDecisionStateDto(string Path, int Value, int? SuggestedValue, int Source, string? Reason,
+public sealed record QualificationDecisionDto([property: JsonConverter(typeof(QualificationValueWireConverter))] int Value = 0, [property: JsonConverter(typeof(QualificationValueWireConverter))] int? SuggestedValue = null, bool Confirm = false, string? Reason = null);
+public sealed record QualificationDecisionStateDto(string Path, [property: JsonConverter(typeof(QualificationValueWireConverter))] int Value, [property: JsonConverter(typeof(QualificationValueWireConverter))] int? SuggestedValue, [property: JsonConverter(typeof(QualificationSourceWireConverter))] int Source, string? Reason,
     string? ProposedBy, DateTimeOffset? ProposedAt, string? ConfirmedBy, DateTimeOffset? ConfirmedAt,
     string? RuleCode = null, string? RuleVersion = null, string? InputFingerprint = null);
 
@@ -29,22 +29,22 @@ public sealed record InvoiceQualificationsDto
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed record InvoiceTaxTreatmentDto(int Version = 1, int? Kind = null, string? DomesticRateCode = null, ExactDecimal? ForeignVatRate = null, string? TaxCountryCode = null);
+public sealed record InvoiceTaxTreatmentDto(int Version = 1, [property: JsonConverter(typeof(InvoiceTaxTreatmentKindWireConverter))] int? Kind = null, string? DomesticRateCode = null, ExactDecimal? ForeignVatRate = null, string? TaxCountryCode = null);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed record InvoiceExemptionBasisDto(int Version = 1, int? Kind = null, string? Text = null);
+public sealed record InvoiceExemptionBasisDto(int Version = 1, [property: JsonConverter(typeof(ExemptionBasisKindWireConverter))] int? Kind = null, string? Text = null);
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record InvoiceParticipantDto
 {
     public Guid Id { get; init; }
-    public int? Role { get; init; }
+    [JsonConverter(typeof(InvoiceParticipantRoleWireConverter))] public int? Role { get; init; }
     public string? OtherRoleDescription { get; init; }
     public ExactDecimal? SharePercent { get; init; }
     public InvoicePartyDto Party { get; init; } = new();
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed record InvoiceAuthorizedPartyDto(int? Role, InvoicePartyDto Party);
+public sealed record InvoiceAuthorizedPartyDto([property: JsonConverter(typeof(AuthorizedPartyRoleWireConverter))] int? Role, InvoicePartyDto Party);
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record SalesInvoiceFa3Dto

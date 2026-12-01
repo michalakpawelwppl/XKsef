@@ -7,7 +7,7 @@ public sealed record SalesInvoiceOperationCommand(Guid TenantId, Guid OperationI
 public sealed record SalesInvoiceOperationEffect(string Code, Guid? ReservationId = null, bool Complete = true);
 public sealed record SalesInvoiceOperationOutcome(Guid OperationId, SalesInvoiceOperationStatus Status, string Code, Guid? InvoiceId, int? Revision, string? Version,
     DocumentStatus? DocumentStatus, KsefStatus? KsefStatus, InvoiceIssueMode? IssueMode, string? InvoiceNumber, string? KsefNumber, Guid? ReservationId);
-public sealed record SalesInvoiceOperationResult(bool Replayed, bool InProgress, SalesInvoiceOperationOutcome? Original, SalesInvoice? Current);
+public sealed record SalesInvoiceOperationResult(bool Replayed, bool InProgress, SalesInvoiceOperationOutcome? Original, SalesInvoice? Current, IReadOnlyList<InvoiceValidationIssue>? ValidationIssues = null);
 
 public interface ISalesInvoiceOperationExecutor
 {

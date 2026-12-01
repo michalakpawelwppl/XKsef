@@ -31,19 +31,19 @@ public sealed partial class BrowserAuthenticationTests
         Assert.Equal(2, created.Draft.Details.PartialPayments.Count); Assert.Equal(PaymentDetails().PaymentTerms[0].Quantity, created.Draft.Details.PaymentTerms[0].Quantity);
         Assert.Equal(created.Totals.Gross!.Value.Value + 16m, created.SettlementAmounts!.AmountDue!.Value.Value); // Payments are not deductions.
         await f.RestartAsync();
-        using var get = await browser.SendAsync(HttpMethod.Get, path, tenantId: tenant); var stored = (await get.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        using var get = await browser.SendAsync(HttpMethod.Get, path, tenantId: tenant); var stored = (await ReadSalesDocumentAsync(get.Content))!;
         Assert.Equal(created.Draft.Details.PartialPayments, stored.Draft.Details.PartialPayments);
         Assert.Equal(created.Draft.Details.CashDiscount, stored.Draft.Details.CashDiscount); Assert.Equal(created.Draft.Details.PaymentLink, stored.Draft.Details.PaymentLink);
         var edited = stored.Draft with { Details = stored.Draft.Details with { PartialPayments = stored.Draft.Details.PartialPayments.Reverse().ToArray(), CashDiscount = new("14 dni", "2% brutto") } };
         using var update = await browser.SendAsync(HttpMethod.Put, path, new UpdateSalesInvoiceRequest(stored.Version, edited), tenantId: tenant);
-        Assert.Equal(HttpStatusCode.OK, update.StatusCode); var current = (await update.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        Assert.Equal(HttpStatusCode.OK, update.StatusCode); var current = (await ReadSalesDocumentAsync(update.Content))!;
         Assert.Equal(stored.Totals, current.Totals); Assert.Equal(stored.SettlementAmounts, current.SettlementAmounts); Assert.Equal(stored.Revision + 1, current.Revision);
         using var stale = await browser.SendAsync(HttpMethod.Put, path, new UpdateSalesInvoiceRequest(stored.Version, stored.Draft), tenantId: tenant); Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
         using var staleApproval = await browser.SendAsync(HttpMethod.Post, path + "/approve", new ApproveSalesInvoiceRequest(current.Version, stored.Revision), tenantId: tenant); Assert.Equal(HttpStatusCode.Conflict, staleApproval.StatusCode);
         using var confirm = await browser.SendAsync(HttpMethod.Put, path, new UpdateSalesInvoiceRequest(current.Version, current.Draft with { Fa3 = current.Draft.Fa3 with { Qualifications = SalesInvoiceSnapshotTestData.ConfirmedQualificationsDto() } }), tenantId: tenant);
-        Assert.Equal(HttpStatusCode.OK, confirm.StatusCode); current = (await confirm.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        Assert.Equal(HttpStatusCode.OK, confirm.StatusCode); current = (await ReadSalesDocumentAsync(confirm.Content))!;
         using var approval = await browser.SendAsync(HttpMethod.Post, path + "/approve", new ApproveSalesInvoiceRequest(current.Version, current.Revision), tenantId: tenant);
-        Assert.True(approval.IsSuccessStatusCode, await approval.Content.ReadAsStringAsync()); var approved = (await approval.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        Assert.True(approval.IsSuccessStatusCode, await approval.Content.ReadAsStringAsync()); var approved = (await ReadSalesDocumentAsync(approval.Content))!;
         string json;
         using (var scope = f.Scope())
         {
@@ -67,7 +67,7 @@ public sealed partial class BrowserAuthenticationTests
         var path = $"/api/sales-invoices/{created.Id}";
         using var check = await browser.SendAsync(HttpMethod.Post, path + "/validate-issuance", tenantId: tenant); var validation = (await check.Content.ReadFromJsonAsync<SalesInvoiceIssuanceValidationDto>())!;
         Assert.False(validation.IsReadyForIssuance); Assert.Contains(validation.Errors, x => x.Code == "PaymentDateRequired"); Assert.Contains(validation.Errors, x => x.Code == "PaymentFieldRequired");
-        using var invalidApproval = await browser.SendAsync(HttpMethod.Post, path + "/approve", new ApproveSalesInvoiceRequest(created.Version, created.Revision), tenantId: tenant); Assert.Equal(HttpStatusCode.BadRequest, invalidApproval.StatusCode);
+        using var invalidApproval = await browser.SendAsync(HttpMethod.Post, path + "/approve", new ApproveSalesInvoiceRequest(created.Version, created.Revision), tenantId: tenant); Assert.Equal(HttpStatusCode.UnprocessableEntity, invalidApproval.StatusCode);
         var complete = await CreateSalesAsync(browser, tenant, IssuanceDraft() with { NumberSeriesId = series.Id, Details = new() { PaymentStatus = (int)InvoicePaymentStatus.PaidOnce, PaymentDate = new(2026, 11, 27), PaymentMethod = 6 } });
         using var approval = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{complete.Id}/approve", new ApproveSalesInvoiceRequest(complete.Version, complete.Revision), tenantId: tenant);
         Assert.True(approval.IsSuccessStatusCode, await approval.Content.ReadAsStringAsync());
@@ -100,7 +100,7 @@ public sealed partial class BrowserAuthenticationTests
         };
         using var response = await browser.SendAsync(HttpMethod.Put, path, new UpdateSalesInvoiceRequest(created.Version, created.Draft with { Details = details }), tenantId: tenant);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        using var get = await browser.SendAsync(HttpMethod.Get, path, tenantId: tenant); var same = (await get.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        using var get = await browser.SendAsync(HttpMethod.Get, path, tenantId: tenant); var same = (await ReadSalesDocumentAsync(get.Content))!;
         Assert.Equal(created.Version, same.Version); Assert.Equal(created.Revision, same.Revision); Assert.Empty(same.Draft.Details.PartialPayments); Assert.Null(same.Draft.Details.PaymentStatus);
     }
 }

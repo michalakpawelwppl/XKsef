@@ -20,6 +20,13 @@ namespace xKsef.Tests.Integration;
 
 public sealed partial class BrowserAuthenticationTests
 {
+    private static async Task<SalesInvoiceDto?> ReadSalesDocumentAsync(HttpContent content)
+    {
+        using var json = JsonDocument.Parse(await content.ReadAsStringAsync());
+        var element = json.RootElement.TryGetProperty("current", out var current) ? current : json.RootElement;
+        return element.ValueKind == JsonValueKind.Null ? null : element.Deserialize<SalesInvoiceDto>(new JsonSerializerOptions(JsonSerializerDefaults.Web));
+    }
+
     private static SalesInvoiceDraftDto SalesDraft() => new()
     {
         PlannedIssueDate = new DateOnly(2026, 12, 1), PdfLanguage = 2, Notes = "Notatka",
@@ -32,7 +39,7 @@ public sealed partial class BrowserAuthenticationTests
         using var response = await browser.SendAsync(HttpMethod.Post, "/api/sales-invoices", draft ?? SalesDraft(), tenantId: tenant);
         Assert.True(response.StatusCode == HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
         Assert.NotNull(response.Headers.Location);
-        return (await response.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        return (await ReadSalesDocumentAsync(response.Content))!;
     }
 
     [Fact]
@@ -49,19 +56,19 @@ public sealed partial class BrowserAuthenticationTests
             var draft = created.Draft with { VatMethod = method, GlobalDiscountBasis = 1, GlobalDiscount = new(0, new(10m)) };
             using var response = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{created.Id}", new UpdateSalesInvoiceRequest(created.Version, draft), tenantId: tenant);
             Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
-            created = (await response.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+            created = (await ReadSalesDocumentAsync(response.Content))!;
             Assert.Equal(1, created.Draft.GlobalDiscountBasis);
             Assert.Equal(100.12345678m, created.Draft.Lines[0].UnitPrice!.Value.Value); Assert.Equal(id, created.Draft.Lines[0].Id);
         }
         Assert.NotEqual(firstVersion, created.Version);
         using var get = await browser.SendAsync(HttpMethod.Get, $"/api/sales-invoices/{created.Id}", tenantId: tenant);
-        var read = (await get.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var read = (await ReadSalesDocumentAsync(get.Content))!;
         Assert.Equal(created.Version, read.Version); Assert.Equal(created.Totals, read.Totals);
         Assert.Equal("PL61109010140000071219812874", read.Draft.Details.BankAccounts[0].Number);
         Assert.Equal(2, read.Draft.PdfLanguage);
         using var recalc = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{created.Id}/recalculate", new RecalculateSalesInvoiceRequest(created.Version), tenantId: tenant);
         Assert.Equal(HttpStatusCode.OK, recalc.StatusCode);
-        var recalculated = (await recalc.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var recalculated = (await ReadSalesDocumentAsync(recalc.Content))!;
         Assert.Equal(read.Totals, recalculated.Totals); Assert.Equal(read.Revision + 1, recalculated.Revision);
         using var list = await browser.SendAsync(HttpMethod.Get, "/api/sales-invoices?page=1&pageSize=1", tenantId: tenant);
         var page = (await list.Content.ReadFromJsonAsync<SalesInvoiceListDto>())!;
@@ -89,13 +96,13 @@ public sealed partial class BrowserAuthenticationTests
         var update = created.Draft with { ExchangeRates = [originalRate with { Rate = new(4.223456789012m), IsManualOverride = true, OverrideReason = "Zmiana użytkownika", OriginalRate = originalRate.Rate }] };
         using var response = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{created.Id}", new UpdateSalesInvoiceRequest(created.Version, update), tenantId: tenant);
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
-        var updated = (await response.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var updated = (await ReadSalesDocumentAsync(response.Content))!;
         Assert.Equal(2, updated.ExchangeRateHistory.Count);
         Assert.Equal(4.123456789012m, updated.ExchangeRateHistory.Single(x => !x.IsCurrent).Snapshot.Rate.Value);
         Assert.Equal(4.223456789012m, updated.Draft.ExchangeRates[0].Rate.Value);
         Assert.Equal(originalRate.Id, updated.Draft.ExchangeRates[0].OriginalSnapshotId);
         using var recalc = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{created.Id}/recalculate", new RecalculateSalesInvoiceRequest(updated.Version), tenantId: tenant);
-        var recalculated = (await recalc.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var recalculated = (await ReadSalesDocumentAsync(recalc.Content))!;
         Assert.Equal(2, recalculated.ExchangeRateHistory.Count);
     }
 
@@ -131,10 +138,10 @@ public sealed partial class BrowserAuthenticationTests
         Assert.Equal("Pierwotna nazwa", created.Draft.Buyer!.Name);
         using (var scope = f.Scope()) await scope.ServiceProvider.GetRequiredService<IContractorService>().UpdateAsync(tenant, contractorId, new() { FullName = "Nowa nazwa", ShortName = "N", IsActive = true, Addresses = [] });
         using var get = await browser.SendAsync(HttpMethod.Get, $"/api/sales-invoices/{created.Id}", tenantId: tenant);
-        Assert.Equal("Pierwotna nazwa", (await get.Content.ReadFromJsonAsync<SalesInvoiceDto>())!.Draft.Buyer!.Name);
+        Assert.Equal("Pierwotna nazwa", (await ReadSalesDocumentAsync(get.Content))!.Draft.Buyer!.Name);
         using var update = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{created.Id}", new UpdateSalesInvoiceRequest(created.Version, created.Draft), tenantId: tenant);
         Assert.True(update.IsSuccessStatusCode, await update.Content.ReadAsStringAsync());
-        Assert.Equal("Pierwotna nazwa", (await update.Content.ReadFromJsonAsync<SalesInvoiceDto>())!.Draft.Buyer!.Name);
+        Assert.Equal("Pierwotna nazwa", (await ReadSalesDocumentAsync(update.Content))!.Draft.Buyer!.Name);
     }
 
     [Fact]
@@ -205,11 +212,11 @@ public sealed partial class BrowserAuthenticationTests
         b.UpdateDraft(b.ToDraft() with { Notes = "loser" }, f.UserId, DateTimeOffset.UtcNow, new());
         await r1.SaveAsync(a, version, default);
         await Assert.ThrowsAsync<SalesInvoiceConflictException>(() => r2.SaveAsync(b, version, default));
-        using var check = f.Scope(); Assert.Equal("winner", (await check.ServiceProvider.GetRequiredService<ISalesInvoiceService>().GetAsync(tenant, created.Id))!.Notes);
+        using var check = f.Scope(); Assert.Equal("winner", (await check.ServiceProvider.GetRequiredService<ISalesInvoiceService>().GetAsync(tenant, created.Id, f.UserId))!.Notes);
     }
 
     [Fact]
-    public async Task SalesInvoiceSplitReadRetriesWhenAWriterCommitsBetweenHeaderAndChildren()
+    public async Task SalesInvoiceSplitReadKeepsCompleteImageAndDelaysConcurrentWriter()
     {
         await using var f = await Fixture.CreateAsync(); var tenant = await f.CreateTenantAsync(); var browser = f.Browser();
         using var login = await browser.LoginAsync(); await browser.CsrfAsync(); var created = await CreateSalesAsync(browser, tenant);
@@ -218,13 +225,18 @@ public sealed partial class BrowserAuthenticationTests
         await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection).AddInterceptors(gate).Options);
         var reading = new SalesInvoiceRepository(db).GetAsync(tenant, created.Id, false, default);
         await gate.Arrived.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Task<HttpResponseMessage>? writing = null; var observedWait = false;
         try
         {
-            using var update = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{created.Id}", new UpdateSalesInvoiceRequest(created.Version, created.Draft with { Lines = [created.Draft.Lines[0] with { UnitPrice = new(200m) }] }), tenantId: tenant);
-            Assert.True(update.IsSuccessStatusCode, await update.Content.ReadAsStringAsync());
+            writing = browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{created.Id}", new UpdateSalesInvoiceRequest(created.Version, created.Draft with { Lines = [created.Draft.Lines[0] with { UnitPrice = new(200m) }] }), tenantId: tenant);
+            observedWait = await SqlServerLockObserver.InvoiceWriterAsync(connection!, tenant, created.Id);
         }
-        finally { gate.Release.TrySetResult(); }
-        var result = (await reading)!;
+        finally { gate.Release.TrySetResult(); await reading.WaitAsync(TimeSpan.FromSeconds(10)); if (writing is not null) await writing.WaitAsync(TimeSpan.FromSeconds(10)); }
+        var image = (await reading)!;
+        using var update = await writing!;
+        Assert.True(observedWait, "The writer never reached an observed SQL applock wait."); Assert.True(update.IsSuccessStatusCode, await update.Content.ReadAsStringAsync());
+        Assert.Equal(created.Revision, image.Revision); Assert.Equal(created.Draft.Lines[0].UnitPrice!.Value.Value, image.Lines[0].UnitPrice); Assert.Equal(image.NetAmount, image.Lines.Sum(x => x.NetAmount));
+        var result = (await new SalesInvoiceRepository(db).GetAsync(tenant, created.Id, false, default))!;
         Assert.Equal(250m, result.NetAmount); Assert.Equal(200m, result.Lines[0].UnitPrice);
         Assert.Equal(result.NetAmount, result.Lines.Sum(x => x.NetAmount)); Assert.Equal(2, result.Revision);
     }
@@ -260,7 +272,8 @@ public sealed partial class BrowserAuthenticationTests
         Assert.Contains(migrations.Keys, x => x.EndsWith("SimplifySalesInvoiceApprovalSnapshots", StringComparison.Ordinal));
         Assert.Contains(migrations.Keys, x => x.EndsWith("AddSalesInvoiceSettlement", StringComparison.Ordinal));
         Assert.Contains(migrations.Keys, x => x.EndsWith("AlignSalesInvoiceState", StringComparison.Ordinal));
-        Assert.Contains("AddSalesInvoiceOperations", migrations.Last().Key);
+        Assert.Contains("AddSalesInvoicePermissionsAndCommands", migrations.Last().Key);
+        Assert.Contains(migrations, x => x.Key.Contains("AddSalesInvoiceOperations", StringComparison.Ordinal));
         Assert.Contains(migrations, x => x.Key.Contains("AddSalesInvoiceBusinessHistory", StringComparison.Ordinal));
         await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(() => db.Database.ExecuteSqlInterpolatedAsync($"UPDATE SalesInvoiceLines SET TenantId={otherTenant} WHERE SalesInvoiceId={created.Id} AND TenantId={tenant}"));
         Assert.Equal(0, await db.Invoices.CountAsync(x => x.TenantId == tenant));
@@ -275,9 +288,9 @@ public sealed partial class BrowserAuthenticationTests
         var first = created.Draft.Lines[0]; var second = created.Draft.Lines[1];
         using var swap = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{created.Id}", new UpdateSalesInvoiceRequest(created.Version, created.Draft with { Lines = [second, first] }), tenantId: tenant);
         Assert.True(swap.IsSuccessStatusCode, await swap.Content.ReadAsStringAsync());
-        var swapped = (await swap.Content.ReadFromJsonAsync<SalesInvoiceDto>())!; Assert.Equal(second.Id, swapped.Draft.Lines[0].Id);
+        var swapped = (await ReadSalesDocumentAsync(swap.Content))!; Assert.Equal(second.Id, swapped.Draft.Lines[0].Id);
         using var replace = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{created.Id}", new UpdateSalesInvoiceRequest(swapped.Version, swapped.Draft with { Lines = [second, first with { Id = Guid.Empty }] }), tenantId: tenant);
         Assert.True(replace.IsSuccessStatusCode, await replace.Content.ReadAsStringAsync());
-        var replaced = (await replace.Content.ReadFromJsonAsync<SalesInvoiceDto>())!; Assert.Equal(second.Id, replaced.Draft.Lines[0].Id); Assert.NotEqual(first.Id, replaced.Draft.Lines[1].Id);
+        var replaced = (await ReadSalesDocumentAsync(replace.Content))!; Assert.Equal(second.Id, replaced.Draft.Lines[0].Id); Assert.NotEqual(first.Id, replaced.Draft.Lines[1].Id);
     }
 }

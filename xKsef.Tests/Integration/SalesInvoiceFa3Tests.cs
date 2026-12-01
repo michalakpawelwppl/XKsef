@@ -39,7 +39,7 @@ public sealed partial class BrowserAuthenticationTests
         await f.RestartAsync();
         using var get = await browser.SendAsync(HttpMethod.Get, $"/api/sales-invoices/{created.Id}", tenantId: tenant);
         Assert.True(get.IsSuccessStatusCode, await get.Content.ReadAsStringAsync());
-        var read = (await get.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var read = (await ReadSalesDocumentAsync(get.Content))!;
         Assert.Equal(JsonSerializer.Serialize(created.Draft), JsonSerializer.Serialize(read.Draft));
         Assert.Equal(JsonSerializer.Serialize(created.QualificationDecisions), JsonSerializer.Serialize(read.QualificationDecisions));
         var changed = read.Draft with
@@ -52,12 +52,12 @@ public sealed partial class BrowserAuthenticationTests
         };
         using var put = await browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{read.Id}", new UpdateSalesInvoiceRequest(read.Version, changed), tenantId: tenant);
         Assert.True(put.IsSuccessStatusCode, await put.Content.ReadAsStringAsync());
-        var updated = (await put.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var updated = (await ReadSalesDocumentAsync(put.Content))!;
         Assert.Equal(read.Revision + 1, updated.Revision); Assert.NotEqual(read.Version, updated.Version);
         Assert.Equal(read.Draft.Participants[1].Id, updated.Draft.Participants[0].Id);
         Assert.Null(updated.QualificationDecisions!.Single(x => x.Path.EndsWith("CashAccounting", StringComparison.Ordinal)).ConfirmedBy);
         using var reread = await browser.SendAsync(HttpMethod.Get, $"/api/sales-invoices/{updated.Id}", tenantId: tenant);
-        var saved = (await reread.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var saved = (await ReadSalesDocumentAsync(reread.Content))!;
         Assert.Null(saved.Draft.SalePeriod); Assert.Null(saved.Draft.Lines[0].TaxTreatment);
         Assert.NotNull(saved.Draft.Lines[0].ExemptionBasis); Assert.Null(saved.Draft.Lines[0].ExemptionBasis!.Kind); Assert.Null(saved.Draft.Lines[0].ExemptionBasis!.Text);
         Assert.Null(saved.Draft.Fa3.AuthorizedParty); Assert.Null(saved.Draft.Buyer!.BuyerLinkKey);
@@ -100,10 +100,11 @@ public sealed partial class BrowserAuthenticationTests
         var results = await Task.WhenAll(browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{created.Id}", new UpdateSalesInvoiceRequest(created.Version, a), tenantId: tenant), browser.SendAsync(HttpMethod.Put, $"/api/sales-invoices/{created.Id}", new UpdateSalesInvoiceRequest(created.Version, b), tenantId: tenant));
         try
         {
+            Assert.True(results.All(x => x.StatusCode is HttpStatusCode.OK or HttpStatusCode.Conflict), f.Exceptions.Diagnostics);
             Assert.Single(results, x => x.StatusCode == HttpStatusCode.OK); Assert.Single(results, x => x.StatusCode == HttpStatusCode.Conflict);
             var winner = (await results.Single(x => x.IsSuccessStatusCode).Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
             using var get = await browser.SendAsync(HttpMethod.Get, $"/api/sales-invoices/{created.Id}", tenantId: tenant);
-            var saved = (await get.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+            var saved = (await ReadSalesDocumentAsync(get.Content))!;
             Assert.Equal(created.Revision + 1, saved.Revision); Assert.Equal(winner.Version, saved.Version);
             Assert.Equal(winner.Draft.IssuePlace, saved.Draft.IssuePlace);
             Assert.Equal(winner.Draft.Participants.Select(x => x.Id), saved.Draft.Participants.Select(x => x.Id));
@@ -119,18 +120,18 @@ public sealed partial class BrowserAuthenticationTests
         using var login = await browser.LoginAsync(); await browser.CsrfAsync();
         var created = await CreateSalesAsync(browser, tenant, new() { ModelVersion = 2, SalePeriod = new(null, null), Participants = [new()], Lines = [new() { TaxTreatment = new(), ExemptionBasis = new() }] });
         using var get = await browser.SendAsync(HttpMethod.Get, $"/api/sales-invoices/{created.Id}", tenantId: tenant);
-        var read = (await get.Content.ReadFromJsonAsync<SalesInvoiceDto>())!;
+        var read = (await ReadSalesDocumentAsync(get.Content))!;
         Assert.NotNull(read.Draft.SalePeriod); Assert.Null(read.Draft.SalePeriod!.From); Assert.Null(read.Draft.SalePeriod.To);
         Assert.Null(read.Draft.Participants[0].Role); Assert.NotNull(read.Draft.Lines[0].TaxTreatment);
         Assert.Equal((int)QualificationValue.Unknown, read.Draft.Fa3.Qualifications.SplitPayment.Value);
         using var approval = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{read.Id}/approve", new ApproveSalesInvoiceRequest(read.Version, read.Revision), tenantId: tenant);
-        Assert.Equal(HttpStatusCode.BadRequest, approval.StatusCode); Assert.Contains("QualificationUnresolved", await approval.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, approval.StatusCode); Assert.Contains("QualificationUnresolved", await approval.Content.ReadAsStringAsync());
         foreach (var method in new[] { VatCalculationMethod.PerLineNet, VatCalculationMethod.PerLineGross })
         {
             var pending = await CreateSalesAsync(browser, tenant, SalesDraft() with { VatMethod = (int)method });
             Assert.True(pending.CalculationComplete); Assert.NotNull(pending.Totals.Net); Assert.NotNull(pending.Totals.Vat); Assert.NotNull(pending.Totals.Gross);
             using var denied = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{pending.Id}/approve", new ApproveSalesInvoiceRequest(pending.Version, pending.Revision), tenantId: tenant);
-            Assert.Equal(HttpStatusCode.BadRequest, denied.StatusCode); Assert.DoesNotContain("VatMethodNotImplemented", await denied.Content.ReadAsStringAsync());
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, denied.StatusCode); Assert.DoesNotContain("VatMethodNotImplemented", await denied.Content.ReadAsStringAsync());
         }
         using var scope = f.Scope(); var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         Assert.False(await db.Set<SalesInvoiceApproval>().AnyAsync(x => x.TenantId == tenant));

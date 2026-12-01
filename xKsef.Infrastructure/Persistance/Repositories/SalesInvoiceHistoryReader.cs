@@ -19,11 +19,16 @@ public sealed class SalesInvoiceHistoryReader(AppDbContext db) : ISalesInvoiceHi
     public async Task<SalesInvoiceHistoryImage?> ReadSnapshotAsync(Guid tenantId, Guid invoiceId, Guid snapshotId, CancellationToken cancellationToken = default)
     {
         Guard(tenantId, invoiceId);
-        var json = await db.Set<SalesInvoiceHistorySnapshot>().AsNoTracking().Where(x => x.TenantId == tenantId && x.InvoiceId == invoiceId && x.Id == snapshotId).Select(x => x.Json).SingleOrDefaultAsync(cancellationToken);
+        var json = await ReadSnapshotJsonAsync(tenantId, invoiceId, snapshotId, cancellationToken);
         if (json is null) return null;
         var snapshot = SalesInvoiceHistoryJson.Read(json);
         if (snapshot.TenantId != tenantId || snapshot.InvoiceId != invoiceId) throw new System.Text.Json.JsonException("Niezgodna tożsamość snapshotu.");
         return snapshot;
+    }
+    public Task<string?> ReadSnapshotJsonAsync(Guid tenantId, Guid invoiceId, Guid snapshotId, CancellationToken cancellationToken = default)
+    {
+        Guard(tenantId, invoiceId);
+        return db.Set<SalesInvoiceHistorySnapshot>().AsNoTracking().Where(x => x.TenantId == tenantId && x.InvoiceId == invoiceId && x.Id == snapshotId).Select(x => x.Json).SingleOrDefaultAsync(cancellationToken);
     }
     private static void Guard(Guid tenantId, Guid invoiceId) { if (tenantId == Guid.Empty || invoiceId == Guid.Empty) throw new ArgumentException("Wymagany tenant i dokument."); }
 }

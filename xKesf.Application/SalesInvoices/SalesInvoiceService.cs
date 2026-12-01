@@ -9,27 +9,50 @@ namespace xKsef.Application.SalesInvoices;
 
 public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITenantService tenants, IContractorService contractors, SalesInvoiceCalculator calculator, TimeProvider clock, SalesInvoiceIssuanceValidator issuanceValidator, ITenantPermissionService permissions, IInvoiceNumberSeriesRepository numberSeries, ISalesInvoiceApprovalSnapshotWriter snapshots) : ISalesInvoiceService
 {
+    public async Task<SalesInvoiceListPage> ListAsync(Guid tenantId, string userId, SalesInvoiceListQuery query, CancellationToken cancellationToken = default)
+    {
+        await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesRead, cancellationToken);
+        if (query.Page is < 1 or > 1000000 || query.PageSize is < 1 or > 100 || query.Sort is not ("updatedAt" or "plannedIssueDate" or "revision")
+            || query.Status is { } status && !Enum.IsDefined(status) || query.Currency is { Length: not 3 }) throw Invalid("query", "Niepoprawne filtrowanie lub stronicowanie.");
+        var page = await repository.ListAsync(tenantId, query, cancellationToken);
+        await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesRead, cancellationToken); return page;
+    }
+
+    public async Task DeleteAsync(Guid tenantId, Guid id, string userId, byte[] expectedVersion, CancellationToken cancellationToken = default)
+    {
+        await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesDeleteDraft, cancellationToken);
+        if (expectedVersion is not { Length: 8 }) throw Invalid("version", "Wymagana wersja dokumentu.");
+        await repository.DeleteAsync(tenantId, id, expectedVersion, cancellationToken, ct => AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesDeleteDraft, ct));
+    }
+
     public async Task<SalesInvoice> CreateAsync(Guid tenantId, string userId, SalesInvoiceDraft draft, CancellationToken cancellationToken = default, Guid? invoiceId = null)
     {
+        await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, cancellationToken);
         var prepared = await PrepareAsync(tenantId, draft, null, cancellationToken);
         var required = await tenants.GetDefaultIsKsefRequiredAsync(tenantId, cancellationToken);
         var invoice = SalesInvoice.Create(tenantId, prepared, userId, clock.GetUtcNow(), calculator, required, invoiceId);
-        await repository.AddAsync(invoice, cancellationToken);
+        await repository.AddAsync(invoice, cancellationToken, ct => AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, ct));
         return invoice;
     }
 
-    public Task<SalesInvoice?> GetAsync(Guid tenantId, Guid id, CancellationToken cancellationToken = default) => repository.GetAsync(tenantId, id, false, cancellationToken);
-
-    public async Task<SalesInvoiceIssuanceValidationResult> ValidateIssuanceAsync(Guid tenantId, Guid id, CancellationToken cancellationToken = default)
+    public async Task<SalesInvoice?> GetAsync(Guid tenantId, Guid id, string userId, CancellationToken cancellationToken = default)
     {
+        await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesRead, cancellationToken);
+        var invoice = await repository.GetAsync(tenantId, id, false, cancellationToken);
+        await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesRead, cancellationToken); return invoice;
+    }
+
+    public async Task<SalesInvoiceIssuanceValidationResult> ValidateIssuanceAsync(Guid tenantId, Guid id, string userId, CancellationToken cancellationToken = default)
+    {
+        await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesRead, cancellationToken);
         var invoice = await repository.GetAsync(tenantId, id, false, cancellationToken) ?? throw new KeyNotFoundException();
         return await ValidateForIssuanceAsync(invoice, cancellationToken);
     }
 
     public async Task<SalesInvoice> ApproveAsync(Guid tenantId, Guid id, string userId, byte[] expectedVersion, int expectedRevision, CancellationToken cancellationToken = default)
     {
-        if (!await permissions.HasPermissionAsync(userId, tenantId, TenantPermissions.SalesInvoicesIssue, cancellationToken))
-            throw new TenantPermissionDeniedException(TenantPermissions.SalesInvoicesIssue);
+        if (!await permissions.HasPermissionAsync(userId, tenantId, TenantPermissions.SalesInvoicesApprove, cancellationToken))
+            throw new TenantPermissionDeniedException(TenantPermissions.SalesInvoicesApprove);
         var invoice = await LoadAsync(tenantId, id, expectedVersion, cancellationToken);
         if (invoice.Revision != expectedRevision) throw new SalesInvoiceConflictException();
         var validation = await ValidateForIssuanceAsync(invoice, cancellationToken);
@@ -38,7 +61,7 @@ public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITen
         var approvalId = Guid.NewGuid(); var approvedAt = clock.GetUtcNow();
         var snapshot = snapshots.Write(invoice, approvalId, userId, approvedAt, validation.Calculations);
         invoice.Approve(expectedRevision, userId, approvedAt, snapshot, approvalId);
-        await repository.SaveAsync(invoice, expectedVersion, cancellationToken);
+        await repository.SaveAsync(invoice, expectedVersion, cancellationToken, ct => AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesApprove, ct));
         return invoice;
     }
 
@@ -46,30 +69,38 @@ public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITen
     {
         if (!await permissions.HasPermissionAsync(userId, tenantId, TenantPermissions.SalesInvoicesUnapprove, cancellationToken))
             throw new TenantPermissionDeniedException(TenantPermissions.SalesInvoicesUnapprove);
-        return await repository.UnapproveAsync(tenantId, id, expectedVersion, expectedRevision, userId, clock.GetUtcNow(), cancellationToken);
+        return await repository.UnapproveAsync(tenantId, id, expectedVersion, expectedRevision, userId, clock.GetUtcNow(), cancellationToken, ct => AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesUnapprove, ct));
     }
 
     public async Task<SalesInvoice> UpdateAsync(Guid tenantId, Guid id, string userId, byte[] expectedVersion, SalesInvoiceDraft draft, CancellationToken cancellationToken = default)
     {
+        await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, cancellationToken);
         var invoice = await LoadAsync(tenantId, id, expectedVersion, cancellationToken);
         var prepared = await PrepareAsync(tenantId, draft, invoice, cancellationToken);
         invoice.UpdateDraft(prepared, userId, clock.GetUtcNow(), calculator);
-        await repository.SaveAsync(invoice, expectedVersion, cancellationToken);
+        await repository.SaveAsync(invoice, expectedVersion, cancellationToken, ct => AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, ct));
         return invoice;
     }
 
     public async Task<SalesInvoice> RecalculateAsync(Guid tenantId, Guid id, string userId, byte[] expectedVersion, CancellationToken cancellationToken = default)
     {
+        await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, cancellationToken);
         var invoice = await LoadAsync(tenantId, id, expectedVersion, cancellationToken);
         invoice.UpdateDraft(invoice.ToDraft(), userId, clock.GetUtcNow(), calculator);
-        await repository.SaveAsync(invoice, expectedVersion, cancellationToken);
+        await repository.SaveAsync(invoice, expectedVersion, cancellationToken, ct => AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, ct));
         return invoice;
     }
 
-    public Task<SalesInvoiceListPage> ListDraftsAsync(Guid tenantId, int page, int pageSize, CancellationToken cancellationToken = default)
+    public async Task<SalesInvoiceListPage> ListDraftsAsync(Guid tenantId, string userId, int page, int pageSize, CancellationToken cancellationToken = default)
     {
+        await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesRead, cancellationToken);
         if (page < 1 || page > 1000000 || pageSize is < 1 or > 100) throw Invalid("pagination", "Strona musi być dodatnia, rozmiar 1–100.");
-        return repository.ListDraftsAsync(tenantId, page, pageSize, cancellationToken);
+        return await repository.ListDraftsAsync(tenantId, page, pageSize, cancellationToken);
+    }
+
+    private async Task AuthorizeAsync(Guid tenant, string user, string permission, CancellationToken cancellationToken)
+    {
+        if (!await permissions.HasPermissionAsync(user, tenant, permission, cancellationToken)) throw new TenantPermissionDeniedException(permission);
     }
 
     private async Task<SalesInvoice> LoadAsync(Guid tenantId, Guid id, byte[] version, CancellationToken cancellationToken)
@@ -80,12 +111,8 @@ public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITen
         return invoice;
     }
 
-    private async Task<SalesInvoiceIssuanceValidationResult> ValidateForIssuanceAsync(SalesInvoice invoice, CancellationToken cancellationToken)
-    {
-        var selected = invoice.NumberSeriesId is { } id ? await numberSeries.GetAsync(invoice.TenantId, id, false, cancellationToken) : null;
-        var result = issuanceValidator.Validate(invoice);
-        return selected is { IsActive: true } ? result : new(result.Errors.Concat([new InvoiceValidationIssue("numberSeriesId", "ActiveSeriesRequired", "Przed zatwierdzeniem wybierz aktywną serię numeracyjną tego tenanta.")]).ToArray(), result.Warnings);
-    }
+    private Task<SalesInvoiceIssuanceValidationResult> ValidateForIssuanceAsync(SalesInvoice invoice, CancellationToken cancellationToken)
+        => SalesInvoiceIssuanceRules.ValidateAsync(invoice, issuanceValidator, numberSeries, cancellationToken);
 
     private async Task<SalesInvoiceDraft> PrepareAsync(Guid tenantId, SalesInvoiceDraft draft, SalesInvoice? existing, CancellationToken cancellationToken)
     {
@@ -96,15 +123,15 @@ public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITen
         if (selectedSeriesId is null && existing is null) selectedSeriesId = (await numberSeries.GetDefaultAsync(tenantId, draft.Kind, cancellationToken))?.SeriesId;
         if (selectedSeriesId is { } selectedId)
         {
-            var series = await numberSeries.GetAsync(tenantId, selectedId, false, cancellationToken);
-            if (series is null || !series.IsActive) throw Invalid("numberSeriesId", "Wybierz aktywną serię numeracyjną tego tenanta.");
+            if (!await numberSeries.IsActiveAsync(tenantId, selectedId, cancellationToken)) throw Invalid("numberSeriesId", "Wybierz aktywną serię numeracyjną tego tenanta.");
         }
+        var suppliedLines = draft.Lines.Where(x => x is not null && x.Id != Guid.Empty).Select(x => x.Id).ToArray();
+        var suppliedParticipants = draft.Participants.Where(x => x is not null && x.Id != Guid.Empty).Select(x => x.Id).ToArray();
+        if (await repository.HasForeignIdsAsync(tenantId, existing?.Id, suppliedLines, suppliedParticipants, cancellationToken)) throw Invalid("identifiers", "Identifier does not belong to this document.");
         var lines = new List<SalesInvoiceLineInput>();
-        var oldIds = existing?.Lines.Select(x => x.Id).ToHashSet() ?? [];
         foreach (var line in draft.Lines)
         {
             if (line is null) throw Invalid("lines", "Pozycja nie może być null.");
-            if (line.Id != Guid.Empty && !oldIds.Contains(line.Id)) throw Invalid("lines.id", "Nowa pozycja nie może wskazywać istniejącego identyfikatora.");
             lines.Add(line with { Id = line.Id == Guid.Empty ? Guid.NewGuid() : line.Id });
         }
         var oldSeller = existing?.ToDraft().Seller;
@@ -142,7 +169,6 @@ public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITen
         {
             if (participant is null) throw Invalid("participants", "Uczestnik nie może być null.");
             var old = oldDraft?.Participants.SingleOrDefault(x => x.Id == participant.Id);
-            if (participant.Id != Guid.Empty && old is null) throw Invalid("participants.id", "Nowy uczestnik nie może wskazywać istniejącego identyfikatora.");
             participants.Add(participant with { Id = participant.Id == Guid.Empty ? Guid.NewGuid() : participant.Id,
                 Party = await PrepareParty(participant.Party, old?.Party, "participants.party") ?? throw Invalid("participants.party", "Brak danych uczestnika.") });
         }
