@@ -1,5 +1,16 @@
 # xKsef — plan implementacji faktur sprzedaży
 
+> **Formalne zamknięcie 3F-C1 — 2026-12-03.** Właściciel zaakceptował i zamknął pakiet, C1.1–C1.6, A01/A02 oraz R01–R04. Poniższe wcześniejsze zapisy o oczekiwaniu na odbiór i niezamkniętym pakiecie pozostają historią sprzed tej decyzji.
+>
+> Nowy formalny baseline: **4555/4555** (.NET 3978, GUS offline 13, React 400, Playwright 164), 0 błędów/pominięć; macierz MARS/RCSI 112/112 jest zawarta w tych wynikach. Przyrost +234 względem historycznego formalnego 4321 i +92 względem implementacji C1 4463. Diagnostyka R05 potwierdziła TRX i logi, bez kolejnej pełnej regresji i bez doliczania pomiarów.
+>
+> Pierwotny niezależny audyt: 0 Critical/High/Medium, 2 Low, obsłużone w R01/R02. R03/R04 to dodatkowe zadania testowe. Właściciel zaakceptował ograniczenie R03: brak deterministycznego anulowania dokładnie wewnątrz natywnego APPLOCK_MODE; pozostałe scenariusze przeszły, mapowanie wyjątków w tym oknie potwierdzono analizą kodu. Ograniczenie nie blokuje odbioru; nie planujemy teraz dodatkowej instrumentacji wyłącznie w tym celu.
+>
+> **R05 pozostaje nienaprawione — wariant B zaakceptowany.** To osobne ustalenie Medium dotyczące współbieżności/wydajności, niezależne od klasyfikacji pierwotnego audytu. Nie blokuje zamknięcia C1. Następny, jeszcze nierozpoczęty zakres: **„Osobny pakiet optymalizacji współbieżności persystencji faktur sprzedaży – rozwiązanie ustalenia 3F-C1-R05”**. Bezpośrednio po zamknięciu C1 ma nastąpić analiza i akceptacja projektu technicznego tego pakietu, następnie realizacja z osobnym commitem. Nie rozpoczynamy innych funkcjonalności przed jego rozstrzygnięciem. Kierunki analizy nie są zaakceptowanym rozwiązaniem implementacyjnym.
+
+
+**Aktualny stan 3F (03.12.2026):** 3F-A i 3F-B formalnie zaakceptowane przez właściciela. Decyzje C1.1–C1.6 są zaakceptowane; **3F-C1 zaimplementowany i zweryfikowany, oczekuje na przegląd i formalną akceptację implementacji**. HEAD wejściowy i końcowy `568b834fe29572d1840060ead216ea396f3df06a`, master, zgodny z lokalnym origin/master; bez commita/push. Historyczny baseline 4321/4321 pozostaje odrębny od końcowego wyniku C1: 4463/4463. Poniższe zapisy o nierozpoczętym 3F dokumentują wcześniejszy etap. Bieżący raport: §14; protokół: [C1_AUTHORIZATION_MAINTENANCE.md](C1_AUTHORIZATION_MAINTENANCE.md).
+
 Formalne zamknięcie pakietu 3E: **2026-12-01 — zakończony i ostatecznie zaakceptowany przez użytkownika**, wraz ze wszystkimi poprawkami 3E-A01–3E-A05. Baza prac: master, acf02b148160fc505a820da964b0d54b99a0edda; przed zamknięciem lokalny HEAD, origin/master i zdalny master zgodne. Specyfikacja 2.2 bez zmian. Kolejny punkt wznowienia: **pakiet 3F, jeszcze nierozpoczęty**, po osobnym zleceniu. Odbiór 3E nie stanowi zgody na migrację lub uruchomienie aplikacji na roboczej bazie 3C. Szczegóły zamknięcia: §13.
 
 ## 1. Obowiązywanie planu
@@ -221,7 +232,7 @@ Wspólna podstawa: [decyzja 3.9.1](SalesInvoiceFunctionalSpecification.md#decyzj
 | 3C — persystencja, historia, snapshoty i migracje | Dwie nowe migracje i bieżący snapshot EF; jawna polityka danych z preflight, zachowanie historii zatwierdzeń, historia biznesowa, niezmienne snapshoty i kontrola startu | Odebrany 3B; zaakceptowana polityka migracji istniejących tenantów i jednoznacznych Draft/Approved | Izolowane migracje nowej i poprzedniej bazy, blokada niejednoznaczności bez częściowych zmian, round-trip, FK/CHECK, trwała historia, bezpieczny Down, 101 odroczonych testów i regresja zmienionych modułów | Zakończony; commit 8f75ffb; migracja 3C potwierdzona przez operatora |
 | 3D — idempotencja i współbieżność | Trwały rejestr, znormalizowany SHA-256, replay, istniejący RowVersion i atomowość; blokady dokumentu/licznika oraz integracja operacji aplikacyjnych i numeracji | Odebrane 3B–3C; istniejące rezerwacje i historia | Izolowane testy rzeczywistej współbieżności, osobnego procesu, nowych instancji, payloadu, praw, rollbacku, numeracji i zachowania usuniętego projektu | Zakończony; zaakceptowany w acf02b1; migracja robocza niewykonana |
 | 3E — uprawnienia, serwisy aplikacyjne i API | Role i niezależne uprawnienia z nadpisaniami; egzekwowanie, serwisy, kontrakty API i integracja z domeną w zakresie etapu 3 | Odebrane 3B–3D; aktualne mechanizmy tenantów/sesji | Testy API/SQL: tenanty, bieżące prawa, read jako warunek, operacje połączone i wyjątek natychmiastowego wystawiania, Base64 RowVersion, ExactDecimal, ProblemDetails, allowedActions oraz atomowość dostępnych operacji. Przyszłe endpointy i UI dopiero z właściwymi procesami | Zakończony i ostatecznie zaakceptowany 2026-12-01 wraz z 3E-A01–A05; §13 |
-| 3F — pełna regresja i odbiór | Pełne testy, zgodność ze specyfikacją, bezpieczeństwo i tenanty, aktualizacja dokumentacji, przygotowanie odbioru | Odebrane 3B–3E | Pełna właściwa regresja .NET, API/SQL, migracji, React i Playwright według 3.8.2; izolowane środowiska, bez KSeF/GUS i roboczych baz; zero niepowodzeń, jawne wyłączenia/ostrzeżenia, raport i akceptacja etapu | Nierozpoczęty |
+| 3F — pełna regresja i odbiór | Pełne testy, zgodność ze specyfikacją, bezpieczeństwo i tenanty, aktualizacja dokumentacji, przygotowanie odbioru | Odebrane 3B–3E | Pełna właściwa regresja .NET, API/SQL, migracji, React i Playwright według 3.8.2; izolowane środowiska, bez KSeF/GUS i roboczych baz; zero niepowodzeń, jawne wyłączenia/ostrzeżenia, raport i akceptacja etapu | W toku: 3F-A i 3F-B formalnie zaakceptowane; 3F-C1 niezaakceptowany, bieżący stan w §14 |
 
 Po każdym pakiecie: weryfikacja, odpowiednie testy (wyjątek: dokumentacyjny 3A), raport i commit dopiero po akceptacji użytkownika. Nie wykonywać automatycznie commita/push. Konieczne niewielkie przesunięcia między pakietami wynikające z zależności kodu należy najpierw przedstawić z uzasadnieniem. Implementacyjnego pakietu nie oznaczać jako zakończonego bez wykonania i odbioru prac.
 
@@ -453,7 +464,11 @@ dotnet test xKsef.Tests/xKsef.Tests.csproj --no-build --no-restore --filter '(Fu
 
 Pierwotna implementacja uzyskała rekomendację C i nie została odebrana. Poniższy opis zastępuje wcześniejsze twierdzenia o gotowości, normalizacji domenowej i kompletności testów awarii. Zachowano specyfikację 2.2 oraz granice 3E; nie zmieniono roboczych baz. Poprawiono wyłącznie nową, jeszcze niewdrożoną migrację 3D, jej Designer i aktualny snapshot.
 
-#### Hierarchia blokad P1
+#### Hierarchia blokad P1 — aktualizacja 3F-C1
+
+Zaakceptowane C1.1–C1.6 dodają pierwszy poziom: transakcyjny applock `xKsef:authorization:{TenantId:N}`, S dla biznesu/replay i X dla zmian autoryzacji. Aktualna hierarchia: **autoryzacja → OperationId → dokumenty → nagłówki U → serie S → liczniki → DML → historia/wynik → COMMIT/ROLLBACK**. Po bramce wymagane są świeże prawa, a po oczekiwaniu na niższe blokady i po SQL zachowano dotychczasowe kontrole. Współdzielona bramka pozostaje własnością rzeczywistej transakcji, również nadrzędnej.
+
+Kontrolowany rodzic deklaruje zasoby przed pracą: wszystkie dokumenty przed wszystkimi nagłówkami, następnie serie i liczniki; GUID w kanonicznym N porównywane ordinalnie, okres liczbowo. Nie wolno dodawać nowego wcześniejszego poziomu po późniejszym. Nie przejmujemy niekontrolowanego rodzica, nie mieszamy transakcji biznesowej i zmieniającej prawa w żadnej kolejności ani nie konwertujemy S→X. Biznes obejmuje jednego tenanta. Administracja serii: **autoryzacja S → tenant U → serie X → konfiguracja**. Zmiana praw: **autoryzacja X → tenant U → członkostwa/nadpisania**. Replay: **autoryzacja S → OperationId → dokument → wynik**. Pełny protokół i granice gwarancji: [C1_AUTHORIZATION_MAINTENANCE.md](C1_AUTHORIZATION_MAINTENANCE.md). Poniższy opis P1 zachowuje względną kolejność dotychczasowych zasobów po nowej bramce.
 
 Obowiązuje kolejność: (1) applock tenant–OperationId, jeżeli ścieżka rozpoczyna operację rejestrowaną; (2) applock tenant–InvoiceId; (3) UPDLOCK/ROWLOCK nagłówka; (4) współdzielona konfiguracja serii, jeśli potrzebna; (5) applock tenant–seria–okres licznika; (6) modyfikacje licznika/rezerwacji i agregatu/dzieci; (7) historia/snapshoty i wynik operacji przed wspólnym COMMIT. Nie wszystkie ścieżki potrzebują wszystkich poziomów. Blokada U nagłówka jest utrzymywana przed pierwszym zapisem dzieci; kolejność fizycznych INSERT/UPDATE/DELETE ustalana przez EF nie pozwala innemu piszącemu wejść pomiędzy te kroki. Zwykłe odczyty READ COMMITTED nie przechowują blokad S między poleceniami jako dodatkowego poziomu hierarchii. Ograniczenia FK/unikalności pozostają aktywne.
 
@@ -997,3 +1012,255 @@ Stan wejściowy zamknięcia potwierdzony: master, HEAD acf02b148160fc505a820da96
 Jeden commit zamykający obejmuje wyłącznie te 78 plików: całą implementację 3E, poprawki audytowe i dokumentację odbioru. Komunikat: `Complete sales invoice package 3E with tenant permissions, commands and audit fixes`. Publikacja zgodnie ze zleceniem: standardowy push na origin/master, bez force; po push kontrola zgodności lokalnego HEAD, origin/master i rzeczywistego zdalnego master oraz czystości katalogu roboczego. Pełny hash i wynik publikacji podaje raport końcowy zadania, aby nie tworzyć samoodwołania hasha wewnątrz commita.
 
 Kontrola przed stagingiem i commitem obejmuje kompletność manifestu, brak przypadkowych plików/artefaktów/lokalnych konfiguracji, przegląd dokumentacji i sekretów, git diff --check, a po stagingu git diff --cached --check i dokładny zakres 78 ścieżek. W formalnym zamknięciu brak zmian kodu, testów, pakietów, konfiguracji środowisk, migracji lub baz. Nie wykonywano rzeczywistych wywołań KSeF/GUS i nie ingerowano w CredentialService.
+
+## 14. Pakiet 3F-C1 — bramka autoryzacji i zachowanie atomowości numeracji
+
+Stan wejściowy 03.12.2026: master, HEAD i lokalny origin/master `568b834fe29572d1840060ead216ea396f3df06a`, 5 zmodyfikowanych i 1 nowy plik, bez stagingu. Zachowano wszystkie zmiany wejściowe numeracji/scope/testów. 3F-A i 3F-B są formalnie zaakceptowane według właściciela; dokumentacja wcześniejszych pakietów pozostaje zapisem historycznym. C1.1–C1.6 są zaakceptowanymi decyzjami architektonicznymi, nie odbiorem implementacji. 3F-C1 nie jest formalnie zaakceptowany. Nie wykonano commita/push ani migracji roboczej bazy.
+
+### 14.1. Realizacja decyzji
+
+| Decyzja | Realizacja |
+|---|---|
+| C1.1 | TenantAuthorizationTransactions i SqlTransactionLocks: kanoniczny tenantowy applock, Transaction, S/X, wspólne rzeczywiste połączenie; świeże prawa pod bramką przed skutkami. Własne komendy sprawdzają je także przed niższymi zasobami; rodzic pobiera deklarację zasobów przed wywołaniem serwisów |
+| C1.2 | X czeka na wcześniejsze S; dopiero COMMIT publikuje zmianę praw. Nie ma przerywania wcześniejszych biznesowych transakcji ani bramki podczas HTTP/PDF/usług zewnętrznych |
+| C1.3 | Kontrolowany BeginBusinessAsync z deklaracją, odmowa przejmowania dowolnego rodzica, READ COMMITTED, zakaz obu kolejności mieszania biznesu i zmian praw; sprawdzanie APPLOCK_MODE, fatalne porzucenie po utracie rzeczywistej blokady |
+| C1.4 | Porządek transakcyjny z §10.7; komplet dokumentów przed nagłówkami, serie/liczniki deklarowane wcześniej; ordinalne GUID N i liczbowy okres. Rodzic biznesowy jednego tenanta, koordynator nadal bez rodzica. Zmiana defaultu serii pobiera obie serie deterministycznie |
+| C1.5 | X w writerach członkostwa/nadpisań i guardach SaveChanges; odmowa przypadkowego zbiorczego/raw DML autoryzacyjnego; aplikacyjne usuwanie użytkownika z kaskadami zablokowane. Jawny protokół utrzymaniowy bez triggerów i obowiązkowych procedur |
+| C1.6 | S w zapisach sprzedaży/numeracji, administracji serii i replay. Cały zestaw faktów polityki czytany pod krótkim S; odczyt danych biznesowych nie dziedziczy tej krótkiej transakcji. Powiązanie realnych readerów z tym samym kontekstem jest sprawdzane |
+
+Pełna tabela writerów, przykład SQL, granice gwarancji i zasady utrzymania: [C1_AUTHORIZATION_MAINTENANCE.md](C1_AUTHORIZATION_MAINTENANCE.md). TaxEntity nie jest dodatkowym rodzicem kaskadowego usuwania tenantów: FK Tenant→TaxEntity ma Restrict. Role globalne Identity, preferencja poświadczenia i nazwa użytkownika nie są dodatkowymi faktami TenantPermissionPolicy. Audyt pozostałych modułów nie rozszerza gwarancji C1 na ich niezależne procesy biznesowe ani przyszłą komunikację KSeF.
+
+### 14.2. A01 i A02
+
+A01 obejmuje wszystkie istniejące zapisy dokumentów, procesy połączone, cztery komendy numeracji, serie i replay. Wcześniejsze wielokrotne kontrole pozostają; dodano ochronę przez rzeczywisty COMMIT. Nawet INSERT brakującego wcześniej Deny nie może zatwierdzić się między ostatnią kontrolą a COMMIT, jeśli writer respektuje X. Zakres applock nie zależy od planu SELECT ani indeksu nadpisań; nie jest blokadą zakresu fizycznych wierszy autoryzacji. Nie gwarantuje ochrony przed dowolnym DML omijającym protokół.
+
+A02 zachowuje lokalne savepointy, niezależny token rollbacku, XACT_STATE, odłączenie grafu/liczników, zachowanie wcześniejszej poprawnej pracy rodzica i fizyczne unieważnienie transakcji/połączenia/kontekstu po nieudanym rollbacku. Utratę rzeczywistej bramki obsługuje ten sam mechanizm fatalnego przerwania. Rodzic pobiera zadeklarowane zasoby przed swoimi savepointami; powtórne wywołania weryfikują realne applocki. MARS ON nie oznacza obsługi równoległych poleceń na tym samym kontekście.
+
+Nieudane wejście do bramki (np. anulowanie) odłącza także przygotowany graf edycji przed utworzeniem właściwego scope SQL. Dzięki temu późniejsze SaveChanges w tym samym kontekście nie zapisuje anulowanej edycji po odebraniu uprawnienia. Natywne sprawdzanie APPLOCK_MODE zachowuje ten sam kontrakt anulowania co sp_getapplock.
+
+Testy dawniej wymuszające skuteczne cofnięcie praw podczas już chronionego SQL dostosowano do C1.2: writer praw oczekuje, wcześniejsza chroniona operacja może zakończyć się, a następna jest odrzucana. Testy A02 nadal wymuszają błędy po SQL i sprawdzają brak częściowych skutków. Test savepointu z odmową autoryzacji używa kontrolowanego wyjątku, a rzeczywistą konkurencyjną zmianę praw sprawdzają osobne testy S/X. Nie zmieniono hashy idempotencji, schematu numeracji, historii, snapshotów, poświadczeń ani migracji.
+
+### 14.3. Weryfikacja i pomiary
+
+Historyczny baseline: .NET 3744, GUS offline 13, React 400, Playwright 164, łącznie 4321. Nie sumować powtórzeń celowanych z pełnym przebiegiem.
+
+Przebiegi pośrednie nie były w pełni zielone. Sandbox uniemożliwił start LocalDB i uruchomienie git ze skanera Node; bezpieczne ponowienie poza sandboxem zachowało izolowane bazy i brak usług zewnętrznych. Pierwszy smoke SQL: 20/20. Celowany zestaw: 156/157, wykryta brakująca obsługa formy `DELETE FROM [alias] FROM [table]` w interceptorze. Pierwsza pełna regresja: 3835/3875, 40 błędów; historyczny seed SQL, mieszane setupy i bariery ustawione po nowej blokadzie wymagały dostosowania. Bariera zmiany serii obserwuje teraz realny applock w DMV i zawsze kończy obie uruchomione operacje, aby awaria testu nie pozostawiała transakcji wpływających na cleanup kolejnych fixture. Poprawiono też przejściowy brak using SqlConnection w teście. Żadnego testu nie usunięto w celu uzyskania pozytywnego wyniku.
+
+Celowana weryfikacja poprawek: 189 zaliczonych, 4 błędy historycznego schematu i 1 pominięty test SQL quota (brak opt-in runsettings w tym celowanym przebiegu). Blokadę namespace serii zmieniono na odczyt klucza tenanta zamiast hydratacji kolumny DefaultIsKsefRequired, której stary schemat jeszcze nie miał. Następna pełna regresja z opt-in quota: 3885/3885, bez błędów i pominięć, 4 min 56 s. Dodano następnie przypadek anulowania przed wejściem do scope: 1/1; potwierdza odłączenie grafu, aby późniejsze SaveChanges po cofnięciu prawa nie zapisało anulowanej edycji. Pełne ponowienie 3886 przypadków wykryło jeden rzeczywisty wariant błędu: natywny APPLOCK_MODE zwracał SqlException przy anulowanym tokenie. Dodano takie samo mapowanie na OperationCanceledException jak dla sp_getapplock; trzy celowane powtórzenia tego przypadku przeszły. Nie zaliczamy nieudanego przebiegu 3885/3886 do końcowego sukcesu ani nie sumujemy powtórzeń.
+
+Testy SQL obejmują S1 po ostatniej kontroli/przed COMMIT, X pierwsze i COMMIT/rollback zmiany praw, rzeczywistego rodzica, savepoint i ponowne operacje, MARS ON/OFF × RCSI ON/OFF, niespójny obraz rola/nadpisania, wszystkie zależności polityki, kaskady, utratę realnej bramki, timeout/anulowanie S i X, izolację tenantów i zgodność S/S. Istniejące testy obejmują cztery komendy numeracji, zapisy dokumentów/operacje połączone, replay/InProgress, SQL deadlocki i błędy rollbacku. Testy schematów historycznych wykonują przygotowanie pod jawnym X przez natywne polecenie wyłącznie w bazach o potwierdzonej własności fixture; nie dodano produkcyjnego przełącznika omijającego guard.
+
+Pomiar pojedynczego odczytu polityki przez SqlClient DiagnosticListener obejmuje również natywne komendy, których nie liczy interceptor EF: 4 komendy (applock, APPLOCK_MODE, role, nadpisania), bez BEGIN/COMMIT; historyczny kod odczytywał fakty w 2 komendach bez tej gwarancji. Czas pojedynczej próby LocalDB nie jest benchmarkiem przepustowości. Dodatkowe weryfikacje i blokady zwiększają koszt zapisu; S/S i niezależność tenantów sprawdzamy współbieżnościowo. Nie wykonano benchmarku 10 tys. tenantów/100 mln faktur rocznie. Czas zmiany praw zależy od najdłuższej wcześniejszej transakcji S danego tenanta.
+
+Końcowy pełny przebieg na ostatniej wersji kodu, po poprawce anulowania APPLOCK_MODE: **3886/3886 .NET, 0 błędów, 0 pominięć, 6 min 54 s**. W tym 758 przypadków w przestrzeni Integration i 3128 pozostałych. Dodatkowe powtórzenia nie zwiększają licznika. Raport TRX: `%TEMP%/xksef-c1-tests/c1-regression-verified.trx`.
+
+| Zestaw | Końcowy wynik | Baseline | Różnica |
+|---|---:|---:|---:|
+| .NET, pełny z opt-in SQL quota | 3886/3886 | 3744/3744 | +142 |
+| GUS offline safety, bez SOAP | 13/13 | 13/13 | 0 |
+| React/Vitest | 400/400 | 400/400 | 0 |
+| Playwright, lokalny preview i mockowane API | 164/164 | 164/164 | 0 |
+| Łącznie, bez sumowania powtórzeń | **4463/4463** | **4321/4321** | **+142** |
+
+Przyrost .NET obejmuje 99 przypadków z zachowanego wejściowego pliku InvoiceNumberingTransactionBoundaryTests oraz 43 dodane w tym zadaniu (38 SQL i 5 jednostkowych). Wszystkie 99 C1 przeszły. Nowa klasa SQL ma 38/38; w jej macierzy MARS/RCSI jest 20/20: po 5 przypadków dla OFF/OFF, OFF/ON, ON/OFF i ON/ON. Obejmuje COMMIT i rollback zmiany autoryzacji, bramkę do rzeczywistego COMMIT, rodzica z savepointami oraz spójne fakty polityki. Pozostałe przypadki sprawdzają zależności polityki, kaskady, tryby, anulowanie, brak utrzymanej bramki po zwykłym odczycie, utratę realnej blokady, niedozwoloną hierarchię i odłączenie grafu po nieudanym wejściu.
+
+Pomiar końcowy odczytu polityki: **4 rzeczywiste komendy SQL, 7,41 ms** w pojedynczej próbie LocalDB; BEGIN/COMMIT wyłączone. To pomiar mechanizmu, nie wynik obciążeniowy dla skali docelowej. React: 17 plików, 400 przypadków; TypeScript i Vite poprawne. Playwright: 164 przypadki, 5,2 min. GUS offline: 13 przypadków, 208 ms. Build całego rozwiązania po końcowej zmianie: 0 błędów, 4 istniejące ostrzeżenia (2×NU1510, CS8765, CS8602), 8,67 s. Wykonano również przebudowę bez przyrostowości: 0 błędów, 8 ostrzeżeń w niezmienionych obszarach, 2 min 16 s; dodatkowe CA1416 pochodzą z istniejącego CredentialService/DPAPI, xUnit2031 z manualnego testu safety. Nie modyfikowano tych mechanizmów ani pakietów.
+
+EF has-pending-model-changes potwierdził brak różnic modelu/snapshotu. git diff --check: kod 0, bez błędów whitespace; Git zgłasza jedynie informacyjne ostrzeżenia normalizacji LF→CRLF. Osobna kontrola siedmiu nowych plików nie wykazała końcowych spacji/tabów. Nie uruchomiono live KSeF/GUS, test:live, aplikacji na bazie roboczej ani testów obciążeniowych skali docelowej. SQL korzystał wyłącznie z baz utworzonych i zweryfikowanych przez fixture LocalDB.
+
+Wykonane polecenia końcowej weryfikacji (wyniki TRX w prywatnym katalogu tymczasowym poza repo):
+
+```powershell
+dotnet build xKsef.slnx --no-restore --nologo -m:1 -nr:false -v:quiet
+dotnet test xKsef.Tests/xKsef.Tests.csproj --settings xKsef.Tests/GusQuota.Sql.runsettings --no-build --no-restore -m:1 -nr:false
+dotnet test xKsef.GusBir.ManualTests/xKsef.GusBir.ManualTests.csproj --no-build --no-restore -m:1 -nr:false --filter FullyQualifiedName~GusBirLoginOnlySafetyTests
+dotnet ef migrations has-pending-model-changes --project xKsef.Infrastructure --startup-project xKsef.Infrastructure --no-build
+# w xKsef.Web:
+npm test
+npm run build
+npm run test:e2e
+# w katalogu repo:
+git diff --check
+```
+
+### 14.4. Granice i decyzja odbiorowa
+
+Nie ma nowej decyzji architektonicznej wymaganej do odblokowania implementacji. Odbiór implementacji należy do właściciela; akceptacja C1.1–C1.6 go nie zastępuje. D2, wymuszanie protokołu triggerami/procedurami, wielotenantowy biznes i przyszłe fazy KSeF pozostają odłożone zgodnie ze zleceniem. Nie deklarujemy ochrony przed dowolnym bezpośrednim DML bez protokołu, dowolnym rodzicem, równoległymi batchami MARS ani wszystkimi deadlockami SQL Server.
+
+**Ocena końcowa: pakiet jest gotowy do przeglądu, zaimplementowany i zweryfikowany w uzgodnionym zakresie. Nie został formalnie zaakceptowany ani zamknięty.** Gałąź, HEAD i lokalny origin/master pozostały bez zmian; staging pusty. Nie odświeżano zdalnej referencji przez fetch, nie wykonywano commita/push i nie rozpoczynano kolejnych pakietów.
+
+Macierz MARS/RCSI dotyczy wspólnej bramki, spójnego odczytu faktów i transakcji nadrzędnych; nie oznacza osobnego uruchomienia całych kilku tysięcy testów przy każdej z czterech konfiguracji. Nie mierzono przepustowości produkcyjnej ani skali 10 tys. tenantów. Robocza baza pozostała nieużywana, na znanym schemacie 3C; wdrożenie wcześniejszych migracji 3D/3E nadal wymaga osobnego procesu. Kontrakty HTTP, hashe, model EF, migracje, Domain, produkcyjny frontend/WPF i CredentialService nie zostały zmienione.
+
+### 14.5. Manifest katalogu roboczego
+
+Aktualny manifest po R01–R04 obejmuje 49 zmodyfikowanych i 10 nowych plików, bez stagingu i usunięć; przed R01–R04 było 49 M/7 N. Wlicza 5 zmodyfikowanych i 1 nowy plik zachowane z pierwotnego wejścia C1. M oznacza modyfikację względem HEAD, N plik nieśledzony. Zmiany licznych fixture wynikają z użycia protokołu także przy setupie/cleanupie i zachowania testów historycznego schematu; nie przebudowują tych modułów produkcyjnych.
+
+- M `docs/SalesInvoiceImplementationPlan.md`
+- M `docs/XKSEF_CONTEXT.md`
+- M `xKesf.Application/InvoiceNumbering/IInvoiceNumberSeriesRepository.cs`
+- M `xKesf.Application/InvoiceNumbering/InvoiceNumberSeriesService.cs`
+- M `xKesf.Application/InvoiceNumbering/InvoiceNumberingService.cs`
+- M `xKsef.Infrastructure/Persistance/AppDbContext.cs`
+- M `xKsef.Infrastructure/Persistance/Repositories/InvoiceNumberSeriesRepository.cs`
+- M `xKsef.Infrastructure/Persistance/Repositories/InvoiceNumberingRepository.cs`
+- M `xKsef.Infrastructure/Persistance/Repositories/SalesInvoiceOperationExecutor.cs`
+- M `xKsef.Infrastructure/Persistance/Repositories/SalesInvoiceRepository.cs`
+- M `xKsef.Infrastructure/Persistance/SalesInvoicePersistenceScope.cs`
+- M `xKsef.Infrastructure/Persistance/SalesInvoiceWriteLocks.cs`
+- M `xKsef.Infrastructure/Persistance/SqlTransactionLocks.cs`
+- M `xKsef.Infrastructure/Tenants/TenantAccessService.cs`
+- M `xKsef.Infrastructure/Tenants/TenantPermissionAdministrationService.cs`
+- M `xKsef.Infrastructure/Tenants/TenantPermissionOverrideReader.cs`
+- M `xKsef.Infrastructure/Tenants/TenantPermissionService.cs`
+- M `xKsef.Infrastructure/Tenants/TenantUsersService.cs`
+- M `xKsef.Tests/Application/InvoiceNumberingStateTests.cs`
+- M `xKsef.Tests/Infrastructure/FourVatCalculationModelTests.cs`
+- M `xKsef.Tests/Infrastructure/SalesInvoiceSettlementModelTests.cs`
+- M `xKsef.Tests/Infrastructure/SalesInvoiceSnapshotModelTests.cs`
+- M `xKsef.Tests/Infrastructure/TenantPermissionServiceTests.cs`
+- M `xKsef.Tests/Integration/BrowserAuthenticationFixture.cs`
+- M `xKsef.Tests/Integration/BrowserAuthenticationTests.cs`
+- M `xKsef.Tests/Integration/BrowserInvoiceIsolationTests.cs`
+- M `xKsef.Tests/Integration/BrowserSessionStoreTests.cs`
+- M `xKsef.Tests/Integration/ContractorGusSecurityTests.cs`
+- M `xKsef.Tests/Integration/ContractorSqlServerTests.cs`
+- M `xKsef.Tests/Integration/InvoiceDocumentIsolationTests.cs`
+- M `xKsef.Tests/Integration/InvoiceImportTransactionTests.cs`
+- M `xKsef.Tests/Integration/InvoiceNumberSeriesTests.cs`
+- M `xKsef.Tests/Integration/InvoiceNumberingTests.cs`
+- M `xKsef.Tests/Integration/InvoiceReadTests.cs`
+- M `xKsef.Tests/Integration/RegistrationSqlServerTests.cs`
+- M `xKsef.Tests/Integration/SalesInvoice3EMigrationTests.cs`
+- M `xKsef.Tests/Integration/SalesInvoiceApi3ETests.cs`
+- M `xKsef.Tests/Integration/SalesInvoiceApprovalTests.cs`
+- M `xKsef.Tests/Integration/SalesInvoiceBusinessHistoryTests.cs`
+- M `xKsef.Tests/Integration/SalesInvoiceFa3Tests.cs`
+- M `xKsef.Tests/Integration/SalesInvoiceOperationNumberingTests.cs`
+- M `xKsef.Tests/Integration/SalesInvoiceOperationTests.cs`
+- M `xKsef.Tests/Integration/SalesInvoicePersistenceMigrationTests.cs`
+- M `xKsef.Tests/Integration/SalesInvoiceSavepointTests.cs`
+- M `xKsef.Tests/Integration/SalesInvoiceUnapprovalTests.cs`
+- M `xKsef.Tests/Integration/SqlServerTestDatabase.cs`
+- M `xKsef.Tests/Integration/TenantCreationTests.cs`
+- M `xKsef.Tests/Integration/TenantUsersTests.cs`
+- M `xKsef.Tests/Integration/UserCreationTests.cs`
+- N `docs/C1_AUTHORIZATION_MAINTENANCE.md`
+- N `xKsef.Infrastructure/Persistance/AuthorizationWriteInterceptor.cs`
+- N `xKsef.Infrastructure/Persistance/TenantAuthorizationTransactions.cs`
+- N `xKsef.Tests/Infrastructure/TenantAuthorizationContractTests.cs`
+- N `xKsef.Tests/Integration/InvoiceNumberingTransactionBoundaryTests.cs`
+- N `xKsef.Tests/Integration/TenantAuthorizationTransactionTests.cs`
+- N `xKsef.Tests/Integration/TestAuthorizationWrites.cs`
+- N `xKsef.Tests/Integration/TenantAuthorizationAuditTests.cs`
+- N `xKsef.Tests/Integration/TenantAuthorizationCancellationTests.cs`
+- N `xKsef.Tests/Integration/TenantAuthorizationSharedTransactionTests.cs`
+
+### 14.6. Realizacja decyzji po niezależnym audycie R01–R04 — 03.12.2026
+
+Niezależny audyt zakończył się pozytywną rekomendacją odbioru: 0 Critical, 0 High, 0 Medium i 2 Low. Nie wykrył potwierdzonego obejścia A01 ani regresji A02 w obsługiwanych ścieżkach. R01 dotyczył zbędnego X odczytu użytkowników, R02 zbyt szerokiej nazwy testu pustych bramek. Właściciel zaakceptował wariant B obu ustaleń i dwóch dodatkowych zadań testowych R03/R04. R03 i R04 nie są dodatkowymi błędami audytu. Akceptacja wariantów nie jest formalnym odbiorem ani zamknięciem 3F-C1.
+
+Stan wejściowy poprawek: master, HEAD i lokalny origin/master `568b834fe29572d1840060ead216ea396f3df06a`, 49 M/7 N, bez stagingu i usunięć. Zachowano wcześniejsze zmiany. Jedyna dodatkowa zmiana kodu produkcyjnego to `TenantUsersService.GetAsync`: ReadFactsAsync utrzymuje S przez odczyt aktualnego administratora aktywnego tenanta oraz materializację listy, bez X i jawnego U. Własny COMMIT poprzedza zwrócenie DTO/serializację HTTP. Zachowano politykę opartą na tenantowej roli Admin, kody wyniku, mapowanie deadlocku/konfliktu i propagację anulowania. Add/SetRole/Remove zachowują X i LastAdmin. Przegląd powiązanych odczytów nie wykazał kolejnego analogicznego X poza R01; nie rozszerzono zmian.
+
+Zachowano wszystkie asercje dawnego testu pustych transakcji; nowa nazwa to `SharedAuthorizationGatesAreCompatibleAndTenantResourcesAreIndependent`. Nowe testy R02 używają rzeczywistych tenantów, dokumentów, niezależnych sesji SQL, produkcyjnego SalesInvoiceService.RecalculateAsync i bariery rzeczywistego COMMIT po DML. Test tego samego dokumentu obserwuje w DMV oczekiwanie S na zasób dokumentu; druga operacja jest poprawnie odrzucana ze starą RowVersion.
+
+#### Pokrycie zaakceptowanych scenariuszy
+
+Wszystkie poniższe wykonane przypadki są teoriami dla czterech rzeczywistych konfiguracji MARS/RCSI. Fixture sprawdza flagę MARS połączenia i `sys.databases.is_read_committed_snapshot_on` po wykonaniu ALTER na własnej, zweryfikowanej bazie LocalDB. Nie przełącza ustawień bazy roboczej. Współdzielone konteksty są używane sekwencyjnie.
+
+| Scenariusz | Rzeczywista kontrola | Liczba nowych przypadków | Status celowany |
+|---|---|---:|---|
+| R01-T01 | Lista kończy się przy otwartym biznesie S przed COMMIT; poprawne dane | 4 | wykonany i zaliczony |
+| R01-T02 | Produkcyjny SetRole rzeczywiście oczekuje na X, następnie wykonuje zmianę | 4 | wykonany i zaliczony |
+| R01-T03 | Odczyt zatrzymany przy COMMIT posiada S; writer czeka, lista ma stary spójny obraz, baza nowy | 4 | wykonany i zaliczony |
+| R01-T04 | Brak członkostwa i odebranie Admin: Forbidden bez Users; istniejące API testuje także obcych tenantów | 4 | wykonany i zaliczony |
+| R02-T01 | Różne puste Drafty tego samego istniejącego tenanta; drugi zapis kończy się przed pierwszym COMMIT | 4 | wykonany i zaliczony |
+| R02-T02 | Różne rzeczywiste tenanty i Drafty; drugi zapis kończy się przed pierwszym COMMIT | 4 | wykonany i zaliczony |
+| R02-T03 | Ten sam dokument z pozycją: DMV wait, konflikt wersji, jeden wzrost revision, spójne ordinale/historia | 4 | wykonany i zaliczony |
+| R03 przed wywołaniem | Anulowanie po DML przed VerifyAsync, zero obserwowanych natywnych weryfikacji | 8 | wykonany i zaliczony |
+| R03 przed wysłaniem | SqlClient WriteCommandBefore, rzeczywisty niezmieniony ExecuteScalar, brak dowodu wykonania funkcji | 8 | wykonany i zaliczony |
+| R03 po wyniku | SqlClient WriteCommandAfter dla rzeczywistego APPLOCK_MODE; anulowanie przed dalszymi skutkami | 8 | wykonany i zaliczony |
+| R03 dokładnie podczas wykonania APPLOCK_MODE | Brak deterministycznego punktu zatrzymania wewnątrz szybkiego natywnego zapytania | 0 | niewykonany z powodu konkretnego ograniczenia |
+| R04-T01 | Obca transakcja UseTransaction odrzucona przez Get jako uncontrolled przed zapisem; 4 testy zaliczone | 4 | potwierdzony przez wcześniejszy guard |
+| R04-T02 | Dwa konteksty, to samo połączenie/native, dwie poprawne operacje; dispose wrappera nie kończy rodzica | 4 | wykonany i zaliczony |
+| R04-T03 | Drugi tenant odrzucony przez Ensure, brak nowego zasobu i danych; 4 testy zaliczone | 4 | potwierdzony przez wcześniejszy guard |
+| R04-T04 | Niezadeklarowany dokument odrzucony, zadeklarowany nadal działa | 4 | wykonany i zaliczony |
+| R04-T05 | Wspólny stan dynamicznej fabryki używanej przez własne operacje: po liczniku nowa operation/document odrzucona, stary dokument reentrantny | 4 | wykonany i zaliczony |
+| R04-T06 | Oba kierunki biznes/autoryzacja odrzucone; rzeczywiste Shared/Exclusive niekonwertowane | 4 | wykonany i zaliczony |
+| R04-T07 | Po powrocie i dispose lokalnego scope drugi proces czeka na X aż do COMMIT rodzica | 4 | wykonany i zaliczony |
+| R04-T08 | Błąd po SQL: lokalny rollback zachowuje wcześniejszy dokument; błąd obu rollbacków blokuje EF i native COMMIT | 8 | wykonany i zaliczony |
+| R04-T09 | To samo otwarte połączenie, nowy native nie dziedziczy ochrony; nowa fabryka przywraca dozwolony zapis | 4 | wykonany i zaliczony |
+
+R03 obejmuje osobno własny koordynator i kontrolowanego rodzica. W każdym wariancie sprawdza OperationCanceledException, odłączenie grafu, brak dokumentu/historii/rejestru po rollbacku, zachowanie wcześniejszego markera rodzica i XACT_STATE=1, możliwość uzyskania X po zakończeniu transakcji oraz retry z tym samym InvoiceId/OperationId. Własny koordynator nie utrwala Failed i po retry zapisuje Succeeded. R04-T08 dodatkowo potwierdza fatalne A02 ze współdzielonym natywnym uchwytem.
+
+Deterministyczne przerwanie dokładnie wewnątrz APPLOCK_MODE pozostaje nieosiągnięte. Mapowanie SqlException/InvalidOperationException przy anulowanym tokenie w tym konkretnym oknie jest potwierdzone wyłącznie analizą kodu. DiagnosticListener przed wysłaniem nie jest dowodem anulowania w SQL Server; zdarzenie po wyniku nie jest dowodem anulowania podczas funkcji. Nie podmieniono zapytania, nie dodano WAITFOR ani sztucznego opóźnienia do produkcji. Ewentualna osobna instrumentacja transportu/SqlClient wymagałaby oceny zakresu; nie jest częścią wykonanej implementacji. Wykorzystano jawnie dopuszczony przez właściciela wariant pozostałych testów i precyzyjnego raportowania ograniczenia.
+
+| Konfiguracja | R01 | R02 | R03 granice | R04 | Nowe razem | Dotychczasowa macierz |
+|---|---:|---:|---:|---:|---:|---:|
+| MARS OFF / RCSI OFF | 4 | 3 | 6 | 10 | 23 | 5 |
+| MARS OFF / RCSI ON | 4 | 3 | 6 | 10 | 23 | 5 |
+| MARS ON / RCSI OFF | 4 | 3 | 6 | 10 | 23 | 5 |
+| MARS ON / RCSI ON | 4 | 3 | 6 | 10 | 23 | 5 |
+| Razem | 16 | 12 | 24 | 40 | **92** | **20** |
+
+#### Przebiegi celowane i problemy pośrednie
+
+R01 + istniejące TenantUsersTests: 51/51; R02 + zachowany test bramki: 13/13; R03: 24/24; R04: 40/40. Raporty: `%TEMP%/xksef-c1-review-tests/r01.trx`, `r02-verified.trx`, `r03-observation-verified.trx`, `r04.trx`. Powtórzeń nie dolicza się do unikalnej regresji.
+
+Pierwszy start SQL w sandboxie nie mógł uzyskać dostępu do LocalDB; zatrzymano go i użyto własnych baz fixture poza sandboxem. Poprawiono błąd kompilacji helpera (wymagany kalkulator walidatora), asercję ordinala (numeracja zaczyna się od 1) i typ asercji SQL XACT_STATE (smallint wymaga CONVERT(int,...)). Nie były to zmiany produkcji.
+
+Pierwszy R02 zakończył się 1/13: 8 przypadków niezależności czekało na fizyczny zasób, 4 pozostałe miały błędną asercję ordinala. Dodatkowy przebieg diagnostyczny 0/4 ustalił przez DMV: `LCK_M_U`, zasób KEY, produkcyjny `UPDATE SalesInvoiceLines SET Ordinal=Ordinal+10000 ... WHERE TenantId=... AND SalesInvoiceId=...`. Mała tabela dwóch pozycji powodowała oczekiwanie planu stagingu również między różnymi dokumentami i przy RCSI. Dla niezależnych operacji wybrano obsługiwane puste Drafty bez tego zasobu; nie zmieniono SQL, indeksów, blokad ani hierarchii. Nie deklarujemy bezwarunkowej równoległości wszystkich zapisów z pozycjami ani usunięcia tego ograniczenia planów SQL. Test tego samego dokumentu zachowuje rzeczywistą pozycję i staging.
+
+Pierwszy R03: 12/24; wszystkie niepowodzenia dotyczyły nieprawidłowego mapowania smallint w asercji testowej XACT_STATE. Po korekcie 24/24. Brak automatycznych retry maskujących błędy. R04 przeszedł za pierwszym wykonaniem 40/40. Poza R01 nie były potrzebne dodatkowe poprawki kodu produkcyjnego. C1.1–C1.6, A01/A02, izolacja tenantów, LastAdmin, numeracja, idempotencja, migracje i ochrona poświadczeń pozostają bez zmian architektonicznych.
+
+Pierwsza pełna regresja po R01–R04: 3978/3978, 0 błędów/pominięć, 8 min 55 s (`regression-final.trx`). W końcowym przeglądzie uszczelniono jeszcze obserwator testowy R03: monitor jest aktywny także przed wywołaniem z już anulowanym tokenem i nadal rejestruje zakończenie wskazanej komendy po anulowaniu. Dzięki temu zerowe liczniki nie wynikają z wyłączenia obserwatora. Celowane ponowienie: 24/24, 1 min 8 s. Nie zmieniono produkcyjnego mapowania wyjątków. Zgodnie ze zleceniem po tej zmianie testu powtórzono pełny proces regresji; pierwszy zielony przebieg nie jest traktowany jako końcowy dla późniejszej wersji testu.
+
+Pliki zmienione w samym zadaniu R01–R04: `TenantUsersService.cs`, `TenantAuthorizationTransactionTests.cs`, nowe `TenantAuthorizationAuditTests.cs`, `TenantAuthorizationCancellationTests.cs`, `TenantAuthorizationSharedTransactionTests.cs` oraz trzy dokumenty: ten plan, `XKSEF_CONTEXT.md`, `C1_AUTHORIZATION_MAINTENANCE.md`. Pozostałe pliki robocze zachowano. Pełny manifest 49 M/10 N jest w §14.5. Wynik końcowej regresji i punkt wznowienia poniżej.
+
+### 14.7. Końcowa regresja R01–R04 i punkt wznowienia
+
+Ostatni pełny przebieg, po uszczelnieniu obserwatora R03, zakończył się **3978/3978 .NET, 0 błędów i 0 pominięć, 9 min 26 s**. Raport `%TEMP%/xksef-c1-review-tests/regression-verified.trx` potwierdza 850 przypadków w Integration i 3128 pozostałych, 130 w klasie TenantAuthorizationTransactionTests, 99 NumberingC1 oraz wszystkie dotychczasowe 20 przypadków macierzy. Nowych 92 przeszło po 23 na każdą konfigurację MARS/RCSI; razem z wcześniejszą macierzą daje to 112/112 (po 28). Nie oznacza to czterokrotnego uruchomienia całych 3978 testów.
+
+| Zestaw | Formalny baseline | C1 przed R01–R04 | Po R01–R04 |
+|---|---:|---:|---:|
+| .NET, pełny z opt-in SQL quota | 3744 | 3886 | **3978** |
+| GUS offline safety, bez SOAP | 13 | 13 | **13** |
+| React/Vitest | 400 | 400 | **400** |
+| Playwright, lokalny preview/mockowane API | 164 | 164 | **164** |
+| Łącznie | **4321** | **4463** | **4555** |
+
+Wszystkie końcowe zestawy zakończyły się bez niepowodzeń i pominięć. Przyrost +92 względem implementacji C1 i +234 względem formalnego baseline; powtórzeń celowanych i pierwszej pełnej regresji nie dodano do licznika. GUS offline 13/13, 184 ms (`gus-offline-verified.trx`); React 400/400 w 17 plikach, 2,04 s (`react-final.log`); Playwright 164/164, 5,5 min (`playwright-verified.log` i lokalny raport HTML). Artefakty tekstowe/TRX znajdują się w `%TEMP%/xksef-c1-review-tests/`. Nie wykonywano live KSeF/GUS ani test:live.
+
+Pełny końcowy build rozwiązania: **0 błędów, 2 istniejące NU1510, 3,74 s**. Wcześniejszy build pokazał również istniejące xUnit2031; przy przebudowie Infrastructure występowały istniejące CS8765/CS8602. Nie dodano nowych ostrzeżeń. TypeScript `tsc --noEmit` i Vite przeszły przez `npm run build`; pozostaje istniejące ostrzeżenie rozmiaru bundla. Node zgłasza istniejące ostrzeżenia środowiskowe ExperimentalWarning oraz FORCE_COLOR/NO_COLOR. Skaner diagnostyki: 0 ustaleń. EF `has-pending-model-changes`: brak różnic modelu/migracji. `git diff --check` i kontrola whitespace nowych plików poprawne; informacje LF→CRLF nie są błędami. Hashy 56 zmienionych/nowych plików kodu i testów nie zmieniono podczas końcowego przebiegu; później aktualizowano wyłącznie dokumentację.
+
+Polecenia końcowe:
+
+```powershell
+dotnet build xKsef.slnx --no-restore --nologo -m:1 -nr:false -v:quiet
+dotnet test xKsef.Tests/xKsef.Tests.csproj --settings xKsef.Tests/GusQuota.Sql.runsettings --no-build --no-restore -m:1 -nr:false --logger 'trx;LogFileName=regression-verified.trx' --results-directory "$env:TEMP/xksef-c1-review-tests"
+dotnet test xKsef.GusBir.ManualTests/xKsef.GusBir.ManualTests.csproj --no-build --no-restore -m:1 -nr:false --filter FullyQualifiedName~GusBirLoginOnlySafetyTests --logger 'trx;LogFileName=gus-offline-verified.trx' --results-directory "$env:TEMP/xksef-c1-review-tests"
+dotnet ef migrations has-pending-model-changes --project xKsef.Infrastructure --startup-project xKsef.Infrastructure --no-build
+# w xKsef.Web:
+npm run build
+npm test
+npm run test:e2e
+# w repozytorium:
+git diff --check
+```
+
+A01/A02 i C1.1–C1.6 zachowano bez zmiany architektury; pełny zestaw obejmuje także istniejące LastAdmin, izolację tenantów, numerację i idempotencję. Nie zmieniono schematu, migracji, hashy idempotencji, poświadczeń, produkcyjnego UI ani granicy gwarancji. Znane ograniczenia R03 i fizycznego stagingu R02 pozostają jawne w §14.6. Nowa decyzja architektoniczna nie była konieczna; ewentualna instrumentacja anulowania wewnątrz funkcji byłaby osobnym zakresem.
+
+Stan końcowy: master; HEAD i lokalny origin/master `568b834fe29572d1840060ead216ea396f3df06a`; **49 M/10 N, pusty staging, brak usunięć**. W tym zadaniu zmieniono 8 plików wymienionych w §14.6; cały manifest roboczy ma 59 plików (§14.5). Nie wykonano commita/push, nie uruchamiano aplikacji na roboczej bazie, nie pozostawiono zadań testowych ani transakcji własnych fixture po zakończeniu przebiegów.
+
+**3F-C1 – poprawki i uzupełnienia po niezależnym audycie zaimplementowane i zweryfikowane; oczekuje na formalny odbiór właściciela.** Rekomendacja: gotowy do formalnego przeglądu/odbioru z jawnym ograniczeniem pokrycia R03. Pakiet nie jest formalnie zaakceptowany ani zamknięty. Punkt wznowienia: decyzja odbiorowa właściciela, bez automatycznego commita i bez rozpoczynania kolejnych pakietów.
+
+### 14.8. Formalny odbiór i decyzja R05 — 03.12.2026
+
+Pakiet 3F-C1 formalnie zaakceptowany i zamknięty przez właściciela, wraz z R01–R04 i zaakceptowanym ograniczeniem R03. Pełny manifest zakresu commita pozostaje w §14.5: 49 M/10 nowych, łącznie 59 plików. Przy zamknięciu zmieniono wyłącznie trzy istniejące dokumenty, bez nowych plików. Kod i testy zachowują wersję ostatniej zweryfikowanej regresji. Nie ponawiano testów z powodu samej aktualizacji dokumentacji.
+
+R05: potwierdzone niepotrzebne blokowanie niezależnych dokumentów, także różnych tenantów, zależne od planu wykonania. Na małym zbiorze Clustered Index Scan na PK_SalesInvoiceLines napotyka klucz innego dokumentu: pierwsza sesja posiada X, druga żąda U (LCK_M_U). Przy RCSI OFF występowało również KEY/S podczas odczytu pozycji. RCSI nie eliminuje konfliktu UPDATE, MARS nie eliminuje zjawiska. Przy 302 pozycjach i aktualizacji statystyk optymalizator wybrał Index Seek na IX_SalesInvoiceLines_TenantId_SalesInvoiceId_Ordinal; badane zapisy przestały się wzajemnie blokować. Nie ma gwarancji wyboru seeka dla wszystkich danych/planów. LocalDB nie stanowi benchmarku produkcyjnego.
+
+Staging istniał przed C1; brak potwierdzonej regresji C1, naruszenia A01/A02, izolacji tenantów, utraty aktualizacji lub poprawności danych. Potencjalne dodatkowe ryzyko deadlocków pozostaje bez odtworzonego cyklu. Wariant B oznacza osobny pakiet bezpośrednio po C1, osobną akceptację projektu technicznego i osobny commit optymalizacji. R05 nie jest naprawione; nie deklarujemy bezwarunkowej współbieżności wszystkich zapisów.
+
+Przyszła analiza obejmie warunkowy staging pozycji i uczestników, ograniczenie zbędnego DML, dostęp do istniejących indeksów, odczyty pozycji/uczestników, wpływ planów/statystyk/RCSI i współbieżność rzeczywistych dokumentów z pozycjami. Musi zachować unikalność ordinali, izolację tenantów, A01/A02 i hierarchię blokad. Nie wybrano rozwiązania, nie zmieniono indeksów, schematu ani stagingu. Kolejność pozostałych pakietów pozostaje zachowana po tym pakiecie optymalizacyjnym, który obecnie jest nierozpoczęty.
+
+Zamknięcie obejmuje jeden commit: `Complete 3F-C1 authorization transaction safety and audit follow-ups`, zwykły push origin/master i kontrolę zgodności HEAD, lokalnego origin/master oraz rzeczywistego zdalnego master. Historyczne wyniki i stan roboczy opisują wcześniejsze momenty; po skutecznym commicie/push oczekiwany jest czysty katalog i pusty staging.

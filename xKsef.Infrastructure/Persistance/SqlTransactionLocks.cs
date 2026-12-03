@@ -14,6 +14,9 @@ internal static class SqlTransactionLocks
 
     private static async Task<bool> AcquireAsync(AppDbContext db, string resource, int timeout, string mode, CancellationToken cancellationToken)
     {
+        // Standalone aggregate reads use a short document S transaction after authorization has completed.
+        if (!(mode == "Shared" && resource.StartsWith("xKsef:invoice:", StringComparison.Ordinal) && !TenantAuthorizationTransactions.IsProtected(db)))
+            await TenantAuthorizationTransactions.BeforeLockAsync(db, resource, mode, cancellationToken);
         var transaction = db.Database.CurrentTransaction ?? throw new InvalidOperationException("Blokada wymaga transakcji SQL.");
         await using var command = db.Database.GetDbConnection().CreateCommand(); command.Transaction = transaction.GetDbTransaction();
         command.CommandText = "DECLARE @result int; EXEC @result=sys.sp_getapplock @Resource=@resource,@LockMode=@mode,@LockOwner='Transaction',@LockTimeout=@timeout; SELECT @result;";

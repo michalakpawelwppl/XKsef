@@ -17,7 +17,7 @@ public sealed class SalesInvoiceSettlementModelTests
         await db.GetService<IMigrator>().MigrateAsync("20261128151346_SimplifySalesInvoiceApprovalSnapshots");
         var tenant = new Tenant { Name = "Rozliczenie", TaxEntity = new() { Id = Guid.NewGuid(), Name = "Firma", Nip = "8567346215" } };
         await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO TaxEntities(Id,Name,Nip) VALUES ({tenant.TaxEntity.Id},{tenant.TaxEntity.Name},{tenant.TaxEntity.Nip})");
-        await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO Tenants(Id,Name,IsActive,TaxEntityId) VALUES ({tenant.Id},{tenant.Name},{true},{tenant.TaxEntity.Id})");
+        await SqlServerTestDatabase.ExecuteAuthorizationMaintenanceAsync(db, tenant.Id, $"INSERT INTO Tenants(Id,Name,IsActive,TaxEntityId) VALUES ({tenant.Id},{tenant.Name},{true},{tenant.TaxEntity.Id})");
         var invoiceId = Guid.NewGuid(); var approvalId = Guid.NewGuid(); var now = DateTimeOffset.UtcNow; var json = "{\"historical\":true}";
         await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO SalesInvoices (Id,TenantId,Status,Kind,Currency,VatMethod,GlobalDiscountBasis,PdfLanguage,CreatedAt,UpdatedAt,CreatedBy,UpdatedBy,Revision,CalculationVersion,CalculationComplete,GlobalDiscountAmount) VALUES ({invoiceId},{tenant.Id},1,0,'PLN',0,0,0,{now},{now},'actor','actor',2,'sales-v3',0,0)");
         await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO SalesInvoiceApprovals (Id,TenantId,SalesInvoiceId,ApprovedBy,ApprovedAt,SourceRevision,ApprovedRevision,SnapshotJson) VALUES ({approvalId},{tenant.Id},{invoiceId},'actor',{now},1,2,{json})");

@@ -78,7 +78,7 @@ public sealed class InvoiceNumberingStateTests
     private sealed class Repository(SalesInvoice invoice, InvoiceNumberReservation reservation) : IInvoiceNumberingRepository
     {
         public int UnitsOfWork { get; private set; }
-        public async Task<T> ExecuteAsync<T>(Guid tenant, Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken) { Assert.Equal(invoice.TenantId, tenant); UnitsOfWork++; return await action(cancellationToken); }
+        public async Task<T> ExecuteAsync<T>(Guid tenant, Guid invoiceId, Func<CancellationToken, Task<T>> action, Func<CancellationToken, Task> authorize, CancellationToken cancellationToken) { Assert.Equal(invoice.TenantId, tenant); Assert.Equal(invoice.Id, invoiceId); UnitsOfWork++; var result = await action(cancellationToken); await authorize(cancellationToken); return result; }
         public Task<SalesInvoice?> GetInvoiceAsync(Guid tenant, Guid id, CancellationToken cancellationToken) => Task.FromResult<SalesInvoice?>(tenant == invoice.TenantId && id == invoice.Id ? invoice : null);
         public Task<InvoiceNumberReservation?> GetOperationAsync(Guid tenant, Guid operation, CancellationToken cancellationToken) => Task.FromResult<InvoiceNumberReservation?>(tenant == reservation.TenantId && operation == reservation.OperationId ? reservation : null);
         public Task<NumberSeries?> GetSeriesAsync(Guid tenant, Guid series, CancellationToken cancellationToken) => throw new NotSupportedException();

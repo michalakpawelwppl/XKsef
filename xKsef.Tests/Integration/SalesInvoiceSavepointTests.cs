@@ -23,7 +23,7 @@ public sealed partial class BrowserAuthenticationTests
     [InlineData("DeleteWithHistory")]
     [InlineData("Approve")]
     [InlineData("Unapprove")]
-    public async Task SalesInvoice3ELocalSavepointPreservesParentWorkWhenPostSqlPermissionIsRevoked(string operation)
+    public async Task SalesInvoice3ELocalSavepointPreservesParentWorkWhenPostSqlAuthorizationFails(string operation)
     {
         await using var f = await Fixture.CreateAsync(); var (tenant, browser, series) = await NumberingScenarioAsync(f);
         var original = operation is "Unapprove" or "DeleteWithHistory" ? await NumberingInvoiceAsync(browser, tenant, series.Id) : await CreateSalesAsync(browser, tenant, IssuanceDraft() with { NumberSeriesId = series.Id });
@@ -35,12 +35,12 @@ public sealed partial class BrowserAuthenticationTests
         var target = operation == "Create" ? Guid.NewGuid() : original.Id;
         var permission = operation switch { "Delete" => TenantPermissions.SalesInvoicesDeleteDraft, "Approve" => TenantPermissions.SalesInvoicesApprove, "Unapprove" => TenantPermissions.SalesInvoicesUnapprove, _ => TenantPermissions.SalesInvoicesEditDraft };
         using var scope = f.Scope(); var provider = scope.ServiceProvider;
-        var afterSql = new AfterInvoiceSql(() => OverrideAsync(f, tenant, permission, "Deny"));
+        var afterSql = new AfterInvoiceSql(() => throw new TenantPermissionDeniedException(permission));
         await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(provider.GetRequiredService<AppDbContext>().Database.GetConnectionString()).AddInterceptors(afterSql).Options);
-        var service = ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, new SalesInvoiceRepository(db));
+        var service = ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, new SalesInvoiceRepository(db), C1Permissions(db));
         var historyBefore = await db.Set<SalesInvoiceBusinessEvent>().CountAsync(x => x.TenantId == tenant);
         var snapshotsBefore = await db.Set<SalesInvoiceHistorySnapshot>().CountAsync(x => x.TenantId == tenant);
-        await using (var parent = await db.Database.BeginTransactionAsync())
+        await using (var parent = await TenantAuthorizationTransactions.BeginBusinessAsync(db, tenant, [target]))
         {
             var marker = ParentMarker(); db.Add(marker); await db.SaveChangesAsync(); afterSql.Armed = true;
             var data = SalesInvoiceContractMapper.ToDomain(original.Draft with { Notes = "must not survive", Lines = original.Draft.Lines.Reverse().Select(x => x with { Id = operation == "Create" ? Guid.Empty : x.Id, UnitPrice = new(200m) }).Append(new SalesInvoiceLineDto { Description = "new row", Unit = "szt", Quantity = new(1m), UnitPrice = new(10m) }).ToArray() });
@@ -92,7 +92,7 @@ public sealed partial class BrowserAuthenticationTests
     {
         await using var f = await Fixture.CreateAsync(); var tenant = await f.CreateTenantAsync(); var browser = f.Browser(); using var login = await browser.LoginAsync(); await browser.CsrfAsync(); var original = await CreateSalesAsync(browser, tenant);
         using var scope = f.Scope(); var db = scope.ServiceProvider.GetRequiredService<AppDbContext>(); var service = scope.ServiceProvider.GetRequiredService<ISalesInvoiceService>();
-        await using var parent = await db.Database.BeginTransactionAsync(); var marker = ParentMarker(); db.Add(marker);
+        await using var parent = await TenantAuthorizationTransactions.BeginBusinessAsync(db, tenant, [original.Id]); var marker = ParentMarker(); db.Add(marker);
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.UpdateAsync(tenant, original.Id, f.UserId, Convert.FromBase64String(original.Version), SalesInvoiceContractMapper.ToDomain(original.Draft with { Notes = "rejected mixed unit" })));
         Assert.Equal(EntityState.Added, db.Entry(marker).State); Assert.Same(marker, db.TaxEntities.Local.Single(x => x.Id == marker.Id));
         await db.SaveChangesAsync(); await parent.CommitAsync();
@@ -107,8 +107,8 @@ public sealed partial class BrowserAuthenticationTests
         using var scope = f.Scope(); var provider = scope.ServiceProvider; using var cancelled = new CancellationTokenSource();
         var afterSql = new AfterInvoiceSql(() => { cancelled.Cancel(); throw new OperationCanceledException(cancelled.Token); });
         await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(provider.GetRequiredService<AppDbContext>().Database.GetConnectionString()).AddInterceptors(afterSql).Options);
-        var service = ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, new SalesInvoiceRepository(db)); var marker = ParentMarker();
-        await using (var parent = await db.Database.BeginTransactionAsync())
+        var service = ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, new SalesInvoiceRepository(db), C1Permissions(db)); var marker = ParentMarker();
+        await using (var parent = await TenantAuthorizationTransactions.BeginBusinessAsync(db, tenant, [original.Id]))
         {
             db.Add(marker); await db.SaveChangesAsync(); afterSql.Armed = true;
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.UpdateAsync(tenant, original.Id, f.UserId, Convert.FromBase64String(original.Version), SalesInvoiceContractMapper.ToDomain(original.Draft with { Notes = "cancelled" }), cancelled.Token));
@@ -127,8 +127,8 @@ public sealed partial class BrowserAuthenticationTests
         using var scope = f.Scope(); var provider = scope.ServiceProvider;
         var afterSql = new AfterInvoiceSql(() => throw new IOException("controlled failure after SQL")); var rollback = new RejectCheckpointRollback(failFullRollback);
         await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(provider.GetRequiredService<AppDbContext>().Database.GetConnectionString()).AddInterceptors(afterSql, rollback).Options);
-        var service = ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, new SalesInvoiceRepository(db)); var marker = ParentMarker();
-        await using var parent = await db.Database.BeginTransactionAsync(); var native = parent.GetDbTransaction(); db.Add(marker); await db.SaveChangesAsync(); afterSql.Armed = true;
+        var service = ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, new SalesInvoiceRepository(db), C1Permissions(db)); var marker = ParentMarker();
+        await using var parent = await TenantAuthorizationTransactions.BeginBusinessAsync(db, tenant, [original.Id]); var native = parent.GetDbTransaction(); db.Add(marker); await db.SaveChangesAsync(); afterSql.Armed = true;
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.UpdateAsync(tenant, original.Id, f.UserId, Convert.FromBase64String(original.Version), SalesInvoiceContractMapper.ToDomain(original.Draft with { Notes = "unsafe" })));
         Assert.True(rollback.CheckpointAttempts > 0);
         await Assert.ThrowsAnyAsync<Exception>(() => parent.CommitAsync()); await Assert.ThrowsAnyAsync<Exception>(() => native.CommitAsync());
@@ -144,9 +144,9 @@ public sealed partial class BrowserAuthenticationTests
         using var scope = f.Scope(); var provider = scope.ServiceProvider; var connection = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(provider.GetRequiredService<AppDbContext>().Database.GetConnectionString()) { MultipleActiveResultSets = true };
         var afterSql = new AfterInvoiceSql(() => throw new IOException("controlled MARS post-SQL failure"));
         await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection.ConnectionString).AddInterceptors(afterSql).Options); var marker = ParentMarker(); var id = Guid.NewGuid();
-        await using (var parent = await db.Database.BeginTransactionAsync())
+        await using (var parent = await TenantAuthorizationTransactions.BeginBusinessAsync(db, tenant, [id]))
         {
-            db.Add(marker); await db.SaveChangesAsync(); afterSql.Armed = true; var service = ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, new SalesInvoiceRepository(db));
+            db.Add(marker); await db.SaveChangesAsync(); afterSql.Armed = true; var service = ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, new SalesInvoiceRepository(db), C1Permissions(db));
             await Assert.ThrowsAsync<IOException>(() => service.CreateAsync(tenant, f.UserId, new(), default, id)); Assert.Equal(1, afterSql.Calls); await parent.CommitAsync();
         }
         using var check = f.Scope(); var clean = check.ServiceProvider.GetRequiredService<AppDbContext>(); Assert.False(await clean.SalesInvoices.AnyAsync(x => x.Id == id));
@@ -170,8 +170,8 @@ public sealed partial class BrowserAuthenticationTests
             throw new IOException("controlled error in a genuinely doomed SQL transaction");
         });
         await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(provider.GetRequiredService<AppDbContext>().Database.GetConnectionString()).AddInterceptors(afterSql).Options); current = db;
-        var service = ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, new SalesInvoiceRepository(db)); var marker = ParentMarker();
-        await using var parent = await db.Database.BeginTransactionAsync(); db.Add(marker); await db.SaveChangesAsync(); afterSql.Armed = true;
+        var service = ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, new SalesInvoiceRepository(db), C1Permissions(db)); var marker = ParentMarker();
+        await using var parent = await TenantAuthorizationTransactions.BeginBusinessAsync(db, tenant, [original.Id]); db.Add(marker); await db.SaveChangesAsync(); afterSql.Armed = true;
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => service.UpdateAsync(tenant, original.Id, f.UserId, Convert.FromBase64String(original.Version), SalesInvoiceContractMapper.ToDomain(original.Draft with { Notes = "doomed" })));
         Assert.Equal(1, afterSql.Calls); Assert.True(observedState == -1, error.ToString()); await Assert.ThrowsAnyAsync<Exception>(() => parent.CommitAsync());
         using var check = f.Scope(); var clean = check.ServiceProvider.GetRequiredService<AppDbContext>(); Assert.False(await clean.TaxEntities.AnyAsync(x => x.Id == marker.Id));
@@ -186,8 +186,8 @@ public sealed partial class BrowserAuthenticationTests
         using var scope = f.Scope(); var provider = scope.ServiceProvider; AppDbContext? current = null; var before = ParentMarker(); var pending = ParentMarker();
         var afterSql = new AfterInvoiceSql(() => { current!.Add(pending); throw new TenantPermissionDeniedException(TenantPermissions.SalesInvoicesEditDraft); });
         await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(provider.GetRequiredService<AppDbContext>().Database.GetConnectionString()).AddInterceptors(afterSql).Options); current = db;
-        var service = ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, new SalesInvoiceRepository(db));
-        await using (var parent = await db.Database.BeginTransactionAsync())
+        var service = ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, new SalesInvoiceRepository(db), C1Permissions(db));
+        await using (var parent = await TenantAuthorizationTransactions.BeginBusinessAsync(db, tenant, [original.Id]))
         {
             db.Add(before); await db.SaveChangesAsync(); afterSql.Armed = true;
             await Assert.ThrowsAsync<TenantPermissionDeniedException>(() => service.UpdateAsync(tenant, original.Id, f.UserId, Convert.FromBase64String(original.Version), SalesInvoiceContractMapper.ToDomain(original.Draft with { Notes = "rejected" })));

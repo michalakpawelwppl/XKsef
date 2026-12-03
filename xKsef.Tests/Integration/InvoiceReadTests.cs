@@ -441,13 +441,11 @@ public sealed class InvoiceReadTests
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                 Guid[] tenantIds = [TenantA, TenantB];
                 string[] userIds = [UserA, UserB];
-                await using var transaction = await db.Database.BeginTransactionAsync();
                 await db.Invoices.Where(x => tenantIds.Contains(x.TenantId)).ExecuteDeleteAsync();
-                await db.UserTenants.Where(x => tenantIds.Contains(x.TenantId)).ExecuteDeleteAsync();
-                await db.Tenants.Where(x => tenantIds.Contains(x.Id)).ExecuteDeleteAsync();
+                await TestAuthorizationWrites.DeleteAsync(db, db.UserTenants.Where(x => tenantIds.Contains(x.TenantId)));
+                await TestAuthorizationWrites.DeleteAsync(db, db.Tenants.Where(x => tenantIds.Contains(x.Id)));
                 await db.TaxEntities.Where(x => x.Id == _taxEntityId).ExecuteDeleteAsync();
-                await db.Users.Where(x => userIds.Contains(x.Id)).ExecuteDeleteAsync();
-                await transaction.CommitAsync();
+                await TestAuthorizationWrites.DeleteUsersAsync(db, db.Users.Where(x => userIds.Contains(x.Id)));
                 Assert.False(await db.Invoices.AnyAsync(x => tenantIds.Contains(x.TenantId)));
                 Assert.False(await db.Tenants.AnyAsync(x => tenantIds.Contains(x.Id)));
                 Assert.False(await db.TaxEntities.AnyAsync(x => x.Id == _taxEntityId));

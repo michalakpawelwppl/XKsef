@@ -324,7 +324,7 @@ public sealed class UserCreationTests
             {
                 using var scope = Server.Services.CreateScope();
                 var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                await dbContext.Users.Where(x => x.UserName != null && x.UserName.StartsWith(Prefix)).ExecuteDeleteAsync();
+                await TestAuthorizationWrites.DeleteUsersAsync(dbContext, dbContext.Users.Where(x => x.UserName != null && x.UserName.StartsWith(Prefix)));
             }
             finally
             {

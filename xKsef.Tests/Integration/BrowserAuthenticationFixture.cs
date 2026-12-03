@@ -151,10 +151,10 @@ public sealed partial class BrowserAuthenticationTests
                     await addresses.ExecuteDeleteAsync();
                     await contractorData.ExecuteDeleteAsync();
                     await contractors.ExecuteDeleteAsync();
-                    await db.UserTenants.Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
-                    await db.Tenants.Where(row => _tenants.Contains(row.Id)).ExecuteDeleteAsync();
+                    await TestAuthorizationWrites.DeleteAsync(db, db.UserTenants.Where(row => _tenants.Contains(row.TenantId)));
+                    await TestAuthorizationWrites.DeleteAsync(db, db.Tenants.Where(row => _tenants.Contains(row.Id)));
                     await db.TaxEntities.Where(row => _taxEntities.Contains(row.Id) && !db.Tenants.Any(tenant => tenant.TaxEntityId == row.Id)).ExecuteDeleteAsync();
-                    await db.Users.Where(user => user.UserName != null && user.UserName.StartsWith(Prefix)).ExecuteDeleteAsync();
+                    await TestAuthorizationWrites.DeleteUsersAsync(db, db.Users.Where(user => user.UserName != null && user.UserName.StartsWith(Prefix)));
                     Assert.False(await db.Users.AnyAsync(user => user.UserName != null && user.UserName.StartsWith(Prefix)));
                     Assert.False(await db.Invoices.AnyAsync(row => _tenants.Contains(row.TenantId)));
                     Assert.False(await db.Tenants.AnyAsync(row => _tenants.Contains(row.Id)));

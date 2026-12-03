@@ -18,7 +18,7 @@ public sealed class SalesInvoicePersistenceMigrationTests
     {
         var tenant = Guid.NewGuid(); var tax = Guid.NewGuid(); var invoice = Guid.NewGuid(); var approved = Guid.NewGuid();
         await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO TaxEntities(Id,Name,Nip) VALUES ({tax},{"Legacy"},{"8567346215"})");
-        await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO Tenants(Id,Name,IsActive,TaxEntityId) VALUES ({tenant},{"Legacy"},{true},{tax})");
+        await SqlServerTestDatabase.ExecuteAuthorizationMaintenanceAsync(db, tenant, $"INSERT INTO Tenants(Id,Name,IsActive,TaxEntityId) VALUES ({tenant},{"Legacy"},{true},{tax})");
         await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO SalesInvoices(Id,TenantId,Status,Kind,Currency,VatMethod,GlobalDiscountBasis,PdfLanguage,CreatedAt,UpdatedAt,CreatedBy,UpdatedBy,Revision,CalculationVersion,CalculationComplete,GlobalDiscountAmount) VALUES ({invoice},{tenant},{status},0,'PLN',0,0,0,{Now},{Now},'actor','actor',2,'sales-v3',0,0)");
         if (approval) await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO SalesInvoiceApprovals(Id,TenantId,SalesInvoiceId,ApprovedBy,ApprovedAt,SourceRevision,ApprovedRevision,SnapshotJson) VALUES ({approved},{tenant},{invoice},'actor',{Now},1,2,{json})");
         return (tenant, invoice, approved);

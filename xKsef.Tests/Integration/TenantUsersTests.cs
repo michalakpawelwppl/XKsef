@@ -302,20 +302,22 @@ public sealed class TenantUsersTests
         {
             try
             {
-                using var scope = Host.Services.CreateScope(); var db = scope.ServiceProvider.GetRequiredService<AppDbContext>(); await using var transaction = await db.Database.BeginTransactionAsync();
+                using var scope = Host.Services.CreateScope(); var db = scope.ServiceProvider.GetRequiredService<AppDbContext>(); await using var transaction = await TenantAuthorizationTransactions.BeginAuthorizationChangesAsync(db, [TenantA, TenantB]);
                 await db.Invoices.Where(invoice => invoice.TenantId == TenantA || invoice.TenantId == TenantB).ExecuteDeleteAsync();
-                await db.Tenants.Where(tenant => tenant.Id == TenantA || tenant.Id == TenantB).ExecuteDeleteAsync(); await db.TaxEntities.Where(tax => tax.Id == TaxId).ExecuteDeleteAsync();
-                await db.Users.Where(user => user.Id == A || user.Id == B || user.Id == C || user.Id == D).ExecuteDeleteAsync(); await transaction.CommitAsync();
+                await TestAuthorizationWrites.DeleteAsync(db, db.Tenants.Where(tenant => tenant.Id == TenantA || tenant.Id == TenantB)); await db.TaxEntities.Where(tax => tax.Id == TaxId).ExecuteDeleteAsync();
+                await transaction.CommitAsync(); await transaction.DisposeAsync();
+                await TestAuthorizationWrites.DeleteUsersAsync(db, db.Users.Where(user => user.Id == A || user.Id == B || user.Id == C || user.Id == D));
             }
             finally { Client?.Dispose(); Host?.Dispose(); }
         }
     }
-    private sealed class LockGate : DbCommandInterceptor
+    private sealed class LockGate : DbTransactionInterceptor
     {
         public bool Enabled { get; set; } private int _arrivals; private readonly TaskCompletionSource _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command, CommandEventData data, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
+        public override async ValueTask<DbTransaction> TransactionStartedAsync(DbConnection connection, TransactionEndEventData data, DbTransaction result, CancellationToken cancellationToken = default)
         {
-            if (Enabled && command.CommandText.Contains("UPDLOCK", StringComparison.Ordinal)) { if (Interlocked.Increment(ref _arrivals) == 2) _ready.TrySetResult(); await _ready.Task.WaitAsync(TimeSpan.FromSeconds(15), cancellationToken); }
+            // Both requests must arrive before the first authorization X, not after one already owns it.
+            if (Enabled) { if (Interlocked.Increment(ref _arrivals) == 2) _ready.TrySetResult(); await _ready.Task.WaitAsync(TimeSpan.FromSeconds(15), cancellationToken); }
             return result;
         }
     }

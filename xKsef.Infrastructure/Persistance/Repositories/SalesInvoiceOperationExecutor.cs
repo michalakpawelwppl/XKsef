@@ -17,9 +17,10 @@ public sealed class SalesInvoiceOperationExecutor(AppDbContext db, ISalesInvoice
         SalesInvoiceOperationHash.Validate(command);
         if (db.Database.CurrentTransaction is not null || db.ChangeTracker.HasChanges()) throw new InvalidOperationException("Operacja wymaga czystej, niezależnej jednostki pracy.");
         db.ChangeTracker.Clear();
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await using var transaction = await TenantAuthorizationTransactions.BeginOwnedBusinessAsync(db, command.TenantId, cancellationToken);
         try
         {
+            await authorize(cancellationToken); // Fresh facts under S, before any operation/document resource.
             if (!await SqlTransactionLocks.AcquireAsync(db, $"xKsef:operation:{command.TenantId:N}:{command.OperationId:N}", 1000, cancellationToken))
             {
                 await authorize(cancellationToken);

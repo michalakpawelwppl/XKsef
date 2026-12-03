@@ -1,10 +1,19 @@
 using xKsef.Application.Tenants;
 using xKsef.Infrastructure.Tenants;
+using Microsoft.EntityFrameworkCore;
+using xKsef.Infrastructure.Persistence;
 
 namespace xKsef.Tests.Infrastructure;
 
 public sealed class TenantPermissionServiceTests
 {
+    [Fact]
+    public void DatabaseFactsCannotUseDifferentContexts()
+    {
+        using var membership = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        using var overrides = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        Assert.Throws<InvalidOperationException>(() => new TenantPermissionService(new TenantAccessService(membership), new TenantPermissionOverrideReader(overrides)));
+    }
     [Theory]
     [InlineData("Admin", "SalesInvoices.Issue", true)]
     [InlineData("User", "SalesInvoices.Issue", false)]

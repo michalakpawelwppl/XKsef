@@ -62,11 +62,11 @@ public sealed partial class BrowserAuthenticationTests
     {
         await using var f = await Fixture.CreateAsync(); var (tenant, browser, series) = await NumberingScenarioAsync(f);
         var invoice = await NumberingInvoiceAsync(browser, tenant, series.Id); var other = await f.CreateTenantAsync();
-        using (var scope = f.Scope()) await scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == other && x.UserId == f.UserId).ExecuteUpdateAsync(s => s.SetProperty(x => x.Role, "Admin"));
+        using (var scope = f.Scope()) await TestAuthorizationWrites.UpdateAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == other && x.UserId == f.UserId), x => x.Role = "Admin");
         var path = $"/api/sales-invoices/{invoice.Id}/unapprove";
         using var foreign = await browser.SendAsync(HttpMethod.Post, path, new ApproveSalesInvoiceRequest(invoice.Version, invoice.Revision), tenantId: other); Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
         using var stale = await browser.SendAsync(HttpMethod.Post, path, new ApproveSalesInvoiceRequest(invoice.Version, invoice.Revision - 1), tenantId: tenant); Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
-        using (var scope = f.Scope()) await scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId).ExecuteUpdateAsync(s => s.SetProperty(x => x.Role, "User"));
+        using (var scope = f.Scope()) await TestAuthorizationWrites.UpdateAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId), x => x.Role = "User");
         using var denied = await browser.SendAsync(HttpMethod.Post, path, new ApproveSalesInvoiceRequest(invoice.Version, invoice.Revision), tenantId: tenant);
         Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode); Assert.Contains("SalesInvoices.Unapprove", await denied.Content.ReadAsStringAsync());
     }

@@ -23,7 +23,7 @@ public sealed partial class BrowserAuthenticationTests
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             db.Set<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberSeries>().Add(series); await db.SaveChangesAsync();
             await db.TaxEntities.Where(x => db.Tenants.Any(t => t.Id == tenant && t.TaxEntityId == x.Id)).ExecuteUpdateAsync(s => s.SetProperty(x => x.Nip, "8567346215"));
-            if (admin) await db.UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId).ExecuteUpdateAsync(s => s.SetProperty(x => x.Role, "Admin"));
+            if (admin) await TestAuthorizationWrites.UpdateAsync(db, db.UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId), x => x.Role = "Admin");
         }
         var browser = f.Browser(); using var login = await browser.LoginAsync(); await browser.CsrfAsync();
         var invoice = await CreateSalesAsync(browser, tenant, (complete ? IssuanceDraft() : new()) with { NumberSeriesId = series.Id });
@@ -73,11 +73,11 @@ public sealed partial class BrowserAuthenticationTests
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             Assert.Empty(await db.Set<SalesInvoiceApproval>().Where(x => x.TenantId == tenant).ToArrayAsync());
-            await db.UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId).ExecuteUpdateAsync(s => s.SetProperty(x => x.Role, "Admin"));
+            await TestAuthorizationWrites.UpdateAsync(db, db.UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId), x => x.Role = "Admin");
         }
         // Existing cookie remains in use; the newly granted permission comes from the tenant database.
         using var granted = await browser.SendAsync(HttpMethod.Post, path, body, tenantId: tenant); Assert.Equal(HttpStatusCode.OK, granted.StatusCode);
-        using (var scope = f.Scope()) await scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId).ExecuteUpdateAsync(s => s.SetProperty(x => x.Role, "User"));
+        using (var scope = f.Scope()) await TestAuthorizationWrites.UpdateAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId), x => x.Role = "User");
         using var revoked = await browser.SendAsync(HttpMethod.Post, path, body, tenantId: tenant); Assert.Equal(HttpStatusCode.Forbidden, revoked.StatusCode);
     }
 
@@ -98,7 +98,7 @@ public sealed partial class BrowserAuthenticationTests
     {
         await using var f = await Fixture.CreateAsync(); var (tenant, browser, created) = await ApprovalScenarioAsync(f);
         var another = await f.CreateTenantAsync(); var foreign = await f.CreateTenantAsync(f.OtherId);
-        using (var scope = f.Scope()) await scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == another && x.UserId == f.UserId).ExecuteUpdateAsync(s => s.SetProperty(x => x.Role, "Admin"));
+        using (var scope = f.Scope()) await TestAuthorizationWrites.UpdateAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == another && x.UserId == f.UserId), x => x.Role = "Admin");
         var path = $"/api/sales-invoices/{created.Id}/approve"; var body = new ApproveSalesInvoiceRequest(created.Version, created.Revision);
         using var wrongTenant = await browser.SendAsync(HttpMethod.Post, path, body, tenantId: another); Assert.Equal(HttpStatusCode.NotFound, wrongTenant.StatusCode);
         using var forbidden = await browser.SendAsync(HttpMethod.Post, path, body, tenantId: foreign); Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);

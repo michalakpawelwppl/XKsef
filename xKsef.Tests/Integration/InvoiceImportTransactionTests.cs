@@ -642,11 +642,9 @@ public sealed class InvoiceImportTransactionTests
         {
             // Use a fresh context, also when the test failed or rolled back.
             await using var dbContext = new AppDbContext(_options);
-            await using var transaction = await dbContext.Database.BeginTransactionAsync();
             await dbContext.Invoices.Where(x => x.TenantId == TenantId).ExecuteDeleteAsync();
-            await dbContext.Tenants.Where(x => x.Id == TenantId).ExecuteDeleteAsync();
+            await TestAuthorizationWrites.DeleteAsync(dbContext, dbContext.Tenants.Where(x => x.Id == TenantId));
             await dbContext.TaxEntities.Where(x => x.Id == _taxEntityId).ExecuteDeleteAsync();
-            await transaction.CommitAsync();
         }
     }
 }

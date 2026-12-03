@@ -515,13 +515,11 @@ public sealed class TenantCreationTests
             {
                 using var scope = Server.Services.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                await using var transaction = await db.Database.BeginTransactionAsync();
                 var tenantIds = db.Tenants.Where(x => x.Name.StartsWith(Prefix)).Select(x => x.Id);
                 await db.Invoices.Where(x => tenantIds.Contains(x.TenantId)).ExecuteDeleteAsync();
-                await db.Tenants.Where(x => x.Name.StartsWith(Prefix)).ExecuteDeleteAsync();
+                await TestAuthorizationWrites.DeleteAsync(db, db.Tenants.Where(x => x.Name.StartsWith(Prefix)));
                 await db.TaxEntities.Where(x => x.Name.StartsWith(Prefix)).ExecuteDeleteAsync();
-                await db.Users.Where(x => x.UserName != null && x.UserName.StartsWith(Prefix)).ExecuteDeleteAsync();
-                await transaction.CommitAsync();
+                await TestAuthorizationWrites.DeleteUsersAsync(db, db.Users.Where(x => x.UserName != null && x.UserName.StartsWith(Prefix)));
             }
             finally
             {

@@ -3,23 +3,40 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage;
 using xKsef.Domain.SalesInvoices;
+using xKsef.Domain.InvoiceNumberSeries;
 
 namespace xKsef.Infrastructure.Persistence;
 
 // One invoice mutation, including its post-SQL authorization, within either an owned transaction or a local savepoint.
 internal static class SalesInvoicePersistenceScope
 {
-    public static Task ExecuteAsync(AppDbContext db, Guid tenant, Guid invoice, Func<Task> action, CancellationToken ct)
-        => ExecuteAsync(db, tenant, invoice, async () => { await action(); return true; }, ct);
+    public static Task ExecuteAsync(AppDbContext db, Guid tenant, Guid invoice, Func<Task> action, CancellationToken ct, Func<CancellationToken, Task>? authorize = null)
+        => ExecuteAsync(db, tenant, invoice, async () => { await action(); return true; }, ct, authorize);
 
-    public static async Task<T> ExecuteAsync<T>(AppDbContext db, Guid tenant, Guid invoice, Func<Task<T>> action, CancellationToken ct)
+    public static async Task<T> ExecuteAsync<T>(AppDbContext db, Guid tenant, Guid invoice, Func<Task<T>> action, CancellationToken ct, Func<CancellationToken, Task>? authorize = null)
+        => await ExecuteCoreAsync(db, tenant, invoice, action, ct, false, authorize);
+
+    public static async Task<T> ExecuteNumberingAsync<T>(AppDbContext db, Guid tenant, Guid invoice, Func<Task<T>> action, CancellationToken ct, Func<CancellationToken, Task>? authorize = null)
+    {
+        if (!db.Database.IsSqlServer()) throw new NotSupportedException("Numbering requires SQL Server transaction checkpoints.");
+        if (db.Database.CurrentTransaction is { } parent && parent.GetDbTransaction().IsolationLevel != System.Data.IsolationLevel.ReadCommitted)
+            throw new NotSupportedException("Numbering requires READ COMMITTED to evaluate current authorization.");
+        if (db.ChangeTracker.HasChanges() || db.ChangeTracker.Entries<SalesInvoice>().Any(x => x.Entity.PendingHistory.Count != 0))
+            throw new InvalidOperationException("Save pending changes before starting a numbering operation.");
+        // Reload the target graph and counters without losing unrelated tracked parent work.
+        DetachInvoice(db, tenant, invoice, true);
+        try { return await ExecuteCoreAsync(db, tenant, invoice, action, ct, true, authorize); }
+        finally { if (!db.InvoiceTransactionDiscarded) DetachInvoice(db, tenant, invoice, true); }
+    }
+
+    private static async Task<T> ExecuteCoreAsync<T>(AppDbContext db, Guid tenant, Guid invoice, Func<Task<T>> action, CancellationToken ct, bool numbering, Func<CancellationToken, Task>? authorize)
     {
         db.ChangeTracker.DetectChanges();
         var entries = db.ChangeTracker.Entries().ToArray();
         // SaveChanges flushes the entire context. Never silently include another pending unit of work.
-        if (entries.Any(x => !BelongsTo(x, entries, tenant, invoice) && (x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted || x.Entity is SalesInvoice other && other.PendingHistory.Count != 0)))
+        if (entries.Any(x => !BelongsTo(x, entries, tenant, invoice) && !(numbering && x.Entity is InvoiceNumberCounter counter && counter.TenantId == tenant) && (x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted || x.Entity is SalesInvoice other && other.PendingHistory.Count != 0)))
         {
-            DetachInvoice(db, tenant, invoice);
+            DetachInvoice(db, tenant, invoice, numbering);
             throw new InvalidOperationException("Save pending changes for other resources before starting an invoice mutation.");
         }
 
@@ -28,10 +45,28 @@ internal static class SalesInvoicePersistenceScope
         // is already used by the coordinator. No reader is left active across this checkpoint.
         if (ambient is not null && !ambient.SupportsSavepoints && !db.Database.IsSqlServer())
         {
-            DetachInvoice(db, tenant, invoice);
+            DetachInvoice(db, tenant, invoice, numbering);
             throw new NotSupportedException("Invoice mutations in an ambient transaction require savepoints.");
         }
-        await using var owned = ambient is null ? await db.Database.BeginTransactionAsync(ct) : null;
+        IDbContextTransaction? owned = null;
+        try
+        {
+            if (ambient is null) owned = await TenantAuthorizationTransactions.BeginOwnedBusinessAsync(db, tenant, ct);
+            await TenantAuthorizationTransactions.EnsureAsync(db, tenant, false, ct);
+        }
+        catch (Exception original)
+        {
+            try { if (!db.InvoiceTransactionDiscarded) DetachInvoice(db, tenant, invoice, numbering); }
+            catch (Exception tracker)
+            {
+                if (db.Database.CurrentTransaction is { } active) await AbortAsync(db, active, db.Database.GetDbConnection());
+                else { db.InvoiceTransactionDiscarded = true; await db.DisposeAsync(); }
+                throw new InvalidOperationException("Invoice entry recovery failed; the context was discarded.", new AggregateException(original, tracker));
+            }
+            finally { if (owned is not null && !db.InvoiceTransactionDiscarded) await owned.DisposeAsync(); }
+            throw;
+        }
+        await using var ownedScope = owned;
         var transaction = ambient ?? owned!;
         var connection = db.Database.GetDbConnection();
         var checkpoint = "si" + Guid.NewGuid().ToString("N")[..30];
@@ -40,6 +75,7 @@ internal static class SalesInvoicePersistenceScope
         try
         {
             if (ambient is not null) { await transaction.CreateSavepointAsync(checkpoint, ct); checkpointCreated = true; }
+            if (authorize is not null) await authorize(ct);
             // SAVE TRANSACTION takes no document locks; the normal document/header hierarchy is unchanged.
             await SalesInvoiceWriteLocks.AcquireAsync(db, tenant, invoice, ct);
             var result = await action();
@@ -60,7 +96,7 @@ internal static class SalesInvoicePersistenceScope
                 // Invalidate the actual SQL transaction/connection, not merely an application flag or an exception.
                 discarded = true;
                 Exception cleanupFailure = rollback;
-                try { DetachInvoice(db, tenant, invoice); }
+                try { DetachInvoice(db, tenant, invoice, numbering); }
                 catch (Exception tracker) { cleanupFailure = new AggregateException(rollback, tracker); }
                 await AbortAsync(db, transaction, connection);
                 throw new InvalidOperationException("Invoice rollback failed; the entire transaction and context have been discarded.", new AggregateException(original, cleanupFailure));
@@ -69,7 +105,7 @@ internal static class SalesInvoicePersistenceScope
             {
                 if (!discarded)
                 {
-                    try { DetachInvoice(db, tenant, invoice); }
+                    try { DetachInvoice(db, tenant, invoice, numbering); }
                     catch (Exception tracker)
                     {
                         discarded = true; await AbortAsync(db, transaction, connection);
@@ -89,7 +125,7 @@ internal static class SalesInvoicePersistenceScope
         return Convert.ToInt32(await command.ExecuteScalarAsync(CancellationToken.None));
     }
 
-    private static async Task AbortAsync(AppDbContext db, IDbContextTransaction transaction, System.Data.Common.DbConnection connection)
+    internal static async Task AbortAsync(AppDbContext db, IDbContextTransaction transaction, System.Data.Common.DbConnection connection)
     {
         db.InvoiceTransactionDiscarded = true;
         try { await transaction.RollbackAsync(CancellationToken.None); } catch { /* The native connection must still be invalidated below. */ }
@@ -117,11 +153,11 @@ internal static class SalesInvoicePersistenceScope
         return false;
     }
 
-    private static void DetachInvoice(AppDbContext db, Guid tenant, Guid invoice)
+    private static void DetachInvoice(AppDbContext db, Guid tenant, Guid invoice, bool numbering = false)
     {
         // Do not discard unrelated tracked entities or earlier successful work in the parent transaction.
         var entries = db.ChangeTracker.Entries().ToArray();
-        var owned = entries.Where(x => BelongsTo(x, entries, tenant, invoice)).ToArray();
+        var owned = entries.Where(x => BelongsTo(x, entries, tenant, invoice) || numbering && x.Entity is InvoiceNumberCounter counter && counter.TenantId == tenant).ToArray();
         foreach (var entry in owned) entry.State = EntityState.Detached;
     }
 }

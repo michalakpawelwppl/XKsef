@@ -11,6 +11,6 @@ internal static class SalesInvoiceWriteLocks
         if (!await SqlTransactionLocks.AcquireAsync(db, $"xKsef:invoice:{tenant:N}:{invoice:N}", 10000, cancellationToken))
             throw new SalesInvoiceOperationConflictException("InvoiceOperationInProgress");
         // Lock the header before EF or ordinal staging can lock any dependent row.
-        await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS Value FROM [SalesInvoices] WITH (UPDLOCK,ROWLOCK) WHERE [TenantId]={tenant} AND [Id]={invoice}").SingleAsync(cancellationToken);
+        await TenantAuthorizationTransactions.HeaderAsync(db, tenant, invoice, cancellationToken);
     }
 }

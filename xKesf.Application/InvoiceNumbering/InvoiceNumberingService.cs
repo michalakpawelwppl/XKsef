@@ -22,7 +22,7 @@ public sealed class UnavailableInvoiceIssuanceOutcomeSource : IInvoiceIssuanceOu
 }
 public interface IInvoiceNumberingRepository
 {
-    Task<T> ExecuteAsync<T>(Guid tenant, Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken);
+    Task<T> ExecuteAsync<T>(Guid tenant, Guid invoice, Func<CancellationToken, Task<T>> action, Func<CancellationToken, Task> authorize, CancellationToken cancellationToken);
     Task<SalesInvoice?> GetInvoiceAsync(Guid tenant, Guid invoice, CancellationToken cancellationToken);
     Task<NumberSeries?> GetSeriesAsync(Guid tenant, Guid series, CancellationToken cancellationToken);
     Task<InvoiceNumberReservation?> GetOperationAsync(Guid tenant, Guid operation, CancellationToken cancellationToken);
@@ -68,7 +68,7 @@ public sealed class InvoiceNumberingService(IInvoiceNumberingRepository reposito
     }
 
     private async Task<InvoiceNumberReservationResult> ReserveCoreAsync(Guid tenant, string actor, ReserveInvoiceNumberCommand command, CancellationToken cancellationToken)
-        => Result(await ExecuteAsync(tenant, actor, async ct =>
+        => Result(await ExecuteAsync(tenant, command.InvoiceId, actor, async ct =>
         {
             if (command.OperationId == Guid.Empty || command.ApprovalId == Guid.Empty || command.InvoiceId == Guid.Empty) throw Conflict("InvalidCommand", "Podaj identyfikator operacji, faktury i zatwierdzenia.");
             var existing = await repository.GetOperationAsync(tenant, command.OperationId, ct);
@@ -90,6 +90,7 @@ public sealed class InvoiceNumberingService(IInvoiceNumberingRepository reposito
             if (!series.IsActive) throw Conflict("SeriesInactive", "Wybrana seria jest nieaktywna.");
             var period = InvoiceNumberCounter.PeriodFor(series.Configuration.ResetMode, issueDate);
             await repository.LockCounterAsync(tenant, seriesId, period, ct);
+            await AuthorizeAsync(tenant, actor, ct);
             var reservations = await repository.GetReservationsAsync(tenant, ct);
             if (reservations.Any(x => x.InvoiceId == invoice.Id && x.HoldsNumber)) throw Conflict("InvoiceAlreadyReserved", "Faktura posiada już aktywny, zablokowany lub wykorzystany numer.");
             if (reservations.Any(x => x.SeriesId == seriesId && x.Period == period && x.State == InvoiceNumberReservationState.Blocked))
@@ -130,9 +131,9 @@ public sealed class InvoiceNumberingService(IInvoiceNumberingRepository reposito
         }, cancellationToken));
 
     public async Task<InvoiceNumberReservationResult> MarkUncertainAsync(Guid tenant, Guid invoice, Guid operation, string actor, string reason, CancellationToken cancellationToken = default)
-        => Result(await ExecuteAsync(tenant, actor, async ct =>
+        => Result(await ExecuteAsync(tenant, invoice, actor, async ct =>
         {
-            var reservation = await LoadAsync(tenant, invoice, operation, ct);
+            var reservation = await LoadAsync(tenant, invoice, operation, actor, ct);
             reservation.ValidateBlock(actor, reason);
             var document = await repository.GetInvoiceAsync(tenant, invoice, ct) ?? throw new KeyNotFoundException();
             document.MarkUncertain(operation, actor, clock.GetUtcNow());
@@ -145,9 +146,9 @@ public sealed class InvoiceNumberingService(IInvoiceNumberingRepository reposito
         => ResolveAsync(tenant, invoice, operation, actor, true, cancellationToken);
 
     private async Task<InvoiceNumberReservationResult> ResolveAsync(Guid tenant, Guid invoiceId, Guid operation, string actor, bool finalize, CancellationToken cancellationToken)
-        => Result(await ExecuteAsync(tenant, actor, async ct =>
+        => Result(await ExecuteAsync(tenant, invoiceId, actor, async ct =>
         {
-            var reservation = await LoadAsync(tenant, invoiceId, operation, ct);
+            var reservation = await LoadAsync(tenant, invoiceId, operation, actor, ct);
             var outcome = await outcomes.GetVerifiedOutcomeAsync(tenant, operation, ct) ?? throw Conflict("OutcomeUnavailable", "Brak wiarygodnego potwierdzenia wyniku wystawienia. Numer pozostaje zajęty.");
             reservation.ValidateResolution(outcome, finalize, actor);
             var invoice = await repository.GetInvoiceAsync(tenant, invoiceId, ct) ?? throw new KeyNotFoundException();
@@ -158,18 +159,24 @@ public sealed class InvoiceNumberingService(IInvoiceNumberingRepository reposito
             return reservation;
         }, cancellationToken));
 
-    private Task<InvoiceNumberReservation> ExecuteAsync(Guid tenant, string actor, Func<CancellationToken, Task<InvoiceNumberReservation>> action, CancellationToken cancellationToken)
-        => repository.ExecuteAsync(tenant, async ct =>
-        {
-            if (!await permissions.HasPermissionAsync(actor, tenant, TenantPermissions.SalesInvoicesIssue, ct)) throw new TenantPermissionDeniedException(TenantPermissions.SalesInvoicesIssue);
-            return await action(ct);
-        }, cancellationToken);
-    private async Task<InvoiceNumberReservation> LoadAsync(Guid tenant, Guid invoice, Guid operation, CancellationToken ct)
+    private async Task<InvoiceNumberReservation> ExecuteAsync(Guid tenant, Guid invoice, string actor, Func<CancellationToken, Task<InvoiceNumberReservation>> action, CancellationToken cancellationToken)
+    {
+        await AuthorizeAsync(tenant, actor, cancellationToken);
+        return await repository.ExecuteAsync(tenant, invoice, action, ct => AuthorizeAsync(tenant, actor, ct), cancellationToken);
+    }
+    private async Task AuthorizeAsync(Guid tenant, string actor, CancellationToken ct)
+    {
+        // The current policy reads active tenant membership and overrides without tracked role data.
+        if (!await permissions.HasPermissionAsync(actor, tenant, TenantPermissions.SalesInvoicesRead, ct)) throw new TenantPermissionDeniedException(TenantPermissions.SalesInvoicesRead);
+        if (!await permissions.HasPermissionAsync(actor, tenant, TenantPermissions.SalesInvoicesIssue, ct)) throw new TenantPermissionDeniedException(TenantPermissions.SalesInvoicesIssue);
+    }
+    private async Task<InvoiceNumberReservation> LoadAsync(Guid tenant, Guid invoice, Guid operation, string actor, CancellationToken ct)
     {
         if (await repository.GetInvoiceAsync(tenant, invoice, ct) is null) throw new KeyNotFoundException();
         var reservation = await repository.GetOperationAsync(tenant, operation, ct) ?? throw new KeyNotFoundException();
         if (reservation.InvoiceId != invoice) throw new KeyNotFoundException();
-        await repository.LockCounterAsync(tenant, reservation.SeriesId, reservation.Period, ct); return reservation;
+        await repository.LockCounterAsync(tenant, reservation.SeriesId, reservation.Period, ct);
+        await AuthorizeAsync(tenant, actor, ct); return reservation;
     }
     private static byte[] Version(string version)
     {

@@ -125,7 +125,7 @@ public sealed partial class BrowserAuthenticationTests
         using (var scope = f.Scope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            Assert.Equal(1, await db.UserTenants.Where(row => row.TenantId == own.Invoice.TenantId && row.UserId == f.UserId).ExecuteDeleteAsync());
+            Assert.Equal(1, await TestAuthorizationWrites.DeleteAsync(db, db.UserTenants.Where(row => row.TenantId == own.Invoice.TenantId && row.UserId == f.UserId)));
         }
         ResetDocumentObservations(f);
         using var response = await client.Browser.SendAsync(HttpMethod.Get, DocumentPath(own.Invoice.KsefNumber, format),

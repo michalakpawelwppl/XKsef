@@ -73,7 +73,7 @@ public sealed partial class BrowserAuthenticationTests
         using (var scope = f.Scope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            Assert.Equal(1, await db.UserTenants.Where(row => row.UserId == f.UserId && row.TenantId == data.TenantA).ExecuteDeleteAsync());
+            Assert.Equal(1, await TestAuthorizationWrites.DeleteAsync(db, db.UserTenants.Where(row => row.UserId == f.UserId && row.TenantId == data.TenantA)));
         }
         f.InvoiceSql.Commands.Clear();
         using var denied = await one.SendAsync(HttpMethod.Get, CookieInvoiceQueryPath(direction, dateKind), tenantId: data.TenantA);

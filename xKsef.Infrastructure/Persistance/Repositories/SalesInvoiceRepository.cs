@@ -62,7 +62,7 @@ public sealed class SalesInvoiceRepository(AppDbContext context) : ISalesInvoice
             context.Remove(invoice);
             try { await context.SaveChangesAsync(cancellationToken); if (authorize is not null) await authorize(cancellationToken); }
             catch (DbUpdateConcurrencyException) { throw new SalesInvoiceConflictException(); }
-        }, cancellationToken);
+        }, cancellationToken, authorize);
     }
 
     public async Task AddAsync(SalesInvoice invoice, CancellationToken cancellationToken, Func<CancellationToken, Task>? authorize = null)
@@ -75,7 +75,7 @@ public sealed class SalesInvoiceRepository(AppDbContext context) : ISalesInvoice
             try { await context.SaveChangesAsync(cancellationToken); }
             catch (DbUpdateException exception) when (IsInputIdentifierCollision(exception)) { throw InvalidIdentifiers(); }
             if (authorize is not null) await authorize(cancellationToken);
-        }, cancellationToken);
+        }, cancellationToken, authorize);
     }
 
     public async Task<SalesInvoice> UnapproveAsync(Guid tenantId, Guid id, byte[] expectedVersion, int expectedRevision, string actor, DateTimeOffset now, CancellationToken cancellationToken, Func<CancellationToken, Task>? authorize = null)
@@ -96,7 +96,7 @@ public sealed class SalesInvoiceRepository(AppDbContext context) : ISalesInvoice
             try { await context.SaveChangesAsync(cancellationToken); if (authorize is not null) await authorize(cancellationToken); }
             catch (DbUpdateConcurrencyException) { throw new SalesInvoiceConflictException(); }
             return invoice;
-        }, cancellationToken);
+        }, cancellationToken, authorize);
     }
 
     public async Task SaveAsync(SalesInvoice invoice, byte[] expectedVersion, CancellationToken cancellationToken, Func<CancellationToken, Task>? authorize = null)
@@ -146,7 +146,7 @@ public sealed class SalesInvoiceRepository(AppDbContext context) : ISalesInvoice
                 throw new SalesInvoiceConflictException();
             }
             catch (DbUpdateException exception) when (IsInputIdentifierCollision(exception)) { throw InvalidIdentifiers(); }
-        }, cancellationToken);
+        }, cancellationToken, authorize);
     }
 
     public Task<SalesInvoiceListPage> ListDraftsAsync(Guid tenantId, int page, int pageSize, CancellationToken cancellationToken)

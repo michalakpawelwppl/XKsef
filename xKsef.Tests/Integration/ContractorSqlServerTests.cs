@@ -198,7 +198,7 @@ public sealed class ContractorSqlServerTests(SqlServerTestDatabase database) : I
             var migrator = context.GetService<IMigrator>();
             await migrator.MigrateAsync("20261119181911_AddContractorsCatalog");
             var tax = Guid.NewGuid(); var tenant = Guid.NewGuid(); var contractor = Guid.NewGuid(); var data = Guid.NewGuid(); var address = Guid.NewGuid(); var details = Guid.NewGuid();
-            await context.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO TaxEntities (Id,Nip,Name) VALUES ({tax},N'8567346215',N'Keep'); INSERT INTO Tenants (Id,Name,IsActive,TaxEntityId) VALUES ({tenant},N'Keep',1,{tax}); INSERT INTO Contractors (Id,TenantId,IsActive,CreatedAt) VALUES ({contractor},{tenant},0,SYSDATETIMEOFFSET()); INSERT INTO ContractorsData (Id,ContractorId,Name,Nip) VALUES ({data},{contractor},N'Legacy',N'8567346215'); INSERT INTO Addresses (Id,ContractorsDataId) VALUES ({address},{data}); INSERT INTO AddressesData (Id,AddressId,CountryCode,Street,BuildingNumber,PostalCode,City) VALUES ({details},{address},N'PL',N'',N'',N'',N'Legacy');");
+            await SqlServerTestDatabase.ExecuteAuthorizationMaintenanceAsync(context, tenant, $"INSERT INTO TaxEntities (Id,Nip,Name) VALUES ({tax},N'8567346215',N'Keep'); INSERT INTO Tenants (Id,Name,IsActive,TaxEntityId) VALUES ({tenant},N'Keep',1,{tax}); INSERT INTO Contractors (Id,TenantId,IsActive,CreatedAt) VALUES ({contractor},{tenant},0,SYSDATETIMEOFFSET()); INSERT INTO ContractorsData (Id,ContractorId,Name,Nip) VALUES ({data},{contractor},N'Legacy',N'8567346215'); INSERT INTO Addresses (Id,ContractorsDataId) VALUES ({address},{data}); INSERT INTO AddressesData (Id,AddressId,CountryCode,Street,BuildingNumber,PostalCode,City) VALUES ({details},{address},N'PL',N'',N'',N'',N'Legacy');");
             var user = new ApplicationUser { Id = Guid.NewGuid().ToString(), UserName = "Keep" };
             context.Users.Add(user);
             await context.SaveChangesAsync();
@@ -241,7 +241,7 @@ public sealed class ContractorSqlServerTests(SqlServerTestDatabase database) : I
         await _context.Addresses.Where(item => addresses.Contains(item.Id)).ExecuteDeleteAsync();
         await _context.ContractorsData.Where(item => data.Contains(item.Id)).ExecuteDeleteAsync();
         await _context.Contractors.Where(item => contractors.Contains(item.Id)).ExecuteDeleteAsync();
-        await _context.Tenants.Where(item => item.Id == _tenantA || item.Id == _tenantB).ExecuteDeleteAsync();
+        await TestAuthorizationWrites.DeleteAsync(_context, _context.Tenants.Where(item => item.Id == _tenantA || item.Id == _tenantB));
         await _context.TaxEntities.Where(item => item.Id == _taxId).ExecuteDeleteAsync();
         await _context.DisposeAsync();
     }

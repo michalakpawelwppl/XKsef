@@ -196,7 +196,7 @@ public sealed class RegistrationSqlServerTests
                     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                     // A fresh GUID prefix isolates this fixture, including failed concurrent registrations.
                     var ids = await db.Users.Where(user => user.UserName != null && user.UserName.StartsWith(Prefix)).Select(user => user.Id).ToArrayAsync();
-                    await db.Users.Where(user => ids.Contains(user.Id)).ExecuteDeleteAsync();
+                    await TestAuthorizationWrites.DeleteUsersAsync(db, db.Users.Where(user => ids.Contains(user.Id)));
                     Assert.False(await db.Users.AnyAsync(user => user.UserName != null && user.UserName.StartsWith(Prefix)));
                 }
             }

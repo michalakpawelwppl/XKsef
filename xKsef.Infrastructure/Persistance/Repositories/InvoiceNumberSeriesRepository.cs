@@ -16,12 +16,16 @@ public sealed class InvoiceNumberSeriesRepository(AppDbContext db) : IInvoiceNum
         Guard(tenantId);
         return db.Set<NumberSeries>().AsNoTracking().AnyAsync(x => x.TenantId == tenantId && x.Id == id && x.IsActive, cancellationToken);
     }
-    public async Task<T> ExecuteAsync<T>(Guid tenantId, Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken)
+    public Task<T> ExecuteAsync<T>(Guid tenantId, Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken)
+        => ExecuteAsync(tenantId, action, _ => Task.CompletedTask, cancellationToken);
+
+    public async Task<T> ExecuteAsync<T>(Guid tenantId, Func<CancellationToken, Task<T>> action, Func<CancellationToken, Task> authorize, CancellationToken cancellationToken)
     {
         Guard(tenantId);
         try
         {
-            await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
+            await using var transaction = await TenantAuthorizationTransactions.BeginOwnedBusinessAsync(db, tenantId, cancellationToken);
+            await authorize(cancellationToken);
             // Same lock as TenantUsersService: serialize namespace/default checks and authorization after waiting.
             var tenant = await db.Tenants.FromSqlInterpolated($"SELECT * FROM [Tenants] WITH (UPDLOCK,HOLDLOCK) WHERE [Id] = {tenantId}").AsNoTracking().SingleOrDefaultAsync(cancellationToken);
             if (tenant is null || !tenant.IsActive) throw new TenantPermissionDeniedException(TenantPermissions.InvoiceNumberSeriesManage);
@@ -42,7 +46,7 @@ public sealed class InvoiceNumberSeriesRepository(AppDbContext db) : IInvoiceNum
         if (tracking)
         {
             // Acquire before HasCounters/namespace checks, so a concurrent first allocation cannot invalidate them.
-            await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS Value FROM [InvoiceNumberSeries] WITH (XLOCK,HOLDLOCK) WHERE [TenantId]={tenantId} AND [Id]={id}").SingleAsync(cancellationToken);
+            await TenantAuthorizationTransactions.SeriesAsync(db, tenantId, id, cancellationToken, true);
             return await query.Include(x => x.History).Include(x => x.Defaults).AsSingleQuery().SingleOrDefaultAsync(cancellationToken);
         }
         for (var attempt = 0; attempt < 3; attempt++)
@@ -54,6 +58,11 @@ public sealed class InvoiceNumberSeriesRepository(AppDbContext db) : IInvoiceNum
             if (series.RowVersion.SequenceEqual(version)) return series;
         }
         throw new InvoiceNumberSeriesConflictException();
+    }
+    public async Task LockSeriesAsync(Guid tenantId, IEnumerable<Guid> ids, CancellationToken cancellationToken)
+    {
+        foreach (var id in TenantAuthorizationTransactions.OrderIds(ids))
+            await TenantAuthorizationTransactions.SeriesAsync(db, tenantId, id, cancellationToken, true);
     }
     public async Task<IReadOnlyList<NumberSeries>> ListAsync(Guid tenantId, CancellationToken cancellationToken)
     {

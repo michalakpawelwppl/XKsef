@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using xKsef.Application.InvoiceNumbering;
 using xKsef.Application.SalesInvoices;
@@ -32,7 +33,7 @@ public sealed partial class BrowserAuthenticationTests
         await using var worker = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection).Options); var invoices = new SalesInvoiceRepository(worker);
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var repository = new ObservedCounterRepository(new InvoiceNumberingRepository(worker, invoices, f.Clock), entered);
-        var service = new InvoiceNumberingService(repository, provider.GetRequiredService<ITenantPermissionService>(), new UnavailableInvoiceIssuanceOutcomeSource(), f.Clock, provider.GetRequiredService<ISalesInvoiceApprovalSnapshotReader>(), new SalesInvoiceOperationExecutor(worker, invoices, f.Clock));
+        var service = new InvoiceNumberingService(repository, C1Permissions(worker), new UnavailableInvoiceIssuanceOutcomeSource(), f.Clock, provider.GetRequiredService<ISalesInvoiceApprovalSnapshotReader>(), new SalesInvoiceOperationExecutor(worker, invoices, f.Clock));
         using var cancellation = new CancellationTokenSource(); var call = service.ReserveAsync(tenant, f.UserId, command, cancellation.Token);
         await entered.Task.WaitAsync(TimeSpan.FromSeconds(10)); if (cancel) cancellation.Cancel();
         try
@@ -81,7 +82,7 @@ public sealed partial class BrowserAuthenticationTests
         await holder.Database.ExecuteSqlInterpolatedAsync($"DECLARE @r int; EXEC @r=sys.sp_getapplock @Resource={resource},@LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=1000; IF @r<0 THROW 51090,'Test lock unavailable',1;");
         await using var worker = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection).Options); var invoices = new SalesInvoiceRepository(worker);
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); var repository = new ObservedCounterRepository(new InvoiceNumberingRepository(worker, invoices, f.Clock), entered);
-        var service = new InvoiceNumberingService(repository, provider.GetRequiredService<ITenantPermissionService>(), new UnavailableInvoiceIssuanceOutcomeSource(), f.Clock, provider.GetRequiredService<ISalesInvoiceApprovalSnapshotReader>(), new SalesInvoiceOperationExecutor(worker, invoices, f.Clock));
+        var service = new InvoiceNumberingService(repository, C1Permissions(worker), new UnavailableInvoiceIssuanceOutcomeSource(), f.Clock, provider.GetRequiredService<ISalesInvoiceApprovalSnapshotReader>(), new SalesInvoiceOperationExecutor(worker, invoices, f.Clock));
         var waiting = service.ReserveAsync(tenant, f.UserId, one);
         try
         {
@@ -111,31 +112,28 @@ public sealed partial class BrowserAuthenticationTests
     {
         await using var f = await Fixture.CreateAsync(); var (tenant, browser, series) = await NumberingScenarioAsync(f); var command = NumberCommand(await NumberingInvoiceAsync(browser, tenant, series.Id));
         using var scope = f.Scope(); var provider = scope.ServiceProvider; var connection = provider.GetRequiredService<AppDbContext>().Database.GetConnectionString();
-        var read = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); var updateEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var read = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         await using var worker = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection).Options); var invoices = new SalesInvoiceRepository(worker);
         var repository = new ObservedCounterRepository(new InvoiceNumberingRepository(worker, invoices, f.Clock), new(TaskCreationOptions.RunContinuationsAsynchronously), read, release.Task);
-        var numbering = new InvoiceNumberingService(repository, provider.GetRequiredService<ITenantPermissionService>(), new UnavailableInvoiceIssuanceOutcomeSource(), f.Clock, provider.GetRequiredService<ISalesInvoiceApprovalSnapshotReader>(), new SalesInvoiceOperationExecutor(worker, invoices, f.Clock));
-        await using var editor = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection).AddInterceptors(new SeriesWriteObserved(updateEntered)).Options);
-        var administration = new InvoiceNumberSeriesService(new InvoiceNumberSeriesRepository(editor), provider.GetRequiredService<ITenantPermissionService>(), f.Clock);
+        var numbering = new InvoiceNumberingService(repository, C1Permissions(worker), new UnavailableInvoiceIssuanceOutcomeSource(), f.Clock, provider.GetRequiredService<ISalesInvoiceApprovalSnapshotReader>(), new SalesInvoiceOperationExecutor(worker, invoices, f.Clock));
+        await using var editor = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection).Options);
+        var administration = new InvoiceNumberSeriesService(new InvoiceNumberSeriesRepository(editor), C1Permissions(editor), f.Clock);
         var allocation = numbering.ReserveAsync(tenant, f.UserId, command); await read.Task.WaitAsync(TimeSpan.FromSeconds(10));
         var update = administration.UpdateAsync(tenant, series.Id, f.UserId, new UpdateInvoiceNumberSeriesRequest(series.Version, series.Configuration with { ResetMode = 0 }));
-        try { await updateEntered.Task.WaitAsync(TimeSpan.FromSeconds(10)); Assert.False(update.IsCompleted); }
-        finally { release.TrySetResult(); }
+        try { Assert.True(await C1ApplicationWait(connection!, ((SqlConnection)editor.Database.GetDbConnection()).ServerProcessId, $"xKsef:series:{tenant:N}:{series.Id:N}")); Assert.False(update.IsCompleted); }
+        finally
+        {
+            release.TrySetResult(); await allocation;
+            try { await update; } catch (InvoiceNumberSeriesConflictException) { }
+        }
         Assert.Equal(1, (await allocation).NumericValue);
         var conflict = await Assert.ThrowsAsync<InvoiceNumberSeriesConflictException>(() => update); Assert.Equal("ResetModeLocked", conflict.Code);
     }
 
-    private sealed class SeriesWriteObserved(TaskCompletionSource entered) : DbCommandInterceptor
-    {
-        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
-        {
-            if (command.CommandText.Contains("XLOCK,HOLDLOCK", StringComparison.Ordinal)) entered.TrySetResult(); return ValueTask.FromResult(result);
-        }
-    }
 
     private sealed class ObservedCounterRepository(IInvoiceNumberingRepository inner, TaskCompletionSource entered, TaskCompletionSource? seriesRead = null, Task? continueSeries = null) : IInvoiceNumberingRepository
     {
-        public Task<T> ExecuteAsync<T>(Guid tenant, Func<CancellationToken, Task<T>> action, CancellationToken ct) => inner.ExecuteAsync(tenant, action, ct);
+        public Task<T> ExecuteAsync<T>(Guid tenant, Guid invoice, Func<CancellationToken, Task<T>> action, Func<CancellationToken, Task> authorize, CancellationToken ct) => inner.ExecuteAsync(tenant, invoice, action, authorize, ct);
         public Task<SalesInvoice?> GetInvoiceAsync(Guid tenant, Guid invoice, CancellationToken ct) => inner.GetInvoiceAsync(tenant, invoice, ct);
         public async Task<NumberSeries?> GetSeriesAsync(Guid tenant, Guid series, CancellationToken ct)
         {

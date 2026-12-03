@@ -116,7 +116,7 @@ public sealed partial class BrowserAuthenticationTests
     public async Task SalesInvoiceFa3IncompleteDraftStaysUnapprovedWhileAllVatMethodsCalculate()
     {
         await using var f = await Fixture.CreateAsync(); var tenant = await f.CreateTenantAsync(); var browser = f.Browser();
-        using (var permissions = f.Scope()) await permissions.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId).ExecuteUpdateAsync(s => s.SetProperty(x => x.Role, "Admin"));
+        using (var permissions = f.Scope()) await TestAuthorizationWrites.UpdateAsync(permissions.ServiceProvider.GetRequiredService<AppDbContext>(), permissions.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId), x => x.Role = "Admin");
         using var login = await browser.LoginAsync(); await browser.CsrfAsync();
         var created = await CreateSalesAsync(browser, tenant, new() { ModelVersion = 2, SalePeriod = new(null, null), Participants = [new()], Lines = [new() { TaxTreatment = new(), ExemptionBasis = new() }] });
         using var get = await browser.SendAsync(HttpMethod.Get, $"/api/sales-invoices/{created.Id}", tenantId: tenant);

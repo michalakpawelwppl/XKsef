@@ -20,7 +20,7 @@ public sealed partial class BrowserAuthenticationTests
 {
     private static async Task MakeAdminAsync(Fixture f, Guid tenant)
     {
-        using var scope = f.Scope(); await scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId).ExecuteUpdateAsync(set => set.SetProperty(x => x.Role, "Admin"));
+        using var scope = f.Scope(); await TestAuthorizationWrites.UpdateAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId), x => x.Role = "Admin");
     }
 
     private static async Task<TenantPermissionDto> OverrideAsync(Fixture f, Guid tenant, string permission, string value, string? user = null)
@@ -89,9 +89,9 @@ public sealed partial class BrowserAuthenticationTests
         using var scope2 = f.Scope(); var rights = scope2.ServiceProvider.GetRequiredService<ITenantPermissionService>();
         Assert.True(await rights.HasPermissionAsync(f.OtherId, tenant, TenantPermissions.SalesInvoicesApprove)); Assert.False(await rights.HasPermissionAsync(f.OtherId, tenant, TenantPermissions.SalesInvoicesIssue));
         var dbCheck = scope2.ServiceProvider.GetRequiredService<AppDbContext>();
-        Assert.Equal(547, (await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(() => dbCheck.Database.ExecuteSqlInterpolatedAsync($"UPDATE TenantPermissionOverrides SET Value=3 WHERE TenantId={tenant} AND UserId={f.OtherId}"))).Number);
+        Assert.Equal(547, (await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(() => SqlServerTestDatabase.ExecuteAuthorizationMaintenanceAsync(dbCheck, tenant, $"UPDATE TenantPermissionOverrides SET Value=3 WHERE TenantId={tenant} AND UserId={f.OtherId}"))).Number);
         var missingUser = Guid.NewGuid().ToString();
-        Assert.Equal(547, (await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(() => dbCheck.Database.ExecuteSqlInterpolatedAsync($"UPDATE TenantPermissionOverrides SET UserId={missingUser} WHERE TenantId={tenant} AND UserId={f.OtherId}"))).Number);
+        Assert.Equal(547, (await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(() => SqlServerTestDatabase.ExecuteAuthorizationMaintenanceAsync(dbCheck, tenant, $"UPDATE TenantPermissionOverrides SET UserId={missingUser} WHERE TenantId={tenant} AND UserId={f.OtherId}"))).Number);
         Assert.Equal(granted.Version, Convert.ToBase64String((await dbCheck.Set<TenantPermissionOverride>().AsNoTracking().SingleAsync(x => x.TenantId == tenant && x.UserId == f.OtherId)).RowVersion));
     }
 
@@ -243,7 +243,7 @@ public sealed partial class BrowserAuthenticationTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task SalesInvoice3EPermissionRevokedDuringOrdinarySaveRollsBackBeforeCommit(bool afterSqlWrite)
+    public async Task SalesInvoice3ERevocationBeforeScopeRejectsAndAfterSqlWaitsForCommit(bool afterSqlWrite)
     {
         await using var f = await Fixture.CreateAsync(); var tenant = await f.CreateTenantAsync(); await MakeAdminAsync(f, tenant);
         var browser = f.Browser(); using var login = await browser.LoginAsync(); await browser.CsrfAsync(); var original = await CreateSalesAsync(browser, tenant);
@@ -252,19 +252,38 @@ public sealed partial class BrowserAuthenticationTests
         await using var worker = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(provider.GetRequiredService<AppDbContext>().Database.GetConnectionString()).AddInterceptors(new PermissionSaveGate(arrived, release.Task)).Options);
         var before = new ApprovalSaveGate(provider.GetRequiredService<ISalesInvoiceRepository>());
         var repository = afterSqlWrite ? new xKsef.Infrastructure.Persistence.Repositories.SalesInvoiceRepository(worker) : (ISalesInvoiceRepository)before;
-        var service = ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, repository);
+        var service = afterSqlWrite ? ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, repository, C1Permissions(worker)) : ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, repository);
         var writing = service.UpdateAsync(tenant, original.Id, f.UserId, Convert.FromBase64String(original.Version), SalesInvoiceContractMapper.ToDomain(original.Draft with { Notes = "must roll back" }));
         await (afterSqlWrite ? arrived.Task : before.Arrived.Task).WaitAsync(TimeSpan.FromSeconds(15));
-        try { await OverrideAsync(f, tenant, TenantPermissions.SalesInvoicesEditDraft, "Deny"); }
+        Task revocation = Task.CompletedTask;
+        try
+        {
+            if (!afterSqlWrite) await OverrideAsync(f, tenant, TenantPermissions.SalesInvoicesEditDraft, "Deny");
+            else
+            {
+                var entered = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+                async Task Revoke()
+                {
+                    using var adminScope = f.Scope(); var admin = adminScope.ServiceProvider.GetRequiredService<AppDbContext>(); await admin.Database.OpenConnectionAsync();
+                    entered.TrySetResult(((Microsoft.Data.SqlClient.SqlConnection)admin.Database.GetDbConnection()).ServerProcessId);
+                    await adminScope.ServiceProvider.GetRequiredService<ITenantPermissionAdministrationService>().SetAsync(tenant, f.UserId, f.UserId, TenantPermissions.SalesInvoicesEditDraft, new("Deny", null));
+                }
+                revocation = Revoke(); Assert.True(await C1AuthorizationWait(worker.Database.GetConnectionString()!, await entered.Task, tenant)); Assert.False(revocation.IsCompleted);
+            }
+        }
         finally { release.TrySetResult(); before.Release.TrySetResult(); }
-        await Assert.ThrowsAsync<TenantPermissionDeniedException>(() => writing);
+        if (afterSqlWrite) await writing; else await Assert.ThrowsAsync<TenantPermissionDeniedException>(() => writing);
+        await revocation;
         using var checkScope = f.Scope(); var db = checkScope.ServiceProvider.GetRequiredService<AppDbContext>();
         var current = await db.SalesInvoices.AsNoTracking().SingleAsync(x => x.TenantId == tenant && x.Id == original.Id);
-        Assert.Equal(original.Version, Convert.ToBase64String(current.RowVersion)); Assert.Equal(original.Revision, current.Revision); Assert.Equal(original.Draft.Notes, current.Notes);
+        Assert.Equal(original.Revision + (afterSqlWrite ? 1 : 0), current.Revision);
+        Assert.Equal(afterSqlWrite ? "must roll back" : original.Draft.Notes, current.Notes);
+        if (!afterSqlWrite) Assert.Equal(original.Version, Convert.ToBase64String(current.RowVersion));
         Assert.Single(await db.Set<SalesInvoiceBusinessEvent>().Where(x => x.InvoiceId == original.Id).ToArrayAsync());
+        await Assert.ThrowsAsync<TenantPermissionDeniedException>(() => service.UpdateAsync(tenant, original.Id, f.UserId, current.RowVersion, SalesInvoiceContractMapper.ToDomain(original.Draft)));
         await OverrideAsync(f, tenant, TenantPermissions.SalesInvoicesEditDraft, "Allow");
-        var retry = await service.UpdateAsync(tenant, original.Id, f.UserId, Convert.FromBase64String(original.Version), SalesInvoiceContractMapper.ToDomain(original.Draft with { Notes = "retry" }));
-        Assert.Equal(original.Revision + 1, retry.Revision); Assert.Equal("retry", retry.Notes);
+        var retry = await service.UpdateAsync(tenant, original.Id, f.UserId, current.RowVersion, SalesInvoiceContractMapper.ToDomain(original.Draft with { Notes = "retry" }));
+        Assert.Equal(current.Revision + 1, retry.Revision); Assert.Equal("retry", retry.Notes);
     }
 
     [Fact]

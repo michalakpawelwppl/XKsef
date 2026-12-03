@@ -1,4 +1,3 @@
-using System.Data;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using xKsef.Application.InvoiceNumbering;
@@ -14,24 +13,25 @@ namespace xKsef.Infrastructure.Persistence.Repositories;
 
 public sealed class InvoiceNumberingRepository(AppDbContext db, ISalesInvoiceRepository invoices, TimeProvider? clock = null) : IInvoiceNumberingRepository
 {
-    public async Task<T> ExecuteAsync<T>(Guid tenant, Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken)
+    public async Task<T> ExecuteAsync<T>(Guid tenant, Guid invoice, Func<CancellationToken, Task<T>> action, Func<CancellationToken, Task> authorize, CancellationToken cancellationToken)
     {
         if (tenant == Guid.Empty) throw new ArgumentException("Nieprawidłowy tenant.");
         if (db.ChangeTracker.HasChanges()) throw new InvalidOperationException("Operacja numerowania wymaga niezależnej jednostki pracy bez niezapisanych zmian.");
         try
         {
-            await using var transaction = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken) : null;
-            var entity = await db.Tenants.AsNoTracking().SingleOrDefaultAsync(x => x.Id == tenant, cancellationToken);
-            if (entity is null || !entity.IsActive) throw new TenantPermissionDeniedException(TenantPermissions.SalesInvoicesIssue);
-            // A scoped worker may execute successive commands; never reuse stale tracked counters.
-            db.ChangeTracker.Clear();
-            var result = await action(cancellationToken);
-            await db.SaveChangesAsync(cancellationToken); if (transaction is not null) await transaction.CommitAsync(cancellationToken); return result;
+            return await SalesInvoicePersistenceScope.ExecuteNumberingAsync(db, tenant, invoice, async () =>
+            {
+                var entity = await db.Tenants.AsNoTracking().SingleOrDefaultAsync(x => x.Id == tenant, cancellationToken);
+                if (entity is null || !entity.IsActive) throw new TenantPermissionDeniedException(TenantPermissions.SalesInvoicesIssue);
+                var result = await action(cancellationToken);
+                await db.SaveChangesAsync(cancellationToken);
+                // In an ambient transaction this checks scope completion; the caller's later COMMIT is a separate boundary.
+                await authorize(cancellationToken); return result;
+            }, cancellationToken, authorize);
         }
         catch (DbUpdateConcurrencyException) { throw Conflict(); }
         catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 2601 or 2627 or 1205 or 1222 or -2 }) { throw Conflict(); }
         catch (SqlException exception) when (exception.Number is 1205 or 1222 or -2) { throw Conflict(); }
-        finally { db.ChangeTracker.Clear(); }
     }
     public async Task<SalesInvoice?> GetInvoiceAsync(Guid tenant, Guid invoice, CancellationToken cancellationToken)
     {
@@ -51,7 +51,7 @@ public sealed class InvoiceNumberingRepository(AppDbContext db, ISalesInvoiceRep
     // Shared series lock permits parallel allocations but protects the configuration until the counter is persisted.
     public async Task<NumberSeries?> GetSeriesAsync(Guid tenant, Guid series, CancellationToken cancellationToken)
     {
-        await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS Value FROM [InvoiceNumberSeries] WITH (HOLDLOCK) WHERE [TenantId]={tenant} AND [Id]={series}").SingleAsync(cancellationToken);
+        await TenantAuthorizationTransactions.SeriesAsync(db, tenant, series, cancellationToken);
         return await db.Set<NumberSeries>().AsNoTracking().SingleOrDefaultAsync(x => x.TenantId == tenant && x.Id == series, cancellationToken);
     }
     public Task<InvoiceNumberReservation?> GetOperationAsync(Guid tenant, Guid operation, CancellationToken cancellationToken) => db.Set<InvoiceNumberReservation>().SingleOrDefaultAsync(x => x.TenantId == tenant && x.OperationId == operation, cancellationToken);

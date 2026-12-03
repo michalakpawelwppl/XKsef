@@ -44,7 +44,7 @@ public sealed class FourVatCalculationModelTests
             await db.GetService<IMigrator>().MigrateAsync("20261128084146_AddBasicSalesInvoiceFa3Data");
             // Seed the historical schema with historical columns; the current EF model includes later tenant fields.
             await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO TaxEntities (Id,Nip,Name) VALUES ({tenant.TaxEntity.Id},{tenant.TaxEntity.Nip},{tenant.TaxEntity.Name})");
-            await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO Tenants (Id,Name,TaxEntityId,IsActive) VALUES ({tenant.Id},{tenant.Name},{tenant.TaxEntity.Id},1)");
+            await SqlServerTestDatabase.ExecuteAuthorizationMaintenanceAsync(db, tenant.Id, $"INSERT INTO Tenants (Id,Name,TaxEntityId,IsActive) VALUES ({tenant.Id},{tenant.Name},{tenant.TaxEntity.Id},1)");
             for (var old = 0; old < 5; old++)
             {
                 var id = ids[old]; var line = Guid.NewGuid(); var summary = Guid.NewGuid(); var basis = old == 2 ? 1 : 0;

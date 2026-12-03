@@ -12,11 +12,25 @@ namespace xKsef.Infrastructure.Tenants;
 
 public sealed class TenantUsersService(AppDbContext db, UserManager<ApplicationUser> users) : ITenantUsersService
 {
-    public Task<TenantUsersResult> GetAsync(Guid tenantId, string actorId, CancellationToken cancellationToken = default)
-        => ExecuteAsync(tenantId, actorId, async () => new TenantUsersResult(Users: await db.UserTenants.AsNoTracking()
-            .Where(member => member.TenantId == tenantId).Join(db.Users, member => member.UserId, user => user.Id,
-                (member, user) => new { user.Id, user.UserName, user.Email, member.Role }).OrderBy(user => user.UserName)
-            .Select(user => new TenantUserDto(user.Id, user.UserName!, user.Email, user.Role)).ToArrayAsync(cancellationToken)), cancellationToken);
+    public async Task<TenantUsersResult> GetAsync(Guid tenantId, string actorId, CancellationToken cancellationToken = default)
+    {
+        if (tenantId == Guid.Empty || string.IsNullOrWhiteSpace(actorId)) return new("InvalidData");
+        try
+        {
+            return await TenantAuthorizationTransactions.ReadFactsAsync(db, tenantId, async () =>
+            {
+                var ownRole = await db.UserTenants.AsNoTracking().Where(member => member.TenantId == tenantId && member.UserId == actorId && member.Role == TenantRoles.Admin && db.Tenants.Any(tenant => tenant.Id == tenantId && tenant.IsActive))
+                    .Select(member => member.Role).SingleOrDefaultAsync(cancellationToken);
+                if (ownRole is null) return new TenantUsersResult("Forbidden");
+                var members = await db.UserTenants.AsNoTracking().Where(member => member.TenantId == tenantId).Join(db.Users, member => member.UserId, user => user.Id,
+                    (member, user) => new { user.Id, user.UserName, user.Email, member.Role }).OrderBy(user => user.UserName)
+                    .Select(user => new TenantUserDto(user.Id, user.UserName!, user.Email, user.Role)).ToArrayAsync(cancellationToken);
+                return new TenantUsersResult(Users: members, CurrentUserRole: ownRole);
+            }, cancellationToken);
+        }
+        catch (SqlException error) when (error.Number == 1205) { return new("MembershipConflict"); }
+        catch (xKsef.Application.SalesInvoices.Operations.SalesInvoiceOperationConflictException) { return new("MembershipConflict"); }
+    }
 
     public Task<TenantUsersResult> AddAsync(Guid tenantId, string actorId, string identifier, string role, CancellationToken cancellationToken = default)
         => ExecuteAsync(tenantId, actorId, async () =>
@@ -59,7 +73,7 @@ public sealed class TenantUsersService(AppDbContext db, UserManager<ApplicationU
         if (tenantId == Guid.Empty || string.IsNullOrWhiteSpace(actorId)) return new("InvalidData");
         try
         {
-            await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
+            await using var transaction = await TenantAuthorizationTransactions.BeginAuthorizationChangeAsync(db, tenantId, cancellationToken);
             // All membership changes take the same per-tenant lock. Authorization is checked AFTER waiting
             // for the lock, so a removed or demoted admin cannot finish an already queued operation.
             var tenant = await db.Tenants.FromSqlInterpolated($"SELECT * FROM [Tenants] WITH (UPDLOCK,HOLDLOCK) WHERE [Id] = {tenantId}")
@@ -75,5 +89,6 @@ public sealed class TenantUsersService(AppDbContext db, UserManager<ApplicationU
         }
         catch (DbUpdateException error) when (error.InnerException is SqlException { Number: 2601 or 2627 or 547 or 1205 }) { return new("MembershipConflict"); }
         catch (SqlException error) when (error.Number == 1205) { return new("MembershipConflict"); }
+        catch (xKsef.Application.SalesInvoices.Operations.SalesInvoiceOperationConflictException) { return new("MembershipConflict"); }
     }
 }

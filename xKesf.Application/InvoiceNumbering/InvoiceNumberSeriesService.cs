@@ -58,10 +58,11 @@ public sealed class InvoiceNumberSeriesService(IInvoiceNumberSeriesRepository re
     public async Task<InvoiceNumberSeriesDto> SetDefaultAsync(Guid tenant, Guid id, string actor, SetInvoiceNumberSeriesDefaultRequest request, CancellationToken cancellationToken = default)
         => ToDto(await MutateAsync(tenant, actor, async ct =>
         {
-            var series = await LoadAsync(tenant, id, request.Version, ct);
             var kind = (SalesInvoiceKind)request.InvoiceKind;
-            if (!InvoiceNumberSeriesDefault.IsSupportedKind(kind) || !series.IsActive) throw Invalid("invoiceKind", "InvalidDefault", "Wybierz poprawny typ faktury i aktywną serię.");
             var assignment = await repository.GetDefaultAsync(tenant, kind, ct);
+            await repository.LockSeriesAsync(tenant, assignment is null ? [id] : [id, assignment.SeriesId], ct);
+            var series = await LoadAsync(tenant, id, request.Version, ct);
+            if (!InvoiceNumberSeriesDefault.IsSupportedKind(kind) || !series.IsActive) throw Invalid("invoiceKind", "InvalidDefault", "Wybierz poprawny typ faktury i aktywną serię.");
             if (assignment is null)
             {
                 if (request.DefaultVersion is not null) throw new InvoiceNumberSeriesConflictException();
@@ -80,7 +81,7 @@ public sealed class InvoiceNumberSeriesService(IInvoiceNumberSeriesRepository re
         }, cancellationToken));
 
     private Task<NumberSeries> MutateAsync(Guid tenant, string actor, Func<CancellationToken, Task<NumberSeries>> action, CancellationToken cancellationToken)
-        => repository.ExecuteAsync(tenant, async ct => { await RequirePermissionAsync(tenant, actor, ct); return await action(ct); }, cancellationToken);
+        => repository.ExecuteAsync(tenant, action, ct => RequirePermissionAsync(tenant, actor, ct), cancellationToken);
 
     private async Task RequirePermissionAsync(Guid tenant, string actor, CancellationToken cancellationToken)
     {

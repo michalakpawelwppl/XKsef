@@ -167,7 +167,7 @@ public sealed partial class BrowserAuthenticationTests
     {
         await using var f = await Fixture.CreateAsync(); var browser = f.Browser(); using var login = await browser.LoginAsync(); var tenant = await f.CreateTenantAsync();
         using var accepted = await browser.SendAsync(HttpMethod.Get, "/test/browser/tenant", tenantId: tenant); Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
-        using (var scope = f.Scope()) await scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(row => row.TenantId == tenant && row.UserId == f.UserId).ExecuteDeleteAsync();
+        using (var scope = f.Scope()) await TestAuthorizationWrites.DeleteAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(row => row.TenantId == tenant && row.UserId == f.UserId));
         using var revoked = await browser.SendAsync(HttpMethod.Get, "/test/browser/tenant", tenantId: tenant); Assert.Equal(HttpStatusCode.Forbidden, revoked.StatusCode); Assert.Null(revoked.Headers.Location);
         using var me = await browser.SendAsync(HttpMethod.Get, "/api/browser-auth/me"); Assert.Equal(HttpStatusCode.OK, me.StatusCode);
     }
@@ -191,7 +191,7 @@ public sealed partial class BrowserAuthenticationTests
     public async Task DeletedAccountCannotUseItsSession()
     {
         await using var f = await Fixture.CreateAsync(); var browser = f.Browser(); using var login = await browser.LoginAsync();
-        using (var scope = f.Scope()) await scope.ServiceProvider.GetRequiredService<AppDbContext>().Users.Where(user => user.Id == f.UserId).ExecuteDeleteAsync();
+        using (var scope = f.Scope()) await TestAuthorizationWrites.DeleteUsersAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), scope.ServiceProvider.GetRequiredService<AppDbContext>().Users.Where(user => user.Id == f.UserId));
         using var me = await browser.SendAsync(HttpMethod.Get, "/api/browser-auth/me"); Assert.Equal(HttpStatusCode.Unauthorized, me.StatusCode);
     }
 

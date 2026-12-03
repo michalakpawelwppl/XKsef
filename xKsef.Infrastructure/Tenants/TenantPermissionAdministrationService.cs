@@ -14,6 +14,9 @@ public sealed class TenantPermissionAdministrationService(AppDbContext db, ITena
         if (!await permissions.HasPermissionAsync(actor, tenant, TenantPermissions.PermissionsManage, ct)) throw new TenantPermissionDeniedException(TenantPermissions.PermissionsManage);
     }
     public async Task<IReadOnlyList<TenantPermissionDto>> GetAsync(Guid tenant, string actor, string user, CancellationToken cancellationToken = default)
+        => await TenantAuthorizationTransactions.ReadFactsAsync(db, tenant, () => ReadAsync(tenant, actor, user, cancellationToken), cancellationToken);
+
+    private async Task<IReadOnlyList<TenantPermissionDto>> ReadAsync(Guid tenant, string actor, string user, CancellationToken cancellationToken)
     {
         await Authorize(tenant, actor, cancellationToken);
         var roles = await access.GetRolesAsync(user, tenant, cancellationToken); if (roles.Count == 0) throw new KeyNotFoundException();
@@ -27,7 +30,7 @@ public sealed class TenantPermissionAdministrationService(AppDbContext db, ITena
         await Authorize(tenant, actor, cancellationToken);
         if (!TenantPermissions.Business.Contains(permission, StringComparer.Ordinal) || !Enum.TryParse<TenantPermissionOverrideValue>(request.Value, out var value) || Enum.GetName(value) != request.Value)
             throw new SalesInvoiceValidationException([new("permission", "InvalidPermission", "Niepoprawne uprawnienie lub nadpisanie.")]);
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await using var transaction = await TenantAuthorizationTransactions.BeginAuthorizationChangeAsync(db, tenant, cancellationToken);
         await db.Tenants.FromSqlInterpolated($"SELECT * FROM Tenants WITH(UPDLOCK,HOLDLOCK) WHERE Id={tenant}").AsNoTracking().SingleOrDefaultAsync(cancellationToken);
         await Authorize(tenant, actor, cancellationToken);
         if (!await db.UserTenants.AnyAsync(x => x.TenantId == tenant && x.UserId == user, cancellationToken)) throw new KeyNotFoundException();
@@ -39,7 +42,8 @@ public sealed class TenantPermissionAdministrationService(AppDbContext db, ITena
         }
         else if (request.Version != Convert.ToBase64String(row.RowVersion)) throw new SalesInvoiceConflictException();
         row.Value = value; row.UpdatedBy = actor; row.UpdatedAt = clock.GetUtcNow(); await db.SaveChangesAsync(cancellationToken);
+        var result = (await GetAsync(tenant, actor, user, cancellationToken)).Single(x => x.Permission == permission);
         await transaction.CommitAsync(cancellationToken);
-        return (await GetAsync(tenant, actor, user, cancellationToken)).Single(x => x.Permission == permission);
+        return result;
     }
 }

@@ -142,7 +142,7 @@ public sealed class BrowserSessionStoreTests
     public async Task SecurityStampChangesAndTamperedPayloadsFailClosed()
     {
         await using var f = await Fixture.CreateAsync(); string key = await f.Store.StoreAsync(f.Ticket());
-        using (var scope = f.Provider.CreateScope()) await scope.ServiceProvider.GetRequiredService<AppDbContext>().Users.Where(user => user.Id == f.User).ExecuteUpdateAsync(s => s.SetProperty(user => user.SecurityStamp, "new-stamp"));
+        using (var scope = f.Provider.CreateScope()) await TestAuthorizationWrites.UpdateAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), scope.ServiceProvider.GetRequiredService<AppDbContext>().Users.Where(user => user.Id == f.User), user => user.SecurityStamp = "new-stamp");
         Assert.Null(await f.Store.RetrieveAsync(key)); var before = await f.RowAsync(); await f.Store.RenewAsync(key, f.Ticket()); Assert.Equal(before.Version, (await f.RowAsync()).Version);
         string newer = await f.Store.StoreAsync(f.Ticket());
         using (var scope = f.Provider.CreateScope()) await scope.ServiceProvider.GetRequiredService<AppDbContext>().BrowserSessions.Where(row => row.UserId == f.User).ExecuteUpdateAsync(s => s.SetProperty(row => row.ProtectedTicket, new byte[] { 1, 2, 3 }));
@@ -165,7 +165,7 @@ public sealed class BrowserSessionStoreTests
         await using var f = await Fixture.CreateAsync(); string key = await f.Store.StoreAsync(f.Ticket());
         using (var otherKeys = f.NewProvider(new EphemeralDataProtectionProvider())) Assert.Null(await otherKeys.GetRequiredService<ITicketStore>().RetrieveAsync(key));
         Assert.NotNull(await f.Store.RetrieveAsync(key));
-        using (var scope = f.Provider.CreateScope()) await scope.ServiceProvider.GetRequiredService<AppDbContext>().Users.Where(user => user.Id == f.User).ExecuteDeleteAsync();
+        using (var scope = f.Provider.CreateScope()) await TestAuthorizationWrites.DeleteUsersAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), scope.ServiceProvider.GetRequiredService<AppDbContext>().Users.Where(user => user.Id == f.User));
         Assert.Null(await f.Store.RetrieveAsync(key)); await f.Store.RenewAsync(key, f.Ticket()); Assert.Null(await f.Store.RetrieveAsync(key));
     }
 
@@ -183,7 +183,7 @@ public sealed class BrowserSessionStoreTests
     {
         await using var f = await Fixture.CreateAsync();
         await Assert.ThrowsAsync<InvalidOperationException>(() => f.Store.StoreAsync(f.Ticket("missing-account")));
-        using (var scope = f.Provider.CreateScope()) await scope.ServiceProvider.GetRequiredService<AppDbContext>().Users.Where(user => user.Id == f.User).ExecuteUpdateAsync(s => s.SetProperty(user => user.SecurityStamp, (string?)null));
+        using (var scope = f.Provider.CreateScope()) await TestAuthorizationWrites.UpdateAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), scope.ServiceProvider.GetRequiredService<AppDbContext>().Users.Where(user => user.Id == f.User), user => user.SecurityStamp = (string?)null);
         await Assert.ThrowsAsync<InvalidOperationException>(() => f.Store.StoreAsync(f.Ticket()));
         using var verification = f.Provider.CreateScope(); Assert.False(await verification.ServiceProvider.GetRequiredService<AppDbContext>().BrowserSessions.AnyAsync(row => row.UserId == f.User));
     }
@@ -226,7 +226,7 @@ public sealed class BrowserSessionStoreTests
         public async ValueTask DisposeAsync()
         {
             Gate.Fail = false; Gate.Release.TrySetResult();
-            try { using var scope = Provider.CreateScope(); await scope.ServiceProvider.GetRequiredService<AppDbContext>().Users.Where(user => user.Id == User || user.Id == Other).ExecuteDeleteAsync(); }
+            try { using var scope = Provider.CreateScope(); await TestAuthorizationWrites.DeleteUsersAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), scope.ServiceProvider.GetRequiredService<AppDbContext>().Users.Where(user => user.Id == User || user.Id == Other)); }
             finally { await Provider.DisposeAsync(); }
         }
     }

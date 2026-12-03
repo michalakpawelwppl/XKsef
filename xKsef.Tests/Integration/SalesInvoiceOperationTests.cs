@@ -100,7 +100,7 @@ public sealed partial class BrowserAuthenticationTests
         await using var f = await Fixture.CreateAsync(); var tenant = await f.CreateTenantAsync(); var other = await f.CreateTenantAsync(); var operation = Guid.NewGuid(); var invoice = Guid.NewGuid();
         await CreateOperationAsync(f, tenant, invoice, operation, new());
         var independent = await CreateOperationAsync(f, other, Guid.NewGuid(), operation, new()); Assert.False(independent.Replayed); Assert.Equal(other, independent.Current!.TenantId);
-        using (var scope = f.Scope()) await scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId).ExecuteDeleteAsync();
+        using (var scope = f.Scope()) await TestAuthorizationWrites.DeleteAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId));
         await Assert.ThrowsAsync<TenantPermissionDeniedException>(() => CreateOperationAsync(f, tenant, invoice, operation, new()));
         using (var scope = f.Scope())
             await Assert.ThrowsAsync<TenantPermissionDeniedException>(() => scope.ServiceProvider.GetRequiredService<ISalesInvoiceOperations>().CreateAsync(tenant, f.OtherId, invoice, operation, new()));
@@ -118,7 +118,7 @@ public sealed partial class BrowserAuthenticationTests
         Assert.True(replay.Replayed); Assert.Equal(DocumentStatus.Approved, replay.Original!.DocumentStatus); Assert.Equal(DocumentStatus.Draft, replay.Current!.DocumentStatus);
         var stale = await OperationAsync(f, s => s.ApproveAsync(tenant, f.UserId, draft.Id, Guid.NewGuid(), version, draft.Revision));
         Assert.Equal(SalesInvoiceOperationStatus.Failed, stale.Original!.Status); Assert.Equal("InvoiceConflict", stale.Original.Code);
-        using (var scope = f.Scope()) await scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId).ExecuteUpdateAsync(x => x.SetProperty(y => y.Role, TenantRoles.User));
+        using (var scope = f.Scope()) await TestAuthorizationWrites.UpdateAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId), y => y.Role = TenantRoles.User);
         await Assert.ThrowsAsync<TenantPermissionDeniedException>(() => OperationAsync(f, s => s.ApproveAsync(tenant, f.UserId, draft.Id, operation, version, draft.Revision)));
     }
 
@@ -246,7 +246,7 @@ public sealed class SalesInvoiceOperationMigrationTests
     {
         await using var database = await SqlServerTestDatabase.CreateEmptyAsync(); await using var db = database.CreateContext(); await db.GetService<IMigrator>().MigrateAsync("20261129194904_AddSalesInvoiceBusinessHistory");
         var now = DateTimeOffset.UtcNow; var tenant = new xKsef.Domain.Tenants.Tenant { Name = "Legacy reservation", TaxEntity = new() { Name = "Legacy", Nip = Guid.NewGuid().ToString("N")[..10] } }; db.Add(tenant); await db.SaveChangesAsync();
-        var series = xKsef.Domain.InvoiceNumberSeries.InvoiceNumberSeries.Create(tenant.Id, new("Legacy", "L", "{prefix}/{number}/{year}", 1, xKsef.Domain.InvoiceNumberSeries.NumberSeriesResetMode.Yearly), "actor", now); db.Add(series);
+        var series = xKsef.Domain.InvoiceNumberSeries.InvoiceNumberSeries.Create(tenant.Id, new("Legacy", "L", "{prefix}/{number}/{year}", 1, xKsef.Domain.InvoiceNumberSeries.NumberSeriesResetMode.Yearly), "actor", now); db.Add(series); await db.SaveChangesAsync();
         var invoice = SalesInvoice.Create(tenant.Id, new() { NumberSeriesId = series.Id, PlannedIssueDate = new(2026, 11, 30), Lines = [new() { Id = Guid.NewGuid(), Description = "Legacy", Quantity = 1, UnitPrice = 10 }] }, "actor", now, new()); db.Add(invoice); await db.SaveChangesAsync();
         invoice.Approve(invoice.Revision, "actor", now, "{}"); await db.SaveChangesAsync(); var originalVersion = invoice.RowVersion.ToArray();
         var counter = new xKsef.Domain.InvoiceNumberSeries.InvoiceNumberCounter(tenant.Id, series.Id, 2026, 7, "actor", now); var number = counter.TakeNext("actor", now); db.Add(counter);

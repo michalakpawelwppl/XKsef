@@ -25,7 +25,7 @@ public sealed partial class BrowserAuthenticationTests
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             var shared = await db.TaxEntities.AsNoTracking().SingleOrDefaultAsync(x => x.Nip == "8567346215");
             if (shared is null) await db.TaxEntities.Where(x => db.Tenants.Any(t => t.Id == tenant && t.TaxEntityId == x.Id)).ExecuteUpdateAsync(s => s.SetProperty(x => x.Nip, "8567346215"));
-            else await db.Tenants.Where(x => x.Id == tenant).ExecuteUpdateAsync(s => s.SetProperty(x => x.TaxEntityId, shared.Id));
+            else await TestAuthorizationWrites.UpdateAsync(db, db.Tenants.Where(x => x.Id == tenant), x => x.TaxEntityId = shared.Id);
         }
         return (tenant, browser, await CreateSeriesAsync(browser, tenant, configuration));
     }
@@ -210,7 +210,7 @@ public sealed partial class BrowserAuthenticationTests
         await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlInterpolatedAsync($"UPDATE SalesInvoices SET NumberSeriesId={foreignSeries.Id} WHERE TenantId={a} AND Id={draft.Id}"));
         await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlInterpolatedAsync($"UPDATE SalesInvoices SET InvoiceNumber={reserved.FullNumber} WHERE TenantId={a} AND Id={draft.Id}"));
         await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlInterpolatedAsync($"UPDATE SalesInvoices SET FinalNumberReservationId={reserved.Id},InvoiceNumber={reserved.FullNumber},NormalizedInvoiceNumber={reserved.FullNumber.ToUpperInvariant()},KsefNumber={"TEST-ONLY"} WHERE TenantId={a} AND Id={draft.Id}"));
-        await db.UserTenants.Where(x => x.TenantId == a && x.UserId == f.UserId).ExecuteUpdateAsync(s => s.SetProperty(x => x.Role, "User"));
+        await TestAuthorizationWrites.UpdateAsync(db, db.UserTenants.Where(x => x.TenantId == a && x.UserId == f.UserId), x => x.Role = "User");
         await Assert.ThrowsAsync<TenantPermissionDeniedException>(() => ReserveNumberAsync(f, a, command));
     }
 

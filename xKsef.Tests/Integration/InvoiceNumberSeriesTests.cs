@@ -22,7 +22,7 @@ public sealed partial class BrowserAuthenticationTests
     private static async Task<(Guid Tenant, Browser Browser)> SeriesScenarioAsync(Fixture f)
     {
         var tenant = await f.CreateTenantAsync();
-        using (var scope = f.Scope()) await scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId).ExecuteUpdateAsync(s => s.SetProperty(x => x.Role, "Admin"));
+        using (var scope = f.Scope()) await TestAuthorizationWrites.UpdateAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == tenant && x.UserId == f.UserId), x => x.Role = "Admin");
         var browser = f.Browser(); using var login = await browser.LoginAsync(); await browser.CsrfAsync(); return (tenant, browser);
     }
     private static async Task<InvoiceNumberSeriesDto> SeriesResponseAsync(Browser browser, Guid tenant, HttpMethod method, string path, object? body = null, HttpStatusCode status = HttpStatusCode.OK)
@@ -115,7 +115,7 @@ public sealed partial class BrowserAuthenticationTests
         using var defaultForeign = await browser.SendAsync(HttpMethod.Put, $"{SeriesPath}/{other.Id}/default", new SetInvoiceNumberSeriesDefaultRequest(other.Version, 0), tenantId: a); Assert.Equal(HttpStatusCode.NotFound, defaultForeign.StatusCode);
         using var denied = await browser.SendAsync(HttpMethod.Get, SeriesPath, tenantId: foreign); Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
         using var list = await browser.SendAsync(HttpMethod.Get, SeriesPath, tenantId: a); Assert.Equal(series.Id, Assert.Single((await list.Content.ReadFromJsonAsync<InvoiceNumberSeriesDto[]>())!).Id);
-        using (var scope = f.Scope()) await scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == a && x.UserId == f.UserId).ExecuteUpdateAsync(s => s.SetProperty(x => x.Role, "User"));
+        using (var scope = f.Scope()) await TestAuthorizationWrites.UpdateAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), scope.ServiceProvider.GetRequiredService<AppDbContext>().UserTenants.Where(x => x.TenantId == a && x.UserId == f.UserId), x => x.Role = "User");
         foreach (var operation in new[] { HttpMethod.Get, HttpMethod.Post })
         {
             using var permission = await browser.SendAsync(operation, SeriesPath, operation == HttpMethod.Post ? SeriesConfiguration("FK") : null, tenantId: a);

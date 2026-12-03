@@ -81,7 +81,7 @@ public sealed class SalesInvoiceBusinessHistoryTests(SqlServerTestDatabase datab
     {
         await using var db = database.CreateContext(); var id = Guid.NewGuid().ToString();
         var user = new xKsef.Infrastructure.Identity.ApplicationUser { Id = id, UserName = "Historical name " + id }; db.Users.Add(user); await db.SaveChangesAsync();
-        var invoice = await CreateAsync(db, id); db.Users.Remove(user); await db.SaveChangesAsync();
+        var invoice = await CreateAsync(db, id); await TestAuthorizationWrites.DeleteUsersAsync(db, db.Users.Where(x => x.Id == id)); db.Entry(user).State = EntityState.Detached;
         var created = await db.Set<SalesInvoiceBusinessEvent>().SingleAsync(x => x.InvoiceId == invoice.Id);
         Assert.Equal(user.UserName, created.ActorDisplayName); Assert.False(created.ActorNameIsIdentifier);
         db.SalesInvoiceActor = new(null, "Scheduler", IsSystem: true); db.SalesInvoiceInitiator = new(id, user.UserName!);
@@ -123,7 +123,7 @@ public sealed class SalesInvoiceBusinessHistoryTests(SqlServerTestDatabase datab
     {
         await using var db = database.CreateContext(); var invoice = await CreateAsync(db);
         var series = xKsef.Domain.InvoiceNumberSeries.InvoiceNumberSeries.Create(invoice.TenantId, new("FV", "FV", "{prefix}/{number}/{year}", 6, NumberSeriesResetMode.Yearly), "actor", Now);
-        db.Add(series); invoice.UpdateDraft(invoice.ToDraft() with { NumberSeriesId = series.Id, PlannedIssueDate = new(2026, 11, 29) }, "actor", Now, new());
+        db.Add(series); await db.SaveChangesAsync(); invoice.UpdateDraft(invoice.ToDraft() with { NumberSeriesId = series.Id, PlannedIssueDate = new(2026, 11, 29) }, "actor", Now, new());
         invoice.SetKsefRequired(mode != InvoiceIssueMode.OutsideKsef, "actor", Now); await db.SaveChangesAsync();
         invoice.Approve(invoice.Revision, "actor", Now, "{}"); await db.SaveChangesAsync();
         var counter = new InvoiceNumberCounter(invoice.TenantId, series.Id, 2026, 7, "actor", Now); var value = counter.TakeNext("actor", Now);

@@ -65,7 +65,7 @@ public sealed partial class BrowserAuthenticationTests
         if (kind == "inactive")
         {
             using var scope = f.Scope();
-            await scope.ServiceProvider.GetRequiredService<AppDbContext>().Tenants.Where(t => t.Id == tenant).ExecuteUpdateAsync(set => set.SetProperty(t => t.IsActive, false));
+            await TestAuthorizationWrites.UpdateAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), scope.ServiceProvider.GetRequiredService<AppDbContext>().Tenants.Where(t => t.Id == tenant), t => t.IsActive = false);
         }
         using var request = new HttpRequestMessage(HttpMethod.Get, GusPath);
         request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + GusJwt(f));
@@ -108,8 +108,8 @@ public sealed partial class BrowserAuthenticationTests
         using (var scope = f.Scope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            if (deactivate) await db.Tenants.Where(t => t.Id == tenant).ExecuteUpdateAsync(set => set.SetProperty(t => t.IsActive, false));
-            else await db.UserTenants.Where(t => t.TenantId == tenant && t.UserId == f.UserId).ExecuteDeleteAsync();
+            if (deactivate) await TestAuthorizationWrites.UpdateAsync(db, db.Tenants.Where(t => t.Id == tenant), t => t.IsActive = false);
+            else await TestAuthorizationWrites.DeleteAsync(db, db.UserTenants.Where(t => t.TenantId == tenant && t.UserId == f.UserId));
         }
         using var second = await f.Browser().SendAsync(HttpMethod.Get, GusPath, authorization: jwt, tenantId: tenant);
         Assert.Equal(HttpStatusCode.Forbidden, second.StatusCode);
