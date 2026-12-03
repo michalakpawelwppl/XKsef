@@ -1264,3 +1264,180 @@ Staging istniał przed C1; brak potwierdzonej regresji C1, naruszenia A01/A02, i
 Przyszła analiza obejmie warunkowy staging pozycji i uczestników, ograniczenie zbędnego DML, dostęp do istniejących indeksów, odczyty pozycji/uczestników, wpływ planów/statystyk/RCSI i współbieżność rzeczywistych dokumentów z pozycjami. Musi zachować unikalność ordinali, izolację tenantów, A01/A02 i hierarchię blokad. Nie wybrano rozwiązania, nie zmieniono indeksów, schematu ani stagingu. Kolejność pozostałych pakietów pozostaje zachowana po tym pakiecie optymalizacyjnym, który obecnie jest nierozpoczęty.
 
 Zamknięcie obejmuje jeden commit: `Complete 3F-C1 authorization transaction safety and audit follow-ups`, zwykły push origin/master i kontrolę zgodności HEAD, lokalnego origin/master oraz rzeczywistego zdalnego master. Historyczne wyniki i stan roboczy opisują wcześniejsze momenty; po skutecznym commicie/push oczekiwany jest czysty katalog i pusty staging.
+
+## 15. OPT1 — implementacja rozwiązania 3F-C1-R05 (03.12.2026)
+
+### 15.1. Punkt startowy i status
+
+Wejście zweryfikowane przed zmianami: `master`, HEAD = lokalny `origin/master` = rzeczywisty zdalny `master` = `9bdd3461186f21573694067a6682c3bc834a15a0`, czysty katalog i pusty staging. Pakiet C1 jest formalnie zamknięty. Formalny baseline pozostaje **4555/4555** (.NET 3978 + GUS offline 13 + React 400 + Playwright 164), z macierzą 112/112 wliczoną w tę liczbę. Właściciel zlecił implementację zaakceptowanych OPT1.1–OPT1.8 i T01–T08. Historyczny §14.8 opisuje stan sprzed tego zlecenia. OPT1 nie jest formalnie zaakceptowany; nie wykonujemy commita/push ani kolejnego pakietu.
+
+### 15.2. Realizacja decyzji
+
+| Decyzja | Wykonanie |
+|---|---|
+| OPT1.1 B / T08 | Zmiany Infrastructure, testy i trzy istniejące dokumenty; bez migracji i rozszerzenia modułów |
+| OPT1.2 B / T02 | Niezależny, warunkowy staging całej pierwotnej kolekcji Lines/Participants w istniejącym scope i checkpoincie A02 |
+| OPT1.3 B / T01 | Czysty detektor O(n), trwałe Id; świeże mapy SQL i RowVersion w jednym batchu z trzema result setami, pod ochroną nagłówka |
+| OPT1.4 B / T03 | Jeden parametryzowany UPDATE na kolidującą kolekcję; istniejący INDEX, TenantId i SalesInvoiceId; bez FORCESEEK na UPDATE i bez fallbacku |
+| OPT1.5 B / T04 | Bezpośrednie, filtrowane odczyty trzech wskazanych kolekcji; ukierunkowany FORCESEEK po odtworzeniu problemów planów |
+| OPT1.6 B | RCSI ON rekomendowane produkcyjnie, RCSI OFF obsługiwane i testowane; żadnej zmiany ustawień roboczej bazy |
+| OPT1.7 C / T07 | Dotychczasowe konflikty wersji, anulowanie, mapowanie błędów technicznych i idempotencja; brak nowych retry |
+| OPT1.8 B | Funkcjonalne testy SQL, macierz MARS/RCSI, rollback i współbieżność realnych dokumentów, profile i pełna regresja |
+| T05 / OPT1-A01 | Limity i offsety 10000/100; obie kolekcje sprawdzane przed pierwszym UPDATE, obliczenia kontrolne w long |
+| T06 | Ograniczony guard SaveChanges odrzuca kolizję bez przygotowania, nie wykonuje stagingu |
+
+Detektor buduje słownik właścicieli pierwotnych ordinali. Staging jest potrzebny, gdy docelowy ordinal należał do innego Id, także usuwanego. Przeliczenie, edycja wartości, dopisanie na końcu, usunięcie ostatniego i wyczyszczenie kolekcji nie wymagają stagingu. Usunięcie ze środka z kompresją, wstawienie, zamiana i zastąpienie Id mogą go wymagać. Decyzja jest osobna dla każdej kolekcji.
+
+`SalesInvoiceOrdinals` sprawdza poprawność map pierwotnych i docelowych, kompletność grafu względem trackera i SQL, Added wobec istniejących Id oraz OriginalValues istniejących encji. Wartości dopuszczalne to 1..10000 i 1..100, unikalne w danej kolekcji; przestrzeń tymczasowa wynosi odpowiednio 10001..20000 i 101..200. Kontrola sumy używa long. Błędne dane pierwotne/kontrakt dają wyjątek techniczny, błędny target — istniejący SalesInvoiceValidationException, stara wersja — SalesInvoiceConflictException. Nie ma zmiany publicznego kontraktu API.
+
+Po UPDATE liczba rekordów musi odpowiadać mapie SQL. Każda istniejąca encja dostaje OriginalValue ordinalu po przesunięciu; pozostające encje mają wymuszony końcowy zapis ordinalu, także przy niezmienionej pozycji. Deleted pozostaje Deleted, Added nie jest przesuwane. Nie ma AcceptAllChanges pomiędzy stagingiem i zapisem EF. Metadane przygotowania są lokalne dla kontekstu, natywnej transakcji, tenanta, dokumentu i dokładnych map docelowych; using usuwa je także po błędzie. Nie ma cache map między operacjami. Kolejny zapis i drugi kontekst współdzielący transakcję czytają nowy stan SQL.
+
+Guard działa po istniejących bramkach autoryzacji i dokumentu/nagłówka, przed historią i bazowym SaveChanges. Analizuje wyłącznie Added/Deleted/zmienione ordinale Lines i Participants, pomija usuwany agregat. Nowy agregat ma pusty stan pierwotny. Zapis wartości bez zmiany ordinalu i dotychczasowe ścieżki numeracji/statusów nie potrzebują dodatkowego przygotowania. Bezpośredni zapis kolizji kończy się przed DML. Nie rozszerzono kontraktu transakcji ani gwarancji na dowolny natywny SQL.
+
+Przegląd writerów objął Add/Save/Delete/Unapprove repozytorium faktur, InvoiceNumberingRepository i SalesInvoiceOperationExecutor. Tworzenie grafu jest niekolizyjne, kasowanie agregatu pomijane przez guard, numeracja i zmiany statusu nie przestawiają ordinali. Edycja/przeliczenie używają chronionego SaveAsync. Inne moduły nie mają osobnego produkcyjnego writera Lines/Participants; ogólne bezpośrednie SaveChanges nadal podlega guardowi. Nie dodano ogólnego frameworka persystencji.
+
+### 15.3. Decyzje implementacyjne i diagnostyka przed/po
+
+Odczyt LINQ ograniczony TenantId/SalesInvoiceId zachowuje materializację owned i używa istniejącego accessora kolekcji EF, potem dotychczasowej ponownej kontroli RowVersion i Attach. Próba FromSql z hintem wygenerowała dodatkowe, niehintowane self joiny tabel dzielonych z owned; te skany nadal blokowały odczyt przy RCSI OFF. Przyjęto mały interceptor wyłącznie trzech jawnie oznaczonych TagWith odczytów, dodający hint do pojedynczego dostępu do tabeli. Nieobsługiwany kształt zapytania jest odrzucany. To zależność od SQL generowanego przez EF, wymagająca ponownej weryfikacji przy aktualizacji providera.
+
+Początkowe testy pełnych dokumentów wykazały dodatkowo KEY/S na split SELECT `SalesInvoiceTaxSummaries` przy RCSI OFF. Dlatego ta kolekcja również otrzymała bezpośredni odczyt i wskazanie istniejącego indeksu tenant–dokument–TaxCode. Nie hintowano pozostałych kolekcji profilaktycznie. Mapy Id/Ordinal używają FORCESEEK z dwoma początkowymi kluczami właściwego indeksu; zamykamy reader przed kolejną komendą.
+
+| Badany dostęp, mały zbiór | Przed optymalizacją | Po optymalizacji |
+|---|---|---|
+| UPDATE Lines, RCSI OFF/ON | Clustered Index Scan PK, KEY/U, LCK_M_U, B oczekuje na A | INDEX istniejącego IX, obserwowany Index Seek; B kończy się przy otwartym A |
+| UPDATE Participants, RCSI OFF/ON | Clustered Index Scan PK, KEY/U, LCK_M_U | INDEX istniejącego IX, obserwowany Index Seek; B kończy się przy otwartym A |
+| SELECT Participants, RCSI OFF | Clustered Index Scan PK, KEY/S, LCK_M_S | FORCESEEK IX, Index Seek + lookup PK; B kończy się przy otwartym A |
+| SELECT Participants, RCSI ON | Scan może zakończyć się dzięki wersjonowaniu | Ukierunkowany seek kończy się również przy RCSI ON |
+| SELECT Lines / TaxSummaries, RCSI OFF | W przebiegach produkcyjnej ścieżki skany split/owned joinów blokowały B | Bezpośrednie oznaczone odczyty; pełna macierz współbieżności przechodzi |
+
+Nazwy indeksów: `IX_SalesInvoiceLines_TenantId_SalesInvoiceId_Ordinal`, `IX_SalesInvoiceParticipants_TenantId_SalesInvoiceId_Ordinal`, `IX_SalesInvoiceTaxSummaries_TenantId_SalesInvoiceId_TaxCode`. Nie zmieniono ich definicji. INDEX nie gwarantuje seeka w dowolnym przyszłym planie. W planach SELECT dopuszczalny jest lookup po PK; nie jest to skan cudzych dokumentów. Wariant diagnostyczny z połączeniem po Id również kończył się dla Lines (Clustered Index Seek), ale nie został wdrożony, ponieważ zaakceptowany wariant INDEX spełnił badane kryteria. Nie ma automatycznego fallbacku.
+
+Dowody DMV i XML planów estymowanych z cache: `%TEMP%/xksef-opt1/{baseline,index,join}-{False,True}.json` dla Lines oraz `%TEMP%/xksef-opt1-participant-diagnostic/{update,read}-{baseline,index}-{False,True}.json` dla Participants. Obejmują aktualne wait_type, wait_resource i blokującą sesję. Są to diagnostyczne eksperymenty, nie dodatkowe przypadki regresji; natywne warianty porównawcze wykonywano wyłącznie w bazach fixture. Metryki kosztów/liczebności w planie są estymacjami, nie rzeczywistymi odczytami.
+
+### 15.4. Profile i pomiary
+
+Każdy profil wykonano przy RCSI OFF i ON: A zapisuje realny dokument i utrzymuje otwartego kontrolowanego rodzica; B z osobnym kontekstem i połączeniem musi zakończyć pełny produkcyjny zapis przed COMMIT A (limit 8 s). Dwa przebiegi to brak stagingu oraz odwrócenie obu kolekcji. Zmieniono kolejność tenantów między przebiegami. Średni/większy profil ma rozkład 80/20; mały po jednym dokumencie tenanta. Statystyki Lines/Participants zamrożono po pierwszej partii 20 dokumentów (mały już kompletny), potem dopisano resztę; przed drugim przebiegiem wykonano FULLSCAN. Nie jest to pełny iloczyn wszystkich możliwych stanów statystyk i kompilacji.
+
+| Dokumenty / Lines / Participants | Rekordy stagingu dokumentu B (Lines/Participants) | Komendy B bez/z stagingiem | Odczyty logiczne Lines, OFF/ON | Odczyty logiczne Participants, OFF/ON |
+|---|---:|---:|---:|---:|
+| 2 / 6 / 4 | 3 / 2 | 25 / 27 | 42 / 42 | 26 / 26 |
+| 300 / 3000 / 600 | 10 / 2 | 25 / 27 | 146 / 157 | 32 / 33 |
+| 2000 / 40000 / 4000 | 20 / 2 | 25 / 27 | 378 / 379 | 30 / 30 |
+
+Tabela pochodzi z celowanego `profile-verified.trx`. Odczyty to rzeczywiste komunikaty STATISTICS IO, zsumowane dla dwóch zapisów B wraz z wczytaniem, mapami i końcowym DML; nie są kosztem samego stagingu. Różnice pojedynczych stron zależą też od rozkładu losowych Guid. Komendy obejmują natywne applocki i batch map; nie obejmują BEGIN/COMMIT ani polecenia włączającego pomiar. To wykonania komend SqlClient/roundtripy wykonania, nie liczba pakietów TDS. Batch map to trzy SELECT w jednym wykonaniu. 25/27 porównuje dwa tryby nowej wersji, nie jest pomiarem całej starej ścieżki na tych samych danych. Strukturalnie usunięto dwa zbędne stagingowe UPDATE przy braku kolizji. Każdy rzeczywiście kolidujący dokument ma dokładnie jeden stagingowy UPDATE na kolekcję, zero dla niekolidującej. Końcowe liczniki dokumentów i dzieci sprawdzane są w SQL.
+
+W sześciu profilach ostatni plan stagingu Lines z cache pokazał seek wskazanego IX. Nie rejestrowano tam osobno każdego operatora obu UPDATE; osobny eksperyment Participants dostarcza niezależnego planu tej tabeli. Dane i plany są w `profile-verified.trx` i końcowym TRX. Duże profile używają MARS OFF; pełny iloczyn MARS/RCSI pokrywają małe rzeczywiste dokumenty i testy bezpieczeństwa. Wyniki LocalDB nie stanowią benchmarku produkcyjnego ani dowodu braku eskalacji blokad/deadlocków przy dowolnym obciążeniu.
+
+### 15.5. Testy i zachowanie A01/A02
+
+Dodano **184 unikalne przypadki .NET**; powtórzenia i eksperymenty nie są doliczane:
+
+| Grupa | Nowe przypadki |
+|---|---:|
+| 9 operacji × obie kolekcje × 4 konfiguracje, staging 0/1 i końcowe dane | 72 |
+| Czysty detektor, właściciel usuwany/zastępowany | 2 |
+| Niewiarygodne OriginalValues | 4 |
+| Bezpośrednie kolizje obu kolekcji | 8 |
+| Granice pierwotnych ordinali i nieprawidłowy SQL | 16 |
+| Nieprawidłowy target / niekompletny graf | 16 |
+| Niezależne rzeczywiste dokumenty: ten sam/obcy tenant, staging/brak | 16 |
+| Błąd w stagingu, po obu UPDATE przed EF, po EF, anulowanie i fatalny rollback | 36 |
+| Kolejne zapisy przez współdzielone kontrolowane konteksty | 4 |
+| Ponownie dołączony kompletny graf, wartości owned i staging/brak | 4 |
+| Trzy profile × RCSI OFF/ON | 6 |
+| **Razem** | **184** |
+
+Pełna nowa macierz obejmuje 176 przypadków, po 44 na MARS OFF/RCSI OFF, OFF/ON, ON/OFF, ON/ON. Dwa testy detektora i sześć profili są poza tą macierzą. Dotychczasowe 112 zachowano bez osłabiania asercji. Nie uruchamiamy całego zestawu .NET cztery razy. Dla niezależnych dokumentów B kończy się przed COMMIT A, z barierą otwartej transakcji; przy niepowodzeniu pobierany jest DMV. Nie zastępujemy dokumentów pustymi Draftami. Ten sam dokument i konflikt wersji pozostają sprawdzane przez dotychczasowe C1/NumberingC1 i repozytoryjne testy pełnej regresji.
+
+Nowe testy rollbacku odwracają obie kolekcje, weryfikują brak tymczasowych ordinali, odłączenie grafu, brak późniejszego zapisu i możliwość ponownego wczytania. Udany lokalny rollback zachowuje wcześniejszy marker pracy rodzica; fatalny błąd odbiera możliwość COMMIT zarówno EF, jak i przechwyconemu natywnemu uchwytowi oraz wycofuje wcześniejszą pracę. Dotyczy pełnej macierzy. Metadane przygotowania są usuwane w każdym wariancie. A01/A02 oraz C1.1–C1.6 pozostają w istniejących scope/bramkach; nie przeniesiono DML przed checkpoint.
+
+### 15.6. Przebiegi pośrednie i końcowa regresja
+
+Niepowodzenia pośrednie pozostają jawne: pierwsze 72 funkcjonalne przeszły; pierwsza współbieżność 8/16 ujawniła tax-summary scan; kolejny zestaw 66/70 ujawnił cztery skany self joinów owned przy RCSI OFF. Po przejściu na oznaczone LINQ odczyty wszystkie 16 testów współbieżności i 16 negatywnych grafu/targetu przeszły. Sześć profili początkowo odrzucono, ponieważ testowy seeder próbował zapisać dwóch tenantów w jednym SaveChanges; poprawiono seeder na osobne grupy tenantowe bez osłabienia guarda C1. Jedna kompilacja testu miała błędny namespace wyjątku, poprawiony. Profile i powtórne stagingi następnie przeszły 10/10. Próba przebudowy podczas aktywnego testhosta zakończyła się MSB3021/MSB3027 z powodu blokady DLL przez testhost; wymaga sekwencyjnego build/test, nie zmiany kodu produkcyjnego. Nie dodano retry maskującego te błędy.
+
+Pierwsza pełna regresja zakończyła się **4142/4146, 4 błędy, 0 pominięć, 19 min 6 s** (`regression.trx`), w tym wszystkie 168 ówczesnych nowych przypadków OPT1 przeszły. Ujawniła cztery timeouty istniejącej bariery testowej DraftStagingGate: zwykła edycja/pusty Draft celowo nie wykonuje już stagingowego UPDATE. Dostosowano barierę do SavingChanges bazowego EF, wywoływanego przez AppDbContext już po istniejącej ochronie dokumentu/nagłówka i przed EF DML. Zachowano wszystkie asercje konkurujących approve/delete/save, niezależnych dokumentów, konfliktów wersji i danych końcowych. Nie przywrócono zbędnego stagingu na potrzeby testu. To cztery istniejące przypadki, bez przyrostu licznika. Dodano ponadto 16 nowych przypadków jawnie obejmujących obie kolekcje guarda, ponowne dołączenie z niepustymi owned i błąd po obu stagingach; są wliczone w 184 powyżej. Celowane potwierdzenie po tych zmianach: **52/52, 0 błędów/pominięć, 2 min 21 s**, `completion-targeted.trx`.
+
+Pełny przebieg po zmianach bariery i uzupełnieniu przypadków zakończył się **4161/4162, 1 błąd, 0 pominięć, 23 min 10 s** (`regression-verified.trx`). Wszystkie 184 nowe przypadki, 1034 Integration i 99 NumberingC1 przeszły. Jeden istniejący test WPF `InvoiceGridNativeCopyKeepsLocalDatePolishNumbersNullsAndZeros(purchase: False)` odczytał pusty systemowy schowek zamiast dwóch wierszy. Analiza wskazuje bezpośrednie Copy/GetText globalnego schowka; przyczyny pojedynczego pustego odczytu nie potwierdzono. Inny test natywnego kopiowania, `InvoiceGridNativeCopyPreservesCellLayoutWithoutHeadersOrExtraPdfRequests(purchase: True)`, przeszedł, lecz trwał 2 min 26 s — to wyjaśnia długą przerwę w logu, bez aktywnego oczekiwania SQL. Cztery przypadki natywnego kopiowania przeszły osobno 4/4 (`wpf-clipboard.trx`, 1 s), bez zmian źródeł i asercji. Przebiegu nie przerywano. Powtórzono pełny zestaw na tych samych binariach z diagnostyką ewentualnego zawieszenia. Nie zastępujemy pełnej regresji tym powtórzeniem czterech testów.
+
+**Końcowa pełna regresja przeszła: 4162/4162 .NET, 0 błędów i 0 pominięć, 19 min 16 s**, `regression-final.trx` (2026-12-03, 14:59:49–15:19:05 Europe/Warsaw). Potwierdzone TRX: 1034 Integration, 3128 pozostałych, wszystkie 184 nowe przypadki oraz 99 NumberingC1. Cztery przypadki natywnego kopiowania WPF przeszły także w tym pełnym przebiegu; wcześniejszego niepowodzenia nie usunięto z raportu. Blame potwierdził zakończenie wszystkich testów, bez potrzeby pliku sekwencji/dumpa. Hashe SHA-256 dziewięciu plików C# kodu i testów są niezmienione od zamrożenia przed końcowymi przebiegami; późniejsze zmiany dotyczą wyłącznie dokumentacji.
+
+| Zestaw | Formalny baseline C1 | Końcowa weryfikacja OPT1 | Przyrost |
+|---|---:|---:|---:|
+| .NET z opt-in SQL quota | 3978 | **4162** | **184** |
+| GUS offline safety | 13 | **13** | 0 |
+| React/Vitest | 400 | **400** | 0 |
+| Playwright | 164 | **164** | 0 |
+| **Łącznie** | **4555** | **4739** | **184** |
+
+Wszystkie końcowe zestawy: **0 błędów/pominięć**. GUS `gus-final.trx`: 137 ms; React 17 plików, 2,87 s; Playwright 5,8 min. Powtórzeń, diagnostyki i wcześniejszych przebiegów nie doliczono do liczby unikalnych przypadków. 4739 jest wynikiem weryfikacji implementacji, nie nowym formalnie zaakceptowanym baseline.
+
+| MARS | RCSI | Nowa pełna macierz OPT1 | W tym współbieżność niezależnych dokumentów |
+|---|---|---:|---:|
+| OFF | OFF | 44/44 | 4/4 |
+| OFF | ON | 44/44 | 4/4 |
+| ON | OFF | 44/44 | 4/4 |
+| ON | ON | 44/44 | 4/4 |
+| **Razem** | | **176/176** | **16/16** |
+
+Dotychczasowe 112/112 zachowano w pełnej regresji; z nowymi 176 daje to 288 unikalnych przypadków macierzy, już wliczonych w .NET. Pozostałe osiem nowych to sześć profili RCSI i dwa testy detektora. Plan stagingu Lines w każdym z sześciu profili również w przebiegu `regression-verified.trx` pokazał seek właściwego IX; osobne plany Participants opisuje §15.3.
+
+Artefakty: `%TEMP%/xksef-opt1-tests/` (TRX), `%TEMP%/xksef-opt1-regression-final.log`, `xksef-opt1-build-final.log`, `xksef-opt1-web-build-final.log`, `xksef-opt1-react-final.log`, `xksef-opt1-playwright-final.log`, `xksef-opt1-ef-final.log`. Pełna regresja używa istniejących `GusQuota.Sql.runsettings`; GUS dodatkowo wyłącznie offline safety, Playwright lokalny preview/mockowane API. Nie wywoływano live KSeF/GUS ani roboczej bazy.
+
+Końcowy build całego rozwiązania po wszystkich zmianach: **0 błędów, 2 istniejące NU1510, 32,90 s**. Wcześniejsze przebudowy pokazały także istniejące xUnit2031/CS8765/CS8602; nie pozostawiono nowego EF1002 (dwa stałe parametryzowane SQL zamiast interpolacji nazwy tabeli). TypeScript `tsc --noEmit` i Vite przeszły przez `npm run build`, z istniejącym ostrzeżeniem chunk >500 kB. Skaner diagnostyki: 3 pliki, 0 ustaleń. EF `has-pending-model-changes`: brak różnic modelu/migracji. Sandboxowa próba npm test zatrzymała się na `spawnSync git EPERM`; ten sam zestaw poza ograniczeniem uruchamiania procesów potomnych przeszedł 400/400. Nie zmieniano skanera ani testów React. Pozostają środowiskowe ostrzeżenia Node ExperimentalWarning/FORCE_COLOR/NO_COLOR oraz komunikat VSTEST_ARTIFACTS_DIRECTORY w GUS.
+
+Polecenia odtworzenia końcowych kontroli (sekwencyjnie build przed testami .NET):
+
+```powershell
+dotnet build xKsef.slnx --no-restore --nologo -m:1 -nr:false -v:quiet
+dotnet test xKsef.Tests/xKsef.Tests.csproj --settings xKsef.Tests/GusQuota.Sql.runsettings --no-build --no-restore -m:1 -nr:false --blame-hang --blame-hang-timeout 3m --logger 'console;verbosity=normal' --logger 'trx;LogFileName=regression-final.trx' --results-directory "$env:TEMP/xksef-opt1-tests"
+dotnet test xKsef.GusBir.ManualTests/xKsef.GusBir.ManualTests.csproj --no-build --no-restore -m:1 -nr:false --filter FullyQualifiedName~GusBirLoginOnlySafetyTests --logger 'trx;LogFileName=gus-final.trx' --results-directory "$env:TEMP/xksef-opt1-tests"
+dotnet ef migrations has-pending-model-changes --project xKsef.Infrastructure --startup-project xKsef.Infrastructure --no-build
+# w xKsef.Web:
+npm run build
+npm test
+npm run test:e2e
+# w repozytorium:
+git diff --check
+```
+
+### 15.7. Manifest i granice odbioru
+
+Zmodyfikowane istniejące pliki (6):
+
+- `xKsef.Infrastructure/Persistance/AppDbContext.cs`
+- `xKsef.Infrastructure/Persistance/Repositories/SalesInvoiceRepository.cs`
+- `xKsef.Tests/Integration/SalesInvoiceOperationAuditTests.cs`
+- `docs/SalesInvoiceImplementationPlan.md`
+- `docs/XKSEF_CONTEXT.md`
+- `docs/C1_AUTHORIZATION_MAINTENANCE.md`
+
+Nowe pliki (6):
+
+- `xKsef.Infrastructure/Persistance/SalesInvoiceOrdinals.cs`
+- `xKsef.Infrastructure/Persistance/SalesInvoiceReadInterceptor.cs`
+- `xKsef.Tests/Integration/SalesInvoiceOrdinalTests.cs`
+- `xKsef.Tests/Integration/SalesInvoiceOrdinalSafetyTests.cs`
+- `xKsef.Tests/Integration/SalesInvoiceOrdinalConcurrencyTests.cs`
+- `xKsef.Tests/Integration/SalesInvoiceOrdinalProfileTests.cs`
+
+Zależność od nazw/kluczy indeksów i kształtu oznaczonego SQL jest jawna. SQL 8622 lub brak indeksu pozostaje błędem technicznym, bez fallbacku i bez ujawniania SQL w walidacji użytkownika; nie podlega klasyfikacji BusinessFailure i zapisowi trwałego Failed. Dotychczasowa klasyfikacja 1205/1222/-2 i anulowania pozostaje bez zmian. Nie wymuszano osobnego testu usunięcia indeksu/8622; brak specjalnego mapowania wynika z kodu. Nie badano produkcyjnej skali, ADR/PVS, nieograniczonych rozmiarów transakcji ani wszystkich planów i stanów statystyk. Granice 10000/100 sprawdzono jako wartości ordinali, bez pomiaru wydajności/eskalacji dla pojedynczej faktury mającej 10000 pozycji (profile mają maksymalnie 20 pozycji na dokument). RCSI nie usuwa konfliktów UPDATE. Zalecenie operacyjne RCSI i monitorowanie opisuje dokument utrzymaniowy. Dotychczasowe zaakceptowane ograniczenie R03 pozostaje bez zmian.
+
+R05 jest rozwiązane implementacyjnie w zweryfikowanych scenariuszach; formalne zamknięcie ustalenia wymaga niezależnego przeglądu i decyzji właściciela. OPT1-A01 ma implementacyjną ochronę zakresów i testy, również podlega przeglądowi. Nie potwierdzono nowego ustalenia Critical/High/Medium. **Obserwacja Low dotycząca testów/środowiska:** pojedynczy pusty odczyt systemowego schowka WPF, nieodtworzony w celowanym powtórzeniu, bez potwierdzonej przyczyny i bez dowodu związku z OPT1. Nie zmieniano WPF ani asercji w tym zakresie; pozostaje jawne ryzyko powtarzalności testu używającego globalnego zasobu systemowego. Ocena podlega niezależnemu audytowi. OPT1 nie jest formalnie zaakceptowany i nie zmienia formalnego baseline C1. Bez commita/push i kolejnego pakietu.
+
+Stan końcowy: **master**, HEAD/lokalny origin/master/odczytany zdalny master nadal `9bdd3461186f21573694067a6682c3bc834a15a0`; **6 M/6 N, 0 staged, brak usunięć**. `git diff --check` i kontrola whitespace nowych plików poprawne; informacje LF→CRLF są komunikatem konwersji, nie błędem. Kontrola metadanych LocalDB po regresji nie wykazała pozostałych baz z bieżących przebiegów; trzy wcześniejsze bazy testowe (utworzone 28.11 oraz 03.12 o 08:15) pozostawiono bez zmian. Nie pozostawiono własnych aktywnych procesów testowych ani transakcji fixture. **OPT1 jest gotowy do niezależnego audytu**, z jawną obserwacją Low schowka i granicami pomiarów. Punkt wznowienia: niezależny przegląd i formalna decyzja właściciela; bez commita/push i bez kolejnego pakietu.
+
+### 15.8. Formalne zamknięcie OPT1 — 2026-12-03
+
+Właściciel formalnie zaakceptował i zamknął OPT1 po pozytywnym niezależnym audycie. OPT1.1–OPT1.8 i OPT1-T01–OPT1-T08 są zrealizowane i zaakceptowane. 3F-C1-R05 jest rozwiązane i zamknięte w granicach zaakceptowanych scenariuszy; OPT1-A01 jest rozwiązane i zamknięte. Wcześniejsze zapisy o oczekiwaniu na audyt/odbiór i niezaakceptowanym pakiecie pozostają historią.
+
+Nowy obowiązujący baseline projektu: **4739/4739** — .NET **4162/4162**, GUS offline **13/13**, React **400/400**, Playwright **164/164**, zero błędów i pominięć. Historyczny baseline C1 **4555/4555** pozostaje zachowany; przyrost wynosi **184 unikalne przypadki**. Niezależnie wykonane **64/64** testy audytowe potwierdzają wybrane scenariusze i nie są doliczane do baseline. Wynik audytu: **0 Critical, 0 High, 0 Medium, 1 Low**, brak poprawek blokujących odbiór.
+
+**OPT1-AUD-R01 — otwarte, nieblokujące zadanie utrzymaniowe (Low).** SalesInvoiceReadInterceptor rozpoznaje marker tylko na początku komendy i liczy dopasowania FROM, więc dodatkowy self-join może zostać zaakceptowany z hintem tylko dla jednego dostępu, a marker poprzedzony komentarzem może zostać pominięty. Dla bieżących zapytań produkcyjnych nie potwierdzono regresji. Zalecane jest lokalne uszczelnienie rozpoznawania pełnego markera i dodatkowych odwołań do tabeli oraz dodanie testów kształtów SQL. **Ponowna analiza obowiązkowo najpóźniej przy aktualizacji EF Core lub zmianie zapytań objętych interceptorem.** Poprawki nie implementowano w zamykanym pakiecie.
+
+Zachowano ograniczenia §15.3–15.7: brak wymuszenia 8622, zależność od nazw/struktury indeksów i SQL EF, granice profili i brak gwarancji usunięcia wszystkich blokad/deadlocków. XML planów ma charakter estymowany; STATISTICS IO i DMV stanowią rzeczywiste pomiary. Wyniki nie są benchmarkiem produkcyjnym. RCSI ON pozostaje rekomendacją z monitorowaniem version store, przestrzeni dyskowej, I/O i długotrwałych transakcji (§ dokumentu utrzymaniowego). Pojedyncza obserwacja pustego schowka WPF ma niepotwierdzoną przyczynę i nie jest nowym potwierdzonym defektem OPT1.
+
+**Punkt wznowienia:** końcowe rozliczenie i formalny odbiór całego etapu 3 / pakietu 3F według §6 (po odebranych 3F-A, 3F-B, 3F-C1 i OPT1), na osobne zlecenie właściciela. Zamknięcie OPT1 nie oznacza automatycznego odbioru całego etapu 3. Następny etap głównego planu to etap 4 — pełny kalkulator i walidacja — dopiero po odbiorze etapu 3. Nie rozpoczęto następnego pakietu ani etapu 4.
+
+Zasada dalszego rozwoju: optymalizacje infrastrukturalne podejmujemy w odpowiedzi na rzeczywiście potwierdzone problemy lub konkretne wymagania, unikając nieuzasadnionego rozszerzania architektury.
+
+Przy formalnym zamknięciu zmieniono wyłącznie trzy istniejące dokumenty. Kod i testy zachowano; pełnej regresji nie powtarzano. Manifest jednego commita pozostaje w §15.7 (12 plików). Commit: `Optimize sales invoice persistence and resolve R05`; zwykły push origin/master, bez force push. Po publikacji wymagane zgodne HEAD, lokalny origin/master i rzeczywisty zdalny master oraz czysty katalog i pusty staging.

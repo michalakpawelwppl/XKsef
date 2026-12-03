@@ -14,6 +14,7 @@ namespace xKsef.Infrastructure.Persistence;
 
 public sealed partial class AppDbContext : IdentityDbContext<ApplicationUser>
 {
+    internal SalesInvoiceOrdinals? OrdinalPreparation { get; set; }
     internal bool InvoiceTransactionDiscarded { get; set; }
     internal bool WritingProtectedAuthorization { get; private set; }
     public AppDbContext(DbContextOptions<AppDbContext> options): base(options)
@@ -21,7 +22,7 @@ public sealed partial class AppDbContext : IdentityDbContext<ApplicationUser>
     }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        => optionsBuilder.AddInterceptors(AuthorizationWriteInterceptor.Instance);
+        => optionsBuilder.AddInterceptors(AuthorizationWriteInterceptor.Instance, SalesInvoiceReadInterceptor.Instance);
 
     public DbSet<BrowserSession> BrowserSessions => Set<BrowserSession>();
     public DbSet<GusCallPermitEntry> GusCallPermits => Set<GusCallPermitEntry>();
@@ -96,6 +97,7 @@ public sealed partial class AppDbContext : IdentityDbContext<ApplicationUser>
                         throw new xKsef.Application.SalesInvoices.Operations.SalesInvoiceOperationConflictException("ConcurrencyConflict");
             }
         }
+        if (Database.IsSqlServer()) await SalesInvoiceOrdinals.GuardAsync(this, cancellationToken);
         await PrepareSalesInvoiceHistoryAsync(cancellationToken);
         TenantAuthorizationTransactions.BeforeWrite(this);
         int count;

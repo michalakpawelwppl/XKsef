@@ -113,7 +113,7 @@ public sealed partial class BrowserAuthenticationTests
         var created = await CreateSalesAsync(browser, tenant, IssuanceDraft() with { NumberSeriesId = series.Id });
         using var scope = f.Scope(); var provider = scope.ServiceProvider; var connection = provider.GetRequiredService<AppDbContext>().Database.GetConnectionString();
         var staged = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        await using var writer = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection).AddInterceptors(new DraftStagingGate(staged, release.Task)).Options);
+        await using var writer = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection).AddInterceptors(new DraftWriteGate(staged, release.Task)).Options);
         var repository = new SalesInvoiceRepository(writer); var invoice = (await repository.GetAsync(tenant, created.Id, true, default))!;
         invoice.UpdateDraft(invoice.ToDraft() with { Notes = "ordinary save" }, f.UserId, f.Clock.GetUtcNow(), new());
         await using var competitor = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection).Options);
@@ -142,12 +142,13 @@ public sealed partial class BrowserAuthenticationTests
         Assert.Equal(created.Revision + 1, saved.Revision);
     }
 
-    private sealed class DraftStagingGate(TaskCompletionSource staged, Task release) : DbCommandInterceptor
+    private sealed class DraftWriteGate(TaskCompletionSource staged, Task release) : SaveChangesInterceptor
     {
-        public override async ValueTask<int> NonQueryExecutedAsync(DbCommand command, CommandExecutedEventData eventData, int result, CancellationToken cancellationToken = default)
+        public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
         {
-            if (command.CommandText.Contains("UPDATE", StringComparison.Ordinal) && command.CommandText.Contains("Ordinal", StringComparison.Ordinal))
-            { staged.TrySetResult(); await release.WaitAsync(TimeSpan.FromSeconds(15), cancellationToken); }
+            // AppDbContext calls base.SaveChanges after the document/header guards, before any EF child DML.
+            // A noncolliding edit no longer executes an ordinal staging UPDATE.
+            staged.TrySetResult(); await release.WaitAsync(TimeSpan.FromSeconds(15), cancellationToken);
             return result;
         }
     }
@@ -160,7 +161,7 @@ public sealed partial class BrowserAuthenticationTests
         var independent = await CreateOperationAsync(f, tenant, Guid.NewGuid(), Guid.NewGuid(), new());
         using var scope = f.Scope(); var connection = scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.GetConnectionString();
         var staged = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        await using var writer = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection).AddInterceptors(new DraftStagingGate(staged, release.Task)).Options);
+        await using var writer = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection).AddInterceptors(new DraftWriteGate(staged, release.Task)).Options);
         var repository = new SalesInvoiceRepository(writer); var invoice = (await repository.GetAsync(tenant, id, true, default))!;
         invoice.UpdateDraft(invoice.ToDraft() with { Notes = "held" }, f.UserId, f.Clock.GetUtcNow(), new());
         var saving = repository.SaveAsync(invoice, invoice.RowVersion, default); await staged.Task.WaitAsync(TimeSpan.FromSeconds(10));

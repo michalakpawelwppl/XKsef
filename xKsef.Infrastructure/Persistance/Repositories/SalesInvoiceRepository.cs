@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.SqlClient;
 using xKsef.Application.SalesInvoices;
 using xKsef.Domain.SalesInvoices;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace xKsef.Infrastructure.Persistence.Repositories;
 
@@ -32,9 +33,23 @@ public sealed class SalesInvoiceRepository(AppDbContext context) : ISalesInvoice
         var query = context.SalesInvoices.AsNoTracking().Where(x => x.TenantId == tenantId && x.Id == id);
         for (var attempt = 0; attempt < 3; attempt++)
         {
-            var invoice = await query.Include(x => x.Lines).Include(x => x.Parties).Include(x => x.TaxSummaries).Include(x => x.Details)
-                .Include(x => x.ExchangeRates).Include(x => x.References).Include(x => x.Approvals).Include(x => x.Participants).AsSplitQuery().SingleOrDefaultAsync(cancellationToken);
+            var aggregateQuery = query.Include(x => x.Parties).Include(x => x.Details)
+                .Include(x => x.ExchangeRates).Include(x => x.References).Include(x => x.Approvals);
+            var invoice = context.Database.IsSqlServer()
+                ? await aggregateQuery.AsSplitQuery().SingleOrDefaultAsync(cancellationToken)
+                : await aggregateQuery.Include(x => x.Lines).Include(x => x.Participants).Include(x => x.TaxSummaries).AsSplitQuery().SingleOrDefaultAsync(cancellationToken);
             if (invoice is null) return null;
+            if (context.Database.IsSqlServer())
+            {
+                var lines = await context.Set<SalesInvoiceLine>().TagWith("xKsef:OPT1:SalesInvoiceLines").Where(x => x.TenantId == tenantId && x.SalesInvoiceId == id).AsNoTracking().ToListAsync(cancellationToken);
+                var participants = await context.Set<SalesInvoiceParticipant>().TagWith("xKsef:OPT1:SalesInvoiceParticipants").Where(x => x.TenantId == tenantId && x.SalesInvoiceId == id).AsNoTracking().ToListAsync(cancellationToken);
+                // RCSI OFF diagnostics showed the old split-query join scanning another document's tax rows.
+                var taxes = await context.Set<SalesInvoiceTaxSummary>().TagWith("xKsef:OPT1:SalesInvoiceTaxSummaries").Where(x => x.TenantId == tenantId && x.SalesInvoiceId == id).AsNoTracking().ToListAsync(cancellationToken);
+                var metadata = context.Model.FindEntityType(typeof(SalesInvoice))!;
+                foreach (var line in lines) metadata.FindNavigation(nameof(SalesInvoice.Lines))!.GetCollectionAccessor()!.Add(invoice, line, true);
+                foreach (var participant in participants) metadata.FindNavigation(nameof(SalesInvoice.Participants))!.GetCollectionAccessor()!.Add(invoice, participant, true);
+                foreach (var tax in taxes) metadata.FindNavigation(nameof(SalesInvoice.TaxSummaries))!.GetCollectionAccessor()!.Add(invoice, tax, true);
+            }
             // Split queries must not combine a header from one revision with children from another.
             var version = await query.Select(x => x.RowVersion).SingleOrDefaultAsync(cancellationToken);
             if (version is null) return null;
@@ -110,29 +125,10 @@ public sealed class SalesInvoiceRepository(AppDbContext context) : ISalesInvoice
                 if (authorize is not null) await authorize(cancellationToken);
                 // Reject stale input while holding the header lock, before staging or dependent writes.
                 // Otherwise a constraint on a child/history row may fail before EF checks the header version.
-                var persistedVersion = await context.SalesInvoices.AsNoTracking().Where(x => x.TenantId == invoice.TenantId && x.Id == invoice.Id).Select(x => x.RowVersion).SingleOrDefaultAsync(cancellationToken);
+                SalesInvoiceOrdinals.Snapshot? snapshot = invoice.DocumentStatus == DocumentStatus.Draft && context.Database.IsSqlServer() ? await SalesInvoiceOrdinals.ReadAsync(context, invoice.TenantId, invoice.Id, cancellationToken) : null;
+                var persistedVersion = snapshot is not null ? snapshot.Version : await context.SalesInvoices.AsNoTracking().Where(x => x.TenantId == invoice.TenantId && x.Id == invoice.Id).Select(x => x.RowVersion).SingleOrDefaultAsync(cancellationToken);
                 if (expectedVersion is not { Length: 8 } || persistedVersion is null || !persistedVersion.SequenceEqual(expectedVersion)) throw new SalesInvoiceConflictException();
-                context.ChangeTracker.DetectChanges();
-                // Move persisted ordinals out of the final range before swapping/inserting rows.
-                // Both this staging update and the aggregate's optimistic version check roll back together.
-                if (invoice.DocumentStatus == DocumentStatus.Draft)
-                {
-                    await context.Set<SalesInvoiceParticipant>().Where(x => x.TenantId == invoice.TenantId && x.SalesInvoiceId == invoice.Id)
-                        .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.Ordinal, x => x.Ordinal + 100), cancellationToken);
-                    foreach (var entry in context.ChangeTracker.Entries<SalesInvoiceParticipant>().Where(x => x.Entity.TenantId == invoice.TenantId && x.Entity.SalesInvoiceId == invoice.Id && x.State != EntityState.Added))
-                    {
-                        var ordinal = entry.Property(x => x.Ordinal); ordinal.OriginalValue += 100;
-                        if (entry.State != EntityState.Deleted) ordinal.IsModified = true;
-                    }
-                    await context.Set<SalesInvoiceLine>().Where(x => x.TenantId == invoice.TenantId && x.SalesInvoiceId == invoice.Id)
-                        .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.Ordinal, x => x.Ordinal + 10000), cancellationToken);
-                    foreach (var entry in context.ChangeTracker.Entries<SalesInvoiceLine>().Where(x => x.Entity.TenantId == invoice.TenantId && x.Entity.SalesInvoiceId == invoice.Id && x.State != EntityState.Added))
-                    {
-                        var ordinal = entry.Property(x => x.Ordinal);
-                        ordinal.OriginalValue += 10000;
-                        if (entry.State != EntityState.Deleted) ordinal.IsModified = true;
-                    }
-                }
+                using var preparation = snapshot is not null ? await SalesInvoiceOrdinals.PrepareAsync(context, invoice, snapshot, cancellationToken) : null;
                 await context.SaveChangesAsync(cancellationToken);
                 if (authorize is not null) await authorize(cancellationToken);
             }

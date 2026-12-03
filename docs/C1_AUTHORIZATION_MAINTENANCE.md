@@ -110,3 +110,39 @@ Operacje omijające protokół są dopuszczalne wyłącznie w kontrolowanym okni
 ## Odłożone prace
 
 Nie wdrożono D2 per użytkownik–tenant, triggerów, obowiązkowych procedur składowanych, wielotenantowych transakcji biznesowych, automatycznego retry, nowych batchy ani przyszłych faz KSeF. Wymuszanie protokołu w bazie pozostaje możliwym wzmocnieniem przed produkcją. Nie deklarujemy wyeliminowania wszystkich deadlocków ani zmierzonej przepustowości docelowej skali.
+
+## OPT1 — kontrakt ordinali i dostępu indeksowego (03.12.2026)
+
+Implementacja OPT1 nie zmienia hierarchii C1, A01/A02 ani kontraktu kontrolowanego rodzica. Repozytorium po ochronie dokumentu/nagłówka pobiera świeżą RowVersion oraz mapy Id/Ordinal Lines i Participants jednym natywnym batchem. Reader jest zamykany przed następnym poleceniem. Nie ma cache stanu między zapisami, kontekstami ani po rollbacku. Prepare i staging pozostają wewnątrz SalesInvoicePersistenceScope i jego checkpointu. Nie wolno przenosić ich przed ten scope ani wywoływać AcceptAllChanges pomiędzy stagingiem i końcowym EF SaveChanges.
+
+Ordinale pierwotne i docelowe muszą być unikalne, 1..10000 dla Lines oraz 1..100 dla Participants, w granicach dotychczasowych limitów domeny. Przed pierwszym DML sprawdzane są obie kolekcje, pełny graf, stany EF i zgodność OriginalValues z SQL. Niespójność danych pierwotnych jest błędem integralności/technicznym; nie wolno przedstawiać jej jako walidacji użytkownika. Kontrole arytmetyczne używają long. Przestrzeń tymczasowa jest rozłączna z pierwotną/docelową: Lines 10001..20000, Participants 101..200. Nie ma offsetu dynamicznego.
+
+Jeśli docelowy ordinal należał do innego trwałego Id (także usuwanego), przesuwana jest cała pierwotna kolekcja: dokładnie jeden parametryzowany UPDATE z filtrem tenant/dokument. Liczba zmienionych rekordów musi zgadzać się z mapą. Wszystkie pozostające istniejące dzieci, również nieprzestawione, otrzymują końcowy zapis ordinalu; Deleted jest usuwane, Added nie jest przesuwane. Przygotowanie jest lokalne dla DbContext, natywnej transakcji i dokładnych map docelowych; using usuwa metadane także przy wyjątkach. W razie błędu obowiązuje dotychczasowy rollback i odłączenie grafu, a przy fatalnym rollbacku fizyczne unieważnienie całej transakcji/połączenia A02.
+
+Guard AppDbContext odrzuca kolizję Added/Deleted/zmienionego ordinalu bez właściwego przygotowania. Nie wykonuje automatycznego stagingu. Nie dotyczy zmian samych wartości, numeracji czy statusu bez zmiany ordinali. Usunięcie całego agregatu pozostaje obsługiwane. Guard nie jest granicą bezpieczeństwa wobec dowolnego natywnego DML; writer utrzymaniowy musi zachować dotychczasowe protokoły i integralność ordinali.
+
+Wymagane istniejące indeksy i kolejność ich pierwszych kluczy:
+
+| Tabela | Indeks | Początek klucza |
+|---|---|---|
+| SalesInvoiceLines | IX_SalesInvoiceLines_TenantId_SalesInvoiceId_Ordinal | TenantId, SalesInvoiceId, Ordinal |
+| SalesInvoiceParticipants | IX_SalesInvoiceParticipants_TenantId_SalesInvoiceId_Ordinal | TenantId, SalesInvoiceId, Ordinal |
+| SalesInvoiceTaxSummaries | IX_SalesInvoiceTaxSummaries_TenantId_SalesInvoiceId_TaxCode | TenantId, SalesInvoiceId, TaxCode |
+
+UPDATE używa INDEX, bez FORCESEEK na celu UPDATE. INDEX nie stanowi gwarancji seeka przy wszystkich danych/wersjach SQL Server. FORCESEEK z pierwszymi dwoma kluczami obejmuje tylko mapy i trzy jawnie oznaczone, bezpośrednie SELECT agregatu. Ich potrzeba wynika z odtworzonych scanów/oczekiwań RCSI OFF; nie stosujemy hintów do wszystkich odczytów. Wąski interceptor wymaga jednego oczekiwanego dostępu do tabeli i odrzuca nieobsługiwany kształt SQL. Po aktualizacji EF/providerów lub zmianie indeksów należy ponowić testy materializacji owned, macierz współbieżności i diagnostykę planów. Nie wolno dodawać cichego fallbacku. Brak indeksu, SQL 8622 i problemy translacji są błędami technicznymi, obsługiwanymi przez istniejący mechanizm błędów; nie mapować ich na zwykłą walidację ani ujawniać klientowi SQL. Nie dodano retry.
+
+RCSI ON jest rekomendowane dla środowiska produkcyjnego po kontroli operatora. Nie zastępuje applocków, ochrony nagłówka, wersji i atomowości, nie usuwa blokowania UPDATE ani wszystkich możliwych deadlocków/eskalacji. Aplikacja nadal wspiera READ COMMITTED przy RCSI ON i OFF, MARS ON i OFF. Nie zmieniono konfiguracji roboczej bazy ani izolacji transakcji.
+
+Przed włączeniem RCSI operator powinien zweryfikować politykę backupu/odtworzenia i okno zmiany oraz pojemność magazynu wersji i dysku. W eksploatacji trzeba monitorować rozmiar/przyrost version store, wolną przestrzeń i I/O tempdb (lub właściwego persistent version store przy używanym ADR), długotrwałe transakcje/odczyty opóźniające czyszczenie wersji oraz blokady, timeouty i deadlocki. Alarmy i pojemność wymagają pomiaru lokalnego obciążenia; profile LocalDB nie wyznaczają progów produkcyjnych. Ten pakiet nie testował konfiguracji ADR/PVS ani nie wdraża monitoringu.
+
+Pełny raport, pomiary, ograniczenia i manifest: §15 `SalesInvoiceImplementationPlan.md`. C1 jest formalnie zamknięte; OPT1 oczekuje niezależnego przeglądu i formalnej akceptacji. Ustalenie R05 jest rozwiązane implementacyjnie w badanych scenariuszach, bez samodzielnego formalnego zamknięcia przez wykonawcę.
+
+## Formalny odbiór OPT1 — 2026-12-03
+
+OPT1, decyzje OPT1.1–OPT1.8 oraz T01–T08 formalnie zaakceptowane i zamknięte. R05 zamknięte w granicach zaakceptowanych scenariuszy; OPT1-A01 rozwiązane i zamknięte. Obowiązujący baseline projektu: 4739/4739 (4162 .NET, 13 GUS offline, 400 React, 164 Playwright), zero błędów/pominięć, +184 względem historycznego C1 4555. Audyt: 0 Critical/High/Medium, 1 Low; niezależne 64/64 testy bez doliczania do baseline. Brak poprawek blokujących.
+
+OPT1-AUD-R01 pozostaje otwarte i nieblokujące: obecna kontrola FROM nie obejmuje dodatkowego self-joinu, a marker poprzedzony komentarzem może być pominięty. Zalecane lokalne uszczelnienie pełnego markera i kontroli odwołań do tabeli oraz testy. Ponowna analiza jest wymagana najpóźniej przy aktualizacji EF Core lub zmianie zapytań objętych interceptorem. W tym pakiecie poprawki nie implementowano. Wcześniejszy opis odrzucania nieobsługiwanego SQL należy odczytywać z tym ograniczeniem, nie jako pełną walidację dowolnego kształtu SQL.
+
+Pozostałe ograniczenia, estymowany charakter XML planów, rzeczywiste pomiary STATISTICS IO/DMV oraz rekomendacja RCSI ON i wymagania monitorowania powyżej pozostają aktualne. Zachowano informację o niewymuszonym 8622 i pojedynczej niepotwierdzonej obserwacji schowka WPF. Brak gwarancji usunięcia wszystkich blokad/deadlocków; LocalDB nie jest benchmarkiem produkcyjnym. Przy zamknięciu zmieniono tylko dokumentację, bez ponawiania regresji.
+
+Punkt wznowienia: końcowe rozliczenie i formalny odbiór całego etapu 3 / 3F według §6 planu, na osobne zlecenie; etap 4 dopiero po odbiorze etapu 3. Kolejnego pakietu nie rozpoczęto. Optymalizacje infrastrukturalne wynikają z potwierdzonych problemów lub konkretnych wymagań; unikamy nieuzasadnionego rozszerzania architektury.
