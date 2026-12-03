@@ -1,10 +1,18 @@
 # xKsef — kontekst techniczny projektu
 
+> **Stan obowiązujący — formalne zamknięcie etapu 3 i 3F, 2026-12-03.** Właściciel zaakceptował cały etap 3, kompletność wymagań §6 oraz wszystkie pakiety 3A–3F i OPT1. Baseline: **4739/4739** (.NET 4162/4162, GUS offline 13/13, React 400/400, Playwright 164/164), zero błędów i pominięć. Historyczne baseline, daty i odbiory zachowano; niezależne audytowe 64/64 nie zwiększa baseline. Szczegóły: §16 planu. Dawne zapisy o nierozpoczętym lub nieodebranym etapie 3/3F opisują historię, nie stan aktualny.
+>
+> **Następny: etap 4 — pełny kalkulator i walidacja.** Pierwsze zadanie: rozliczenie istniejącego kalkulatora i walidatorów względem wymagań etapu 4 oraz przygotowanie referencyjnych przypadków obliczeniowych, szczególnie mieszanych metod VAT i dokładnej alokacji rabatu. Zadania nie rozpoczęto.
+>
+> Odbiór kodu nie oznacza wdrożenia: migracje 3D/3E na roboczej bazie pozostają niewykonane. Otwarte, nieblokujące OPT1-AUD-R01 (Low) wymaga ponownej analizy najpóźniej przy aktualizacji EF Core lub zmianie objętych zapytań. Zaakceptowane ograniczenia C1/OPT1, R03 i obserwacja schowka WPF pozostają w mocy.
+## Historia wcześniejszych odbiorów
+
+
 > **Formalne zamknięcie OPT1 — 2026-12-03.** Właściciel zaakceptował pakiet oraz OPT1.1–OPT1.8 i T01–T08. R05 zamknięte w granicach zaakceptowanych scenariuszy; OPT1-A01 rozwiązane i zamknięte. Obowiązujący baseline: **4739/4739** (.NET 4162, GUS offline 13, React 400, Playwright 164), zero błędów/pominięć, +184 względem historycznego C1 4555. Niezależne 64/64 testy audytowe nie zwiększają baseline. Audyt: 0 Critical/High/Medium, 1 Low, bez poprawek blokujących.
 >
 > **Otwarte OPT1-AUD-R01 (Low):** lokalne uszczelnienie markera i kontroli dodatkowych dostępów do tabeli w interceptorze oraz testy kształtów SQL; ponowna analiza najpóźniej przy aktualizacji EF Core lub zmianie objętych zapytań. Bez implementacji poprawki w OPT1. Zachowano wszystkie ograniczenia diagnostyki i niepotwierdzoną obserwację schowka WPF. Szczegóły odbioru i punkt wznowienia: §15.8 planu.
 >
-> **Punkt wznowienia:** końcowe rozliczenie i formalny odbiór całego etapu 3 / 3F według §6 planu, na osobne zlecenie; etap 4 (pełny kalkulator i walidacja) dopiero po odbiorze etapu 3. Kolejnego pakietu nie rozpoczęto. Optymalizacje infrastrukturalne wynikają z potwierdzonych problemów lub konkretnych wymagań, bez nieuzasadnionej rozbudowy architektury. Poniższe wcześniejsze statusy OPT1 są historyczne.
+> **Historyczny punkt wznowienia po OPT1, przed odbiorem etapu 3:** końcowe rozliczenie i formalny odbiór całego etapu 3 / 3F według §6 planu, na osobne zlecenie; etap 4 (pełny kalkulator i walidacja) dopiero po odbiorze etapu 3. Kolejnego pakietu nie rozpoczęto. Optymalizacje infrastrukturalne wynikają z potwierdzonych problemów lub konkretnych wymagań, bez nieuzasadnionej rozbudowy architektury. Poniższe wcześniejsze statusy OPT1 są historyczne.
 
 
 > **OPT1 — zaimplementowany i zweryfikowany, 2026-12-03.** Na zlecenie właściciela zrealizowano zaakceptowane OPT1.1–OPT1.8 i T01–T08: świeży batch SQL RowVersion/Id/Ordinal, warunkowy staging niezależny dla obu kolekcji, istniejące indeksy UPDATE, ukierunkowane odczyty Lines/Participants/TaxSummaries i guard bezpośrednich kolizji SaveChanges. Offsety/limity 10000 i 100, walidacja obu kolekcji przed DML, istniejące A01/A02 i C1 zachowane. Dodano 184 przypadki .NET; cztery istniejące testy otrzymały barierę niezależną od usuniętego zbędnego stagingu. Końcowo **.NET 4162/4162 (1034 Integration, 3128 pozostałych), GUS offline 13/13, React 400/400, Playwright 164/164 — 4739/4739, 0 błędów/pominięć**. Nowa macierz 176/176, po 44 na MARS/RCSI, dotychczasowe 112/112 zachowane; wszystko wliczone w wyniki. Końcowy TRX: `%TEMP%/xksef-opt1-tests/regression-final.trx`, 19 min 16 s. Raport i manifest 6 M/6 N w [§15 planu](SalesInvoiceImplementationPlan.md#15-opt1--implementacja-rozwiązania-3f-c1-r05-03122026).
