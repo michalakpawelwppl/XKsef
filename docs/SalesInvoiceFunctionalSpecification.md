@@ -1,6 +1,8 @@
 # xKsef — specyfikacja funkcjonalna faktur sprzedaży
 
-> **Formalne zamknięcie 4B-A — 2026-12-04:** właściciel formalnie zaakceptował i zamknął pakiet, wraz z poprawkami AUD-R01/AUD-R02 i rozstrzygniętymi ograniczeniami nieblokującymi. REAUD-M01 zamknięte po pełnej regresji **4940/4940**, bez błędów i pominięć. Nowy formalny baseline: **4940**. Obowiązuje B2 i sales-v3-4ba. **Punkt wznowienia: 4B-B, nierozpoczęty — bez rozpoczętej analizy, projektowania i implementacji.** Wcześniejsze statusy oczekiwania na odbiór oraz baseline 4778 opisują historię.
+> **Stan bieżący — 2026-12-04:** decyzją właściciela rabaty globalne oraz 4B-B są **ODŁOŻONE (Deferred)**. 4B-A pozostaje formalnie zamknięty, baseline **4940/4940**, B2 i sales-v3-4ba bez zmian. Następny punkt wznowienia: **4B-C, nierozpoczęty**. Formularz React w 4C nie udostępnia rabatów globalnych. Szczegóły i archiwum analizy 4B-B na końcu dokumentu.
+
+> **Formalne zamknięcie 4B-A — 2026-12-04:** właściciel formalnie zaakceptował i zamknął pakiet, wraz z poprawkami AUD-R01/AUD-R02 i rozstrzygniętymi ograniczeniami nieblokującymi. REAUD-M01 zamknięte po pełnej regresji **4940/4940**, bez błędów i pominięć. Nowy formalny baseline: **4940**. Obowiązuje B2 i sales-v3-4ba. Historyczny punkt wznowienia po odbiorze: 4B-B; aktualnie pakiet odłożony po etapie matematycznym, a następny jest 4B-C. Wcześniejsze statusy oczekiwania na odbiór oraz baseline 4778 opisują historię.
 
 > **Aktualizacja wymagań 4A:** obowiązuje nadrzędna decyzja B2 opisana na końcu dokumentu: wspólna metoda VAT dokumentu, bez alokacji różnic na pozycje. 4A formalnie zaakceptowany i zamknięty 2026-12-04. Historyczny baseline odbioru 4A: 4778/4778; bieżący formalny baseline 4940/4940 i punkt wznowienia podano powyżej. Szczegóły odbioru na końcu dokumentu.
 
@@ -33,7 +35,7 @@ Wersja 2.2 zachowuje wcześniejsze wymagania i 24 decyzje etapu 2 (§26), dodaj�
 - Szczegóły: opcjonalny indeks, GTIN, PKWiU, CN, PKOB, GTU i procedury; zakres zgodny z FA(3) do weryfikacji.
 - Typ wprowadzanej ceny netto/brutto jest niezależny dla każdej pozycji. Jedna metoda VAT dokumentu: od netto/brutto pozycji albo od sum netto/brutto według stawek. B2 zastępuje wcześniejszy wybór metody per pozycja.
 - Rabat pozycji: procent, kwota na jednostkę albo kwota całej pozycji; jeden typ naraz, domyślnie 0%, procent 0–100, przed VAT.
-- Rabat globalny procentowy lub kwotowy netto/brutto, rozdzielany proporcjonalnie po rabatach indywidualnych; zachować oba rodzaje rabatu. Rozdział metodą największych reszt, remis według kolejności pozycji; mapowanie FA(3) do weryfikacji.
+- **Odłożone poza aktualną wersję (decyzja 2026-12-04):** rabat globalny procentowy lub kwotowy netto/brutto, rozdzielany proporcjonalnie po rabatach indywidualnych; zachować oba rodzaje rabatu. Rozdział metodą największych reszt, remis według kolejności pozycji; mapowanie FA(3) do weryfikacji.
 - Precyzja proponowana: ilość 6, cena jednostkowa 8, procent 4, rabat jednostkowy 8, kwoty 2, kurs wewnętrzny o wysokiej precyzji, limit eksportu do weryfikacji. Wyświetlanie dynamiczne, cena co najmniej 2 miejsca; wejście przecinek/kropka, polski format. Zweryfikować limity schematu, bazy i walut. Backend decimal i autorytatywne obliczenia, frontend arytmetyka dziesiętna bez błędów binarnych; bez przedwczesnych zaokrągleń.
 - Domyślne parametry pozycji: jawny wybór > kartoteka > użytkownik w tenancie > tenant > aplikacja. Typ ceny, stawka VAT, jednostka, ilość, typ rabatu. Metoda VAT nie jest parametrem pozycji (B2 zastępuje wcześniejszy zapis).
 - Początkowo jeden pusty wiersz, fokus nazwy; dodanie przyciskiem lub Tab na ostatniej edytowalnej komórce ostatniej kompletnej pozycji. Duplikowanie z nowym GUID i niezależnie wyznaczoną kolejnością, automatyczne Lp.; trwałe identyfikatory zgodnie z 2.17. Projekty mogą być niekompletne.
@@ -134,7 +136,7 @@ Wersja 2.2 zachowuje wcześniejsze wymagania i 24 decyzje etapu 2 (§26), dodaj�
 ## 20. Doprecyzowanie obliczeń i kartotek
 - Przy zatwierdzaniu/wystawianiu ilość > 0, cena >= 0, wartości pozycji nieujemne; 100% rabatu dopuszczalne, zerowa faktura ostrzeżenie. Draft może zachować niepoprawne dane biznesowe, w tym ilość i rabat, o ile mieszczą się w zakresach technicznych i spełniają integralność/bezpieczeństwo (2.5). Niepoprawny rabat blokuje zatwierdzenie i wystawienie, nie zapis projektu.
 - Ilość do 6, cena do 8, procent do 4 miejsc; obliczenia bez wczesnego zaokrąglania. Po rabatach zaokrąglić podstawę pozycji (netto lub brutto według metody), VAT, wyprowadzić pozostałą kwotę; dla PLN 2 miejsca, MidpointRounding.AwayFromZero. Metody pozycyjne sumują pozycje; sumacyjne zaokrąglają zsumowaną podstawę grupy i wyliczają jej VAT, bez korekt pozycji (B2). Precyzja walut według ISO 4217 z ograniczeniami FA(3); nie zaokrąglać po cichu przy eksporcie.
-- Rabat globalny rozdzielić po indywidualnych, proporcjonalnie w wybranej podstawie netto/brutto, metodą największych reszt; suma ma odpowiadać rabatowi docelowemu. Zachować wspólną metodę VAT dokumentu oraz niezależny typ ceny pozycji (B2). Dokładna wykonalność przy mieszanych typach cen i stawkach wymaga analizy i testów. Przy rzeczywistej niemożliwości proponować najbliższą osiągalną kwotę wyłącznie do świadomej akceptacji; do tego czasu brak końcowych sum, blokada zatwierdzania/wystawiania i możliwość zapisu Draft z oznaczonymi wynikami przed rabatem globalnym (2.6–2.7). Nie zmieniać rabatu automatycznie; różnica grosza nie usprawiedliwia błędu algorytmu.
+- **Wymaganie przyszłościowe, odłożone poza odbiór 4B-C/4C:** rabat globalny rozdzielić po indywidualnych, proporcjonalnie w wybranej podstawie netto/brutto, metodą największych reszt; suma ma odpowiadać rabatowi docelowemu. Zachować wspólną metodę VAT dokumentu oraz niezależny typ ceny pozycji (B2). Dokładna wykonalność przy mieszanych typach cen i stawkach wymaga analizy i testów. Przy rzeczywistej niemożliwości proponować najbliższą osiągalną kwotę wyłącznie do świadomej akceptacji; do tego czasu brak końcowych sum, blokada zatwierdzania/wystawiania i możliwość zapisu Draft z oznaczonymi wynikami przed rabatem globalnym (2.6–2.7). Nie zmieniać rabatu automatycznie; różnica grosza nie usprawiedliwia błędu algorytmu.
 - Zmiana stawki zachowuje cenę wpisaną, jej typ, metodę VAT i parametry rabatu. Zmiana typu ceny przelicza cenę w celu zachowania wartości ekonomicznej; zmiana metody VAT zachowuje dane wejściowe i dopuszcza różnice groszowe. Rewalidować płatności, nie zmieniać wpłat.
 - Centralny słownik stawek VAT z kodem FA(3), wartością, opisem, okresem obowiązywania; tenant wybiera dostępne stawki, kolejność system/tenant/użytkownik, reset. Bez własnych stawek. Snapshot. Dokładne kody i okresy do sprawdzenia.
 - Centralny słownik podstaw zwolnienia plus tekst własny; domyślne tenant/produkt, pierwszeństwo jawnego wyboru, wiele podstaw, snapshot, wymagalność według prawa.
@@ -306,6 +308,8 @@ Zatwierdzenie i wystawienie wymagają odpowiedniej walidacji biznesowej, z uwzgl
 
 ### 2.6. Niepoprawny rabat globalny – wariant B
 
+> Zakres rabatów globalnych odłożony decyzją 2026-12-04; zachowana specyfikacja historyczna do ponownej oceny przy ewentualnym wznowieniu.
+
 - Zachowujemy wartość wprowadzoną przez użytkownika.
 - Wyświetlamy wartości pozycji przed zastosowaniem rabatu globalnego, jednoznacznie je oznaczając.
 - Nie prezentujemy końcowego podsumowania faktury.
@@ -317,6 +321,8 @@ Zatwierdzenie i wystawienie wymagają odpowiedniej walidacji biznesowej, z uwzgl
 <a id="decyzja-2-7"></a>
 
 ### 2.7. Dokładność alokacji rabatu globalnego – wariant C
+
+> Zakres rabatów globalnych odłożony decyzją 2026-12-04; zachowana specyfikacja historyczna do ponownej oceny przy ewentualnym wznowieniu.
 
 - Dążymy do uzyskania dokładnej kwoty rabatu określonej przez użytkownika.
 - Zachowujemy uzgodnione reguły proporcjonalnej alokacji, obliczania VAT i zaokrąglania.
@@ -1939,3 +1945,25 @@ Zachowano otwarte zagadnienia:
 Zachowano sales-v3-4ba, historyczne interpretacje sales-v3/sales-v3-4a i niezmienność snapshotów. B2, skale i zakresy wejść, ExactDecimal, model SQL, izolacja tenantów, autoryzacja, idempotencja, atomowość, RowVersion, rollback, ochrona do COMMIT, numeracja i mechanizmy C1/OPT1 pozostają bez zmian. Dodatni rabat globalny oraz waluta obca nadal mają granice Pending4B; nie uznano odłożonych funkcji za zrealizowane. Odbiór kodu nie oznacza wdrożenia ani migracji roboczej bazy; roboczej bazy nie otwierano i nie zmieniano.
 
 **Dokładny punkt wznowienia: pakiet 4B-B, nierozpoczęty.** Jego analizy, projektowania i implementacji nie rozpoczęto. 4B-C i 4C również pozostają nierozpoczęte. Rozpoczęcie dalszej pracy wymaga osobnego zlecenia.
+
+## Odłożenie rabatów globalnych i pakietu 4B-B — decyzja właściciela 2026-12-04
+
+**Status 4B-B: ODŁOŻONY (Deferred)** po zatrzymaniu na etapie matematycznym, przed integracją produkcyjną. Pakiet nie jest zaimplementowany, formalnie zaakceptowany ani anulowany. Nie kontynuujemy alokacji, badania wykonalności ani wyznaczania najbliższych osiągalnych rabatów. Ten wpis jest nadrzędny wobec wcześniejszych planów realizacji 4B-B i punktów wznowienia wskazujących ten pakiet.
+
+W aktualnie realizowanej wersji użytkownik może stosować rabaty pozycyjne: procentowy, kwotowy na pozycję i kwotowy na jednostkę, zgodnie z zaakceptowanym 4B-A. Nie udostępniamy stosowania rabatów globalnych. Zachowujemy cztery metody VAT dokumentu, niezależny PriceBasis, dokładną arytmetykę i B2. Dotychczasowe wymagania rabatów globalnych są materiałem przyszłościowym, a nie warunkiem odbioru aktualnej wersji.
+
+Pozostają encje i właściwości, DTO, kolumny SQL, persystencja, pola wynikowe, wersje algorytmów i historyczne snapshoty przygotowane dla rabatów globalnych. Nie wykonujemy migracji ani usuwania danych. Dodatni rabat globalny przekazany bezpośrednio przez API pozostaje zachowany w Draft, otrzymuje GlobalDiscountPending4B (albo istniejący kod błędu niepoprawnego rabatu), CalculationComplete=false i końcowe sumy null. Wyniki sprzed rabatu są jawnie oznaczone ResultsBeforeGlobalDiscount; nie oznaczają zastosowania rabatu. Zatwierdzenie musi być odrzucone. Nie ignorujemy żądania, nie zerujemy go automatycznie i nie przepisujemy historii. Istniejący kod Pending4B pozostaje technicznym identyfikatorem blokady; nie stanowi obietnicy realizacji w najbliższym pakiecie. Nie ma potrzeby zmiany kodu produkcyjnego.
+
+**Archiwum 4B-B do ewentualnego ponownego rozpatrzenia:**
+
+- 4B-B.1: zaakceptowano rabat ekonomiczny, procent od wartości dokumentu po rabatach pozycyjnych, wyzerowanie netto/VAT/brutto przy 100%, B2, największe reszty i remisy według kolejności; rozdzielenie alokacji nominalnej od efektu ekonomicznego.
+- 4B-B.2: zaakceptowano jawną propozycję rabatu kwotowego także dla żądania procentowego, obie jednakowo bliskie propozycje, brak automatycznej zmiany żądania, zapis Draft, blokadę zatwierdzenia oraz kontrolę aktualności i wersji przy zastosowaniu propozycji.
+- 4B-B.3: zachowujemy odniesienie wskazane przez właściciela. Odrębna treść tej decyzji nie występuje w bieżącym repozytorium ani dostępnych zleceniach; nie odtwarzano jej z domysłów. Zachowany raport matematyczny obejmuje problem jednostki/precyzji alokacji i roli największych reszt.
+
+Zachowujemy kontrprzykłady z raportu matematycznego: dla PerLineGross, ceny brutto 0.03 i VAT 23% groszowe odjęcia od dokładnej podstawy netto 1/41 nie pozwalają wyzerować pozycji przy 100%; dla PerLineNet i cen brutto 0.01/0.04/0.04 zwiększenie nominalnego rabatu 0.03 do 0.04 zmniejsza efekt ekonomiczny 0.05 do 0.04. Nie są to defekty zaakceptowanego 4B-A. Artefakt: %TEMP%/xksef-4bb-mathematical-review-fc274c77/exact-counterexamples.json. Analizy i decyzje 4B-B.1–4B-B.3 stanowią archiwum, mogą zostać ponownie ocenione i nie są niezmiennymi wymaganiami przyszłej implementacji. Archiwalne warianty z raportu: A — dokładne proporcjonalne pomniejszenia podstaw i największe reszty dla raportowanych kwot; B — największe reszty sterujące rzeczywistymi odjęciami z dopuszczeniem alokacji podgroszowych oraz potrzebą ustalenia ich dziedziny i reprezentacji. Żaden wariant nie został wdrożony ani wybrany w tym zadaniu. Nie prowadzimy dalszych prac nad tym problemem w obecnym zakresie.
+
+**Następny punkt wznowienia: pakiet 4B-C, nierozpoczęty.** Obejmuje waluty/VAT PLN, konwersję typu ceny, docelowe wersjonowanie oraz integrację pozostałego kalkulatora. Może być realizowany niezależnie od 4B-B: operuje na pozycjach po rabatach pozycyjnych, przy braku dodatniego rabatu globalnego; zachowuje blokadę nieobsługiwanych żądań globalnych. Usunięcie VatPlnPending4B w przyszłym 4B-C nie może usuwać GlobalDiscountPending4B. Nie wymaga solvera, propozycji ani alokatora rabatu globalnego. Analizy szczegółowej i implementacji 4B-C jeszcze nie rozpoczęto.
+
+**4C i dalszy formularz React:** bez możliwości wprowadzania lub stosowania rabatu globalnego, bez jego propozycji i akceptacji. Zachować odczyt danych historycznych; istniejącego Draft z dodatnim rabatem globalnym nie wolno po cichu wyczyścić ani zatwierdzić. Sposób prezentacji blokady oraz ewentualnego jawnego usunięcia nieobsługiwanego żądania zostanie dopracowany w 4C; nie dodajemy edytora rabatu globalnego. Ukończenie 4B-B nie jest zależnością ani kryterium odbioru 4B-C, 4C ani podstawowego formularza; pozostają ich rzeczywiste zależności od kontraktów, pozostałych obliczeń i bezpieczeństwa. Testy alokacji/niewykonalności globalnej są odłożone, testy odrzucania nieobsługiwanych żądań pozostają obowiązkowe.
+
+4B-A pozostaje formalnie zamknięty. Baseline **4940/4940** jest niezmieniony. OPT1-AUD-R01 pozostaje otwarte i nieblokujące. JsonRequired dla pustej wartości rabatu podlega ponownej ocenie w 4C; nie jest to definitywnie zaakceptowane ograniczenie funkcjonalne. Ponowna ocena alokacji pamięci i wydajności BigInteger pozostaje do przyszłych testów wydajnościowych i współbieżności.
