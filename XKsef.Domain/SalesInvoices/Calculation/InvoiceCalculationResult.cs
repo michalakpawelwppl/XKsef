@@ -8,5 +8,5 @@ public sealed record CalculatedInvoiceLine(Guid Id, decimal LineDiscount, decima
 public sealed record CalculatedTaxSummary(string TaxCode, decimal Net, decimal Vat, decimal Gross, decimal VatPln, VatCalculationDetails? CalculationDetails = null);
 public sealed record InvoiceCalculationResult(bool IsComplete, IReadOnlyList<InvoiceValidationIssue> MissingData, IReadOnlyList<CalculatedInvoiceLine> Lines, IReadOnlyList<CalculatedTaxSummary> TaxSummaries, decimal? Net, decimal? Vat, decimal? Gross, decimal? VatPln, decimal GlobalDiscountAmount, bool ResultsBeforeGlobalDiscount = false)
 {
-    public const string AlgorithmVersion = "sales-v3-4a";
+    public const string AlgorithmVersion = "sales-v3-4ba";
 }

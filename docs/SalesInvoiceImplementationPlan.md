@@ -1,8 +1,10 @@
 # xKsef — plan implementacji faktur sprzedaży
 
-> **Aktualizacja wymagań 4A:** obowiązuje nadrzędna decyzja B2 opisana na końcu dokumentu: wspólna metoda VAT dokumentu, bez alokacji różnic na pozycje. 4A formalnie zaakceptowany i zamknięty 2026-12-04. Obowiązujący baseline 4778/4778; następny pakiet 4B, jeszcze nierozpoczęty. Szczegóły odbioru na końcu dokumentu.
+> **Formalne zamknięcie 4B-A — 2026-12-04:** właściciel formalnie zaakceptował i zamknął pakiet, wraz z poprawkami AUD-R01/AUD-R02 i rozstrzygniętymi ograniczeniami nieblokującymi. REAUD-M01 zamknięte po pełnej regresji **4940/4940**, bez błędów i pominięć. Nowy formalny baseline: **4940**. Obowiązuje B2 i sales-v3-4ba. **Punkt wznowienia: 4B-B, nierozpoczęty — bez rozpoczętej analizy, projektowania i implementacji.** Wcześniejsze statusy oczekiwania na odbiór oraz baseline 4778 opisują historię.
 
-> **Stan obowiązujący — formalne zamknięcie etapu 3 i 3F, 2026-12-03.** Właściciel zaakceptował cały etap 3, kompletność wymagań §6 oraz wszystkie pakiety 3A–3F i OPT1. Baseline: **4739/4739** (.NET 4162/4162, GUS offline 13/13, React 400/400, Playwright 164/164), zero błędów i pominięć. Historyczne baseline, daty i odbiory zachowano; niezależne audytowe 64/64 nie zwiększa baseline. Szczegóły: §16 planu. Dawne zapisy o nierozpoczętym lub nieodebranym etapie 3/3F opisują historię, nie stan aktualny.
+> **Aktualizacja wymagań 4A:** obowiązuje nadrzędna decyzja B2 opisana na końcu dokumentu: wspólna metoda VAT dokumentu, bez alokacji różnic na pozycje. 4A formalnie zaakceptowany i zamknięty 2026-12-04. Historyczny baseline odbioru 4A: 4778/4778; bieżący formalny baseline 4940/4940 i punkt wznowienia podano powyżej. Szczegóły odbioru na końcu dokumentu.
+
+> **Historyczne formalne zamknięcie etapu 3 i 3F — 2026-12-03.** Właściciel zaakceptował cały etap 3, kompletność wymagań §6 oraz wszystkie pakiety 3A–3F i OPT1. Baseline: **4739/4739** (.NET 4162/4162, GUS offline 13/13, React 400/400, Playwright 164/164), zero błędów i pominięć. Historyczne baseline, daty i odbiory zachowano; niezależne audytowe 64/64 nie zwiększa baseline. Szczegóły: §16 planu. Dawne zapisy o nierozpoczętym lub nieodebranym etapie 3/3F opisują historię, nie stan aktualny.
 >
 > **Historyczny punkt wznowienia po zamknięciu etapu 3: etap 4 — pełny kalkulator i walidacja.** Pierwsze zadanie: rozliczenie istniejącego kalkulatora i walidatorów względem wymagań etapu 4 oraz przygotowanie referencyjnych przypadków obliczeniowych, szczególnie mieszanych metod VAT i dokładnej alokacji rabatu. Zadania nie rozpoczęto.
 >
@@ -1579,3 +1581,137 @@ Zachowano przejściowy sales-v3-4a i historyczną interpretację sales-v3 bez pr
 **Dokładny punkt wznowienia: pakiet 4B — algorytmy kalkulatora i przypadki referencyjne.** Zakres: pełna B2 przy jednej metodzie VAT dokumentu i niezależnym PriceBasis pozycji; trzy rodzaje rabatów pozycyjnych; rabaty globalne, dokładna alokacja i rozpoznawanie matematycznej niewykonalności, remisy według kolejności pozycji; pełne wyniki częściowe i obsługa błędnego rabatu globalnego; docelowy VAT PLN, precyzja i zaokrąglenia; konwersja typu ceny z zachowaniem wartości ekonomicznej; docelowe wersjonowanie oraz niezależnie wyprowadzone przypadki referencyjne i wspólne wektory JSON. Obowiązuje aktualna specyfikacja i B2, bez powrotu do metody VAT per pozycja. Projektowania ani implementacji 4B/4C nie rozpoczęto.
 
 Zamknięcie obejmuje tylko aktualizację trzech istniejących dokumentów odbiorowych po audycie. Implementacja, testy, konfiguracje i migracje nie są dodatkowo zmieniane; regresji nie powtarzano. Manifest zaakceptowanego pakietu: 28 M / 5 N, 33 pliki. Commit: `Implement sales invoice calculation contracts and draft validation`; zwykły push origin/master, bez force push.
+
+## Implementacja 4B-A — 2026-12-04
+
+4B-A zaimplementowano i zweryfikowano, bez formalnego odbioru. Zaakceptowany podział: 4B-A — podstawowe obliczenia B2, rabaty pozycyjne, częściowe wyniki i wektory; 4B-B — globalne rabaty, dokładna alokacja, remisy według kolejności i niewykonalność; 4B-C — waluty/VAT PLN, konwersja typu ceny, docelowe wersjonowanie i integracja. B2 nadal oznacza jedną metodę VAT dokumentu i niezależny PriceBasis pozycji. 4B-B/4B-C/4C nierozpoczęte.
+
+Stan początkowy: master, HEAD/lokalny origin/master/rzeczywisty master zgodne: 54ef89dd550f41a3658db6b3b15ff72a8e5f7f33; czysty katalog i staging, etap 3 i 4A formalnie zamknięte. Formalny baseline 4778 = 4201 .NET + 13 GUS offline + 400 React + 164 Playwright pozostaje punktem odniesienia do odbioru 4B-A.
+
+Rabat procentowy obliczamy od dokładnego iloczynu ilości i ceny; UnitAmount=2 oznacza ilość razy rabat jednostkowy, Amount=1 kwotę całej pozycji. Rabaty odejmujemy przed VAT w podstawie ceny wejściowej. Zaokrąglenie podstawy do 2 miejsc AwayFromZero następuje dopiero po odpowiedniej konwersji; podstawy sumacyjne są dokładną sumą ułamków BigInteger. VAT wynika z zaokrąglonej właściwej podstawy, pozostała kwota z tożsamości netto+VAT=brutto. Nie alokujemy różnic VAT na pozycje; sumy i należność z podsumowań.
+
+Poprawne pozycje zachowują wyniki przy błędach innych pozycji; błędne mają nullable wyniki, końcowe sumy są null, grup częściowych nie prezentujemy jako kompletnych. Zakres/utrata dokładności iloczynu lub odejmowania daje ArithmeticRange bez utraty wejścia i bez zatwierdzenia. Po korekcie błędy znikają, po zepsuciu danych stare wyniki są usuwane. Rabat 100% z reprezentowalnymi wynikami może dać kompletne zero; walidator biznesowy emituje nieblokujące ZeroInvoiceAmount. Brak wymaganego Value obiektu rabatu jest błędem struktury istniejącego nienullowalnego kontraktu (JsonRequired), a nie domyślnym zerem; nie dodano nullable modelu rabatu ani migracji.
+
+Wersja przejściowa sales-v3-4ba obejmuje faktyczne nowe obliczenia. Snapshoty sales-v3-4a i sales-v3 zachowują interpretację, bez przepisywania lub automatycznego przeliczania. Pending4B rabatu jednostkowego usunięto; dodatni rabat globalny i waluta obca nadal są niekompletne. Zachowano oznaczone wyniki sprzed rabatu globalnego, także dla poprawnych pozycji w częściowym Draft. Pełna alokacja, niewykonalność, VAT PLN, konwersja typu ceny i docelowa wersja należą do 4B-B/4B-C; React do 4C.
+
+Wektory: docs/analysis/sales-invoice-4ba-vectors.json, wersja formatu 1, finanse jako stringi dziesiętne, enumy liczbowe bez zmiany tożsamości. 28 literalnych wektorów zawiera R1–R5, R10, R12–R15 i B2; oczekiwania pochodzą ze zlecenia i jawnej arytmetyki, nie z kalkulatora. R12: 1.25 * 100.12345678 = 125.154320975; netto125.15; VAT Round2(125.15 * 23/100)=28.78; brutto153.93. R5: 3 * 10=30; 10% lub 3 * 1 daje podstawę27 i VAT6.21; kwota całej pozycji1 daje29 i VAT6.67. R2: Round2(.03/1.23)=.02; VAT od .02 to .00. R3: Round2(.03 * 23/123)=.01. Nie stwierdzono sprzeczności z B2.
+
+Pełna regresja: .NET 4255/4255 (1055 Integration i 3200 pozostałych), GUS offline 13/13, React 400/400, Playwright 164/164 — 4832/4832, zero błędów i pominięć. Przyrost 54 unikalnych przypadków wobec 4778: 50 domenowych (w tym 28 JSON) i 4 SQL/API. Dwa wcześniejsze przypadki błędnego UnitAmount otrzymały wartość przekraczającą cenę, ponieważ poprawny UnitAmount jest teraz obsługiwany; asercji odmowy nie osłabiono. Nie usunięto testów. Celowane 2006/2006 oraz 4/4 parametryzacje stawek przeszły. Poza repozytorium wykonano 4 pozytywne próby zatwierdzenia/snapshotu UnitAmount (16 asercji); nie doliczono ich ani powtórzeń do baseline. Build rozwiązania i typecheck/Vite poprawne; istniejące ostrzeżenia NU1510 i xUnit2031 pozostają.
+
+Artefakty: %TEMP%/xksef-4ba-tests/regression-verified.trx (20,65 min), gus.trx; logi %TEMP%/xksef-4ba-*.log. Hashe kodu/testów podczas pełnej regresji: %TEMP%/xksef-4ba-hashes-final.json. Pierwszą regresję przerwano w celu uzupełnienia dokładnej arytmetyki. Pozostawiony testhost blokował kopiowanie DLL; zakończono własny proces i poprawnie ponowiono build i testy. Do wyniku zaliczono końcowy pełny przebieg. Po nim poprawiono wyłącznie kodowanie dwóch komunikatów i dokumentacji, bez zmian algorytmów; po korekcie komunikatów ponowiono testy celowane. Wektory i oczekiwania nie zmieniły się.
+
+Nie zmieniono schematu SQL, konfiguracji, C1/OPT1, numeracji, uprawnień, hashy operacji i historii. Roboczej bazy nie otwierano ani nie migrowano (3D/3E/4A nadal niewykonane). OPT1-AUD-R01 otwarte, nieblokujące Low. Bez commita/push. Następny krok: niezależny audyt 4B-A i odbiór właściciela. Ograniczenia: kontrolowany ArithmeticRange dla niereprezentowalnych dokładnych pośrednich wyników decimal; brak Value odrzucany strukturalnie; nie deklarujemy pełnych wyników częściowych obcych walut. Brak nowej nierozstrzygniętej decyzji biznesowej/architektonicznej. Nie jest to benchmark produkcyjny ani pełny audyt podatkowy.
+### Manifest 4B-A — 12 M / 3 N
+
+- M `XKsef.Domain/SalesInvoices/Calculation/FinancialMath.cs`
+- M `XKsef.Domain/SalesInvoices/Calculation/InvoiceCalculationResult.cs`
+- M `XKsef.Domain/SalesInvoices/Calculation/SalesInvoiceCalculationIssues.cs`
+- M `XKsef.Domain/SalesInvoices/Calculation/SalesInvoiceCalculator.cs`
+- M `docs/SalesInvoiceFunctionalSpecification.md`
+- M `docs/SalesInvoiceImplementationPlan.md`
+- M `docs/XKSEF_CONTEXT.md`
+- M `xKesf.Application/SalesInvoices/SalesInvoiceIssuanceValidator.cs`
+- M `xKesf.Application/SalesInvoices/Snapshots/SalesInvoiceSnapshotValidation.cs`
+- M `xKsef.Contracts/SalesInvoices/SalesInvoiceContracts.cs`
+- M `xKsef.Tests/Domain/SalesInvoice4AContractTests.cs`
+- M `xKsef.Tests/Integration/SalesInvoice4ATests.cs`
+- N `docs/analysis/sales-invoice-4ba-vectors.json`
+- N `xKsef.Tests/Domain/SalesInvoice4BATests.cs`
+- N `xKsef.Tests/Integration/SalesInvoice4BATests.cs`
+
+## Poprawki po niezależnym audycie 4B-A — 2026-12-04
+
+Pakiet pozostaje **niezaakceptowany formalnie**. AUD-R01 (High) i AUD-R02 (Medium) otrzymały poprawki implementacyjne; ich formalne zamknięcie wymaga niezależnej weryfikacji. Formalny baseline pozostaje **4778/4778**. OPT1-AUD-R01 pozostaje otwarte i nieblokujące. 4B-B/4B-C/4C nierozpoczęte.
+
+### Stan wejściowy i dowody audytu
+
+Potwierdzono master oraz zgodność HEAD, lokalnego origin/master i rzeczywistego refs/heads/master: `54ef89dd550f41a3658db6b3b15ff72a8e5f7f33`. Odczyt zdalny wykonano przez `git ls-remote`, bez fetch/push. Zgodne wszystkie 15 ścieżek manifestu powyżej: 12 M / 3 N, brak usunięć i pusty staging. Etap 3 (§16) oraz 4A formalnie zamknięte. Wynik niezaakceptowanej implementacji 4B-A: 4832 = 4255 .NET + 13 GUS offline + 400 React + 164 Playwright.
+
+Zachowane artefakty `%TEMP%/xksef-4ba-independent-audit/` były dostępne: `reference-report.json`, `cases.json`, `actual.json`, źródła `reference.cjs` i `Program.cs`, `sql-probe.log` oraz `audit-targeted.trx`. Raport matematyczny obejmował 660 scenariuszy (28 JSON + 632 dodatkowe), 615 zgodnych i 45 rozbieżnych. SQL probe dokumentował 84 kontrole, w tym odtworzenie AUD-R01 przez zatwierdzenie i snapshot. Oryginałów nie zmieniono; kopie wejścia i wyniki poprawek zapisano w `%TEMP%/xksef-4ba-fixes-tests/`.
+
+Przeanalizowano wszystkie 45 rozbieżności: **44 AUD-R02** (40 przypadków matrix: cztery metody × dwa typy ceny × pięć stawek, oraz difference-0..3) i **1 AUD-R01** (gross-converted-half-3). Pełne wejścia, oczekiwania, wyniki przed/po i przypisania zawiera `resolved-findings.json`. Przypadki bez rozbieżności, w tym analogiczne konwersje pozycyjne, także ponowiono.
+
+### Przyczyna i zakres algorytmu
+
+Dotychczasowe `Multiply`/`SubtractExact` wymagały dokładnej reprezentowalności źródła lub różnicy w decimal, mimo że były to wartości pośrednie. `Ratio` zamieniało ułamek na przybliżony decimal przed zaokrągleniem pozycji sumacyjnej, co mogło przesunąć wartość na próg pół grosza. To nie jest dopuszczalna różnica B2.
+
+Dodano lokalny `FinancialMath.ExactValue`: licznik i dodatni mianownik BigInteger, redukcja przez NWD, dokładne mnożenie, odejmowanie, dodawanie, porównanie i iloraz. To pomocnicza reprezentacja tego kalkulatora, bez nowej zależności ani zmiany architektury. Nie używa float/double.
+
+Dokładna reprezentacja pozostaje zachowana przy ilości × cenie, rabacie procentowym od iloczynu, ilości × rabacie jednostkowym, rabacie kwotowym pozycji, odjęciu rabatu, konwersji podstawy netto/brutto i sumowaniu podstaw grupy. Walidacja przekroczenia rabatu również porównuje dokładne wartości, bez wymagania decimal dla iloczynu. Każda metoda VAT wyznacza pozycję z tej samej dokładnej podstawy; metody sumacyjne niezależnie sumują dokładne podstawy grupy. Nie alokuje się różnic na pozycje.
+
+Wymagane granice zaokrąglenia/konwersji:
+
+- Podstawa pozycji: Round2 AwayFromZero dopiero po rabatach i odpowiedniej konwersji podstawy.
+- Grupa w metodach sumacyjnych: Round2 dokładnej sumy podstaw, następnie VAT od tej zaokrąglonej podstawy.
+- VAT pozycji/grupy: Round2 bezpośredniego ilorazu od właściwej zaokrąglonej podstawy; pozostała kwota z netto + VAT = brutto.
+- Dopiero zaokrąglone kwoty pieniężne są konwertowane do decimal. Sumy pieniężne mają skalę 2 i zachowują kontrolę SQL MaxAmount.
+- `LineDiscount` jest wymaganym wynikiem decimal kalkulatora i snapshotu. Konwersja `ToDecimalExact` zachowuje go bez zaokrąglenia; kontrolowana odmowa nadal dotyczy rzeczywiście niereprezentowalnego wymaganego wyniku. Nie wykorzystuje się tego decimal do obliczania podstawy.
+
+Usunięto z prywatnego CalculateCore nieosiągalną starą gałąź alokacji globalnej i zależne od niej robocze Net/Gross/SourceAmount: sprawdzono użycia, oba wywołania CalculateCore przekazują GlobalDiscount=null. Zachowano publiczne kontrakty i pomocnicze metody FinancialMath, Pending4B dla dodatniego rabatu globalnego i waluty obcej oraz oznaczone wyniki sprzed rabatu. Nie wdrażano 4B-B ani starej alokacji pod nową etykietą.
+
+### Udokumentowane scenariusze przed i po
+
+| Ustalenie | Przed poprawką | Po poprawce: netto / VAT / brutto |
+|---|---|---|
+| AUD-R01, ByGrossTotals, 1.000001 × 12345679898292.68300813, VAT 23% | pozycja 12345692243972.59 / 2839509216113.69 / 15185201460086.28 | 12345692243972.58 / 2839509216113.69 / 15185201460086.27 |
+| AUD-R02, PerLineNet, 1.123456 × 12345678901234.12345678, rabat 0.0001%, VAT 23% | ArithmeticRange, null wyników, blokada zatwierdzenia | 13869813165837.85 / 3190057028142.71 / 17059870193980.56 |
+
+AUD-R01: dokładne brutto `15185201460086.2749999999999999`, zatem Round2 daje `.27`. AUD-R02: podstawa po rabacie `13869813165837.84773737682941976832`, dokładny rabat `13869827.03566488340226023168`, Round2 podstawy daje `.85`. Oba dokumenty są kompletne i przechodzą zatwierdzenie przy pozostałych poprawnych danych.
+
+### Weryfikacja poprawek
+
+Bez zmiany arytmetyki zachowanego modelu referencyjnego odtworzono **660/660, 0 rozbieżności**, w tym wszystkie **45/45** wcześniejszych błędów. `replay-reference.cjs` różni się wyłącznie źródłem historycznych 28 wektorów (z kopii zachowanych cases zamiast rozszerzonego pliku repozytorium); generowanie 632 prób, oczekiwania i porównania zachowano. `before-reference-report.json` przechowuje oryginalny raport; `reference-report.json` wynik po poprawce. Nie poprawiano modelu w celu zgodności z produkcją.
+
+JSON rozszerzono z 28 do **118 wektorów**: 2 nazwane AUD-R01/AUD-R02, 24 przypadki poniżej/na/powyżej progu, 24 duże wartości wokół przykładu AUD-R01, 24 kombinacje rabatów/metod/typów ceny oraz 16 przypadków iloczynu niereprezentowalnego w decimal z poprawnymi wymaganymi wynikami. Oczekiwania wyprowadzono z niezależnego audytowego modelu BigInt; zapisano dowody w `derive-vectors-evidence.json`, `product-vectors-evidence.json` i `discount-exact.json`. Dodatkowe porównanie **118/118, 0 rozbieżności**, obejmujące wartości pozycji i sum, zachowano w `vectors-report.json`.
+
+Dodano 16 domenowych przypadków rzeczywistego przekroczenia zakresu: 8 dla pojedynczej pozycji i zachowania innych wyników, 8 dla grupy albo sumy dokumentu przy reprezentowalnych pozycjach. Sprawdzają null wszystkich sum, zachowanie poprawnych pozycji, kontrolowany ArithmeticRange i blokadę zatwierdzenia. Dotychczasowy test utrwalający błędną odmowę AUD-R02 zmieniono na dokładne oczekiwania kwot i rabatu; nie osłabiono pozostałych granic.
+
+Dwa nowe przypadki integracyjne `Stage4BAAuditCorrectionsSurviveSqlApprovalAndSnapshot` potwierdzają oba ustalenia przez API create/GET, bezpośredni ponowny odczyt SQL, approve, replay, reader snapshotu oraz niezmienność JSON po odczycie. Porównują wejścia, wyniki pozycji/sum i dokładny LineDiscount snapshotu. Oba przeszły. Celowany przebieg przed dodaniem ostatnich 16 wektorów: **269/269**, 0 błędów/pominięć; nie jest dodawany ponownie do baseline.
+
+Pełna końcowa regresja: **4940/4940**, 0 błędów i pominięć: **.NET 4363/4363** (1057 Integration, 3306 pozostałych), **GUS offline 13/13**, **React 400/400**, **Playwright 164/164**. TRX `regression-final.trx`, czas .NET 17,12 min; Playwright 5,0 min. W tym pełnym przebiegu przeszły oba nowe przypadki API/SQL/approve/replay/snapshot, wszystkie 118 wektorów i 16 nowych przypadków rzeczywistego przekroczenia zakresu. Nie wykonywano 2 live GUS ani 5 Playwright live. Kod/testy i JSON zamrożono przed startem; końcowe porównanie `frozen-hashes.json` wykazało 0 zmian. Build rozwiązania: poprawny, 0 błędów, 2 istniejące NU1510 w końcowym buildzie. Wcześniejsza przebudowa pokazała istniejące CS8765/CS8602/CA1416/xUnit2031. TypeScript/Vite poprawne; pozostaje istniejące ostrzeżenie rozmiaru bundla. Formalny baseline nadal 4778/4778; 4940 to wynik regresji poprawek przed odbiorem.
+
+Przyrost względem 4832: **108 unikalnych przypadków** (90 JSON + 16 domenowych + 2 API/SQL); 1 istniejący przypadek zmieniony, 0 usunięć/nowych skipów. Względem formalnego baseline 4778 przyrost całego 4B-A wynosi 162. Powtórzeń, 660 prób audytowych i diagnostyki nie doliczamy do baseline. Przebieg diagnostyczny 262/263 ujawnił omyłkę w nowej literalnej wartości rabatu testu, poprawioną według niezależnego BigInt; wyniki pieniężne były zgodne. Pierwszą sandboxową próbę MSBuild przerwano; build z pojedynczym węzłem poza sandboxem przeszedł. Narzędzie audytowe wymagało odtworzenia lokalnego project.assets.json, po czym build i replay przeszły.
+
+### Gwarancje, manifest i dalszy krok
+
+Zachowano skale 6/8/4, zakresy wejść, MaxAmount, ExactDecimal, model SQL, historyczne wersje sales-v3/sales-v3-4a, bieżące sales-v3-4ba i niezmienność historycznych snapshotów. Nie zmieniano autoryzacji, izolacji tenantów, atomowości, idempotencji, RowVersion, rollbacku, ochrony do rzeczywistego COMMIT, numeracji ani C1/OPT1. Pełna regresja ponownie sprawdza istniejące gwarancje; nie jest dowodem eliminacji wszystkich możliwych błędów współbieżności ani audytem podatkowym.
+
+**Ograniczenie do ponownej oceny w 4C:** Draft z wybranym rodzajem rabatu i pustą wartością nie ma obecnie reprezentacji w nienullowalnym kontrakcie z JsonRequired dla Value. Nie zmieniono tego kontraktu; nie uznaje się tego za definitywnie zaakceptowane ograniczenie funkcjonalne. Rewizja przy projektowaniu formularza React w 4C.
+
+Pliki zmienione w tym zadaniu (9): FinancialMath.cs, SalesInvoiceCalculationIssues.cs, SalesInvoiceCalculator.cs, Domain/SalesInvoice4BATests.cs, Integration/SalesInvoice4BATests.cs, sales-invoice-4ba-vectors.json oraz SalesInvoiceImplementationPlan.md, XKSEF_CONTEXT.md i SalesInvoiceFunctionalSpecification.md. Są to ścieżki z istniejącego manifestu 12 M / 3 N; nie dodano kolejnych plików repozytorium. Pozostałe wejściowe zmiany zachowano. Artefakty przechowywane poza repozytorium.
+
+Końcowa kontrola 1055 hashy z audytu wykazała dokładnie 9 oczekiwanych zmian; pozostałe pliki zachowały zawartość. `git diff --check` i kontrola whitespace nowych plików poprawne. Nadal master, HEAD/lokalny origin/master bez zmian, manifest 12 M / 3 N, brak usunięć i pusty staging. `final-verification-summary.json` rozlicza TRX, przyrost 108 przypadków i niezmienność kodu/testów/wektorów. Porównanie nazw testów wykazało 109 nowych identyfikatorów i 1 stary identyfikator zastąpiony: jest to zmiana nazwy i oczekiwania testu AUD-R02, zatem 108 nowych przypadków, 1 zmieniony, 0 usuniętych. Artefakty obejmują końcowe logi i kopię raportu HTML Playwright.
+
+**Rekomendacja: poprawki gotowe do niezależnego audytu AUD-R01/AUD-R02.** Brak rozbieżności względem zachowanego modelu oraz brak niepowodzeń pełnej regresji w wykonanym zakresie. Nie oznacza to formalnego zamknięcia ustaleń ani odbioru 4B-A w tej sesji. Bez migracji, roboczej bazy, commita/push i kolejnych pakietów.
+
+## Formalne zamknięcie pakietu 4B-A — 2026-12-04
+
+Właściciel projektu formalnie zaakceptował i zamknął **4B-A dnia 2026-12-04**, wraz z poprawkami AUD-R01 i AUD-R02 oraz wszystkimi rozstrzygniętymi ograniczeniami nieblokującymi. **AUD-R01 (High) i AUD-R02 (Medium) są zamknięte** po pozytywnym niezależnym audycie. Ten wpis zastępuje wcześniejsze statusy oczekiwania na audyt/odbiór; wcześniejsze daty, wyniki i decyzje pozostają historią.
+
+Nowy formalny baseline: **4940/4940** — **.NET 4363/4363** (1057 Integration, 3306 pozostałych), **GUS offline 13/13**, **React 400/400**, **Playwright 164/164**; zero błędów i pominięć. Przyrost względem poprzedniego formalnego baseline **4778** wynosi **162 przypadki**. Dodatkowe porównania audytowe, kontrole API/SQL, celowane powtórzenie sześciu testów oraz ponowne pełne przebiegi nie zwiększają baseline.
+
+Niezależna weryfikacja finansowa: **6217 pozytywnych porównań matematycznych**, bez rozbieżności, oraz **268 pozytywnych kontroli API/SQL**, w tym persystencja, zatwierdzenie, replay, snapshoty, RowVersion i rollback. Usunięcie obu ustaleń potwierdzono; odtworzono wszystkie 660 historycznych scenariuszy i potwierdzono poprawę wszystkich 45 wcześniejszych rozbieżności. Nie powtarzano tych dodatkowych analiz podczas domknięcia samej bramki regresyjnej.
+
+**REAUD-M01 zamknięte.** W poprzednim ponownym audycie 4357/4363 testów .NET przeszło, a sześć przypadków WPF nie mogło odczytać systemowego schowka (CLIPBRD_E_CANT_OPEN); nie wykazano związku z implementacją finansową. W końcowej weryfikacji potwierdzono dostępność schowka przez WPF i niezależne OleGetClipboard w STA (HRESULT 0x00000000), celowane powtórzenie dokładnie tych sześciu przypadków **6/6**, a następnie pełną regresję **4940/4940**, z ponownym zaliczeniem wszystkich sześciu. Czas końcowego .NET: 17,21 min. Nie zmieniano kodu, testów, asercji, konfiguracji systemowej ani procesów użytkownika w celu uzyskania tego wyniku.
+
+**REAUD-L01 rozstrzygnięte, nieblokujące:** świadomie zachowano oba wektory ze względu na ich odrębne znaczenie dokumentacyjne. Plik zawiera **118 wektorów obejmujących 117 unikalnych wejść**; liczba zarejestrowanych przypadków testowych nie oznacza liczby różnych scenariuszy matematycznych.
+
+Pomiary dla **10 000 poprawnych pozycji**: **244–358 ms** oraz **171–178 MiB łącznych alokacji na obliczenie**. Łączne alokacje oznaczają sumę przydzielonej pamięci w trakcie próby, a nie jej jednoczesne zajęcie ani szczyt użycia. Są to lokalne pomiary Debug, nie gwarancja przepustowości ani SLA produkcyjnego. Alokacje BigInteger **nie blokują odbioru**; ich ponowna ocena pozostaje zadaniem przyszłych testów wydajnościowych i współbieżności.
+
+Zachowano otwarte zagadnienia:
+
+- **OPT1-AUD-R01:** otwarte, nieblokujące Low; ponowna analiza najpóźniej przy aktualizacji EF Core lub zmianie objętych zapytań.
+- **JsonRequired / Value rabatu:** Draft z wybranym rodzajem rabatu i pustą wartością nie ma obecnie reprezentacji. Ponowna ocena przy projektowaniu formularza React w **4C**; nie uznaje się tego za definitywnie zaakceptowane ograniczenie funkcjonalne.
+- **Wydajność BigInteger:** ponowna ocena alokacji i czasu podczas przyszłych testów wydajnościowych i współbieżności, bez dodatkowych optymalizacji w zamykanym pakiecie.
+
+Zachowano sales-v3-4ba, historyczne interpretacje sales-v3/sales-v3-4a i niezmienność snapshotów. B2, skale i zakresy wejść, ExactDecimal, model SQL, izolacja tenantów, autoryzacja, idempotencja, atomowość, RowVersion, rollback, ochrona do COMMIT, numeracja i mechanizmy C1/OPT1 pozostają bez zmian. Dodatni rabat globalny oraz waluta obca nadal mają granice Pending4B; nie uznano odłożonych funkcji za zrealizowane. Odbiór kodu nie oznacza wdrożenia ani migracji roboczej bazy; roboczej bazy nie otwierano i nie zmieniano.
+
+**Dokładny punkt wznowienia: pakiet 4B-B, nierozpoczęty.** Jego analizy, projektowania i implementacji nie rozpoczęto. 4B-C i 4C również pozostają nierozpoczęte. Rozpoczęcie dalszej pracy wymaga osobnego zlecenia.
+
+### Kontrola zamknięcia, artefakty i zakres commita 4B-A
+
+Stan wejściowy zamknięcia: master; HEAD, lokalny origin/master i odczytany rzeczywisty zdalny master zgodne: `54ef89dd550f41a3658db6b3b15ff72a8e5f7f33`. Manifest zgodny z sekcją „Manifest 4B-A — 12 M / 3 N”: 15 plików, brak usunięć i pusty staging. Porównanie hashy wszystkich **1055 plików** oraz zbioru ścieżek i statusów względem końcowego niezależnego audytu wykazało zero różnic. Niezmienność tych 1055 plików potwierdzono także podczas końcowej weryfikacji audytowej bramki REAUD-M01.
+
+Przy formalnym zamknięciu zmieniono wyłącznie trzy istniejące dokumenty odbiorowe: SalesInvoiceImplementationPlan.md, XKSEF_CONTEXT.md i SalesInvoiceFunctionalSpecification.md. Produkcyjny kod, testy, wektory, konfiguracje i migracje pozostają w zweryfikowanej wersji; ponowna pełna regresja po samej dokumentacji odbioru nie jest wymagana i nie była wykonywana. Jeden commit obejmuje kompletny zaakceptowany manifest 12 M / 3 N (15 plików), łącznie z poprawkami AUD-R01/AUD-R02 i dokumentacją odbioru; zwykły push do origin/master, bez force push. Wymagane kontrole: zgodność manifestu, git diff --check, git diff --cached --check, niezmienność wszystkich pozostałych plików względem audytu, a po publikacji zgodne HEAD/origin/master/zdalny master, czysty katalog i pusty staging.
+
+Artefakty niezależnego ponownego audytu: `%TEMP%/xksef-4ba-reaudit/report.json`, `independent-report.json`, `cancellation-report.json`, `oracle-crosscheck.json`, `sql-probe-verified.log` (268 kontroli) i pliki danych/oczekiwań. Końcowe domknięcie bramki: `%TEMP%/xksef-4ba-reaud-m01-dd00fc67/report.json`, `clipboard-preflight.json`, `clipboard-six.trx`, `regression.trx`, `gus.trx` oraz logi React/Playwright i kompilacji. Końcowy raport potwierdza GateSatisfied=true, 4940 zaliczonych przypadków, sześć poprawnych przypadków WPF w pełnym TRX, zero zmian hashy/manifestu/zestawu testów. Wcześniejszy nieudany przebieg pozostaje zachowany jako dowód diagnostyczny, bez zastępowania nim końcowego wyniku i bez doliczania powtórzeń do baseline.

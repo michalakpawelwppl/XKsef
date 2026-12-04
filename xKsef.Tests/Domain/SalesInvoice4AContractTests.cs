@@ -14,7 +14,7 @@ public sealed class SalesInvoice4AContractTests
     [InlineData(1, -100, 0, 0)]
     [InlineData(1, 100, 0, 101)]
     [InlineData(1, 100, 1, 101)]
-    [InlineData(1, 100, 2, 1)]
+    [InlineData(1, 100, 2, 101)]
     public void BusinessInvalidOrPendingDraftRetainsInputsAndCannotApprove(decimal quantity, decimal price, int kind, decimal discount)
     {
         var draft = new SalesInvoiceDraft { Lines = [Line(quantity, price, new((DiscountKind)kind, discount))] };

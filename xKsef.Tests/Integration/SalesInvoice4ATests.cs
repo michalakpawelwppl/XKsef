@@ -18,7 +18,7 @@ public sealed partial class BrowserAuthenticationTests
     [InlineData(1, -100, 0, 0)]
     [InlineData(1, 100, 0, 101)]
     [InlineData(1, 100, 1, 101)]
-    [InlineData(1, 100, 2, 1.12345678)]
+    [InlineData(1, 100, 2, 101.12345678)]
     public async Task Stage4ADraftBusinessErrorsRoundTripAndCannotBeApproved(decimal quantity, decimal price, int kind, decimal discount)
     {
         await using var f = await Fixture.CreateAsync(); var (tenant, browser, series) = await NumberingScenarioAsync(f);

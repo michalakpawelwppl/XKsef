@@ -8,6 +8,75 @@ public static class FinancialMath
     public static decimal RoundAmount(decimal value) => decimal.Round(value, 2, MidpointRounding.AwayFromZero);
     public static bool HasScale(decimal value, int scale) => decimal.Round(value, scale) == value;
 
+    // Calculation intermediates are exact fractions. Only required outputs cross the decimal boundary.
+    internal readonly struct ExactValue
+    {
+        private readonly BigInteger numerator;
+        private readonly BigInteger denominator;
+
+        private ExactValue(BigInteger numerator, BigInteger denominator)
+        {
+            if (denominator <= 0) throw new ArgumentOutOfRangeException(nameof(denominator));
+            var common = BigInteger.GreatestCommonDivisor(numerator, denominator);
+            this.numerator = numerator / common;
+            this.denominator = denominator / common;
+        }
+
+        internal static ExactValue From(decimal value)
+        {
+            var (coefficient, scale) = Parts(value);
+            return new(coefficient, BigInteger.Pow(10, scale));
+        }
+
+        internal ExactValue Multiply(ExactValue other) => new(numerator * other.numerator, denominator * other.denominator);
+        internal ExactValue Add(ExactValue other) => new(numerator * other.denominator + other.numerator * denominator, denominator * other.denominator);
+        internal ExactValue Subtract(ExactValue other) => new(numerator * other.denominator - other.numerator * denominator, denominator * other.denominator);
+        internal bool GreaterThan(ExactValue other) => numerator * other.denominator > other.numerator * denominator;
+        internal ExactValue Ratio(decimal factor, decimal divisor)
+        {
+            var (n, d) = Fraction(1m, factor, divisor);
+            return new(numerator * n, denominator * d);
+        }
+
+        internal decimal RoundAmount() => FromCoefficient(RoundInteger(numerator * 100, denominator), 2);
+
+        // LineDiscount is a required exact decimal result in the calculation/snapshot contract.
+        internal decimal ToDecimalExact()
+        {
+            for (var scale = 0; scale <= 28; scale++)
+            {
+                var coefficient = BigInteger.DivRem(numerator * BigInteger.Pow(10, scale), denominator, out var remainder);
+                if (remainder.IsZero) return FromCoefficient(coefficient, scale);
+            }
+            throw new OverflowException("Wymagany wynik nie ma dokładnej reprezentacji decimal.");
+        }
+    }
+
+    internal static decimal RoundSum(IEnumerable<ExactValue> values) => values.Aggregate(ExactValue.From(0m), (sum, value) => sum.Add(value)).RoundAmount();
+
+    internal static decimal SubtractExact(decimal a, decimal b)
+    {
+        var result = checked(a - b);
+        var (ac, asc) = Parts(a); var (bc, bsc) = Parts(b); var (rc, rsc) = Parts(result);
+        var scale = Math.Max(Math.Max(asc, bsc), rsc);
+        if (ac * BigInteger.Pow(10, scale - asc) - bc * BigInteger.Pow(10, scale - bsc) != rc * BigInteger.Pow(10, scale - rsc))
+            throw new OverflowException("Utrata dokładności odejmowania decimal.");
+        return result;
+    }
+
+    internal static decimal RoundSumRatios(IEnumerable<(decimal Value, decimal Numerator, decimal Denominator)> values)
+    {
+        BigInteger sum = 0, divisor = 1;
+        foreach (var value in values)
+        {
+            var (n, d) = Fraction(value.Value, value.Numerator, value.Denominator);
+            var common = BigInteger.GreatestCommonDivisor(divisor, d);
+            sum = sum * (d / common) + n * (divisor / common);
+            divisor *= d / common;
+        }
+        return FromCoefficient(RoundInteger(sum * 100, divisor), 2);
+    }
+
     // Explicit decimal conversion of a rational intermediate, with up to 28 places and no binary floating point.
     internal static decimal Ratio(decimal value, decimal numerator, decimal denominator)
     {

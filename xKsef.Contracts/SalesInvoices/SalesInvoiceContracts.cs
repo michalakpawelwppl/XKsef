@@ -33,7 +33,7 @@ public sealed class ExactDecimalConverter : JsonConverter<ExactDecimal>
     public override void Write(Utf8JsonWriter writer, ExactDecimal value, JsonSerializerOptions options) => writer.WriteStringValue(value.Value.ToString(CultureInfo.InvariantCulture));
 }
 
-public sealed record DiscountDto([property: JsonConverter(typeof(DiscountKindWireConverter))] int Kind, ExactDecimal Value);
+public sealed record DiscountDto([property: JsonConverter(typeof(DiscountKindWireConverter))] int Kind, [property: JsonRequired] ExactDecimal Value);
 public sealed record InvoiceAddressDto(string CountryCode, string Line1, string? Line2 = null, string? Gln = null);
 public sealed record InvoiceContactDto(string? Email, string? Phone);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]

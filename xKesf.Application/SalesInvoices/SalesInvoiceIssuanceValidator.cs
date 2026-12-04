@@ -135,6 +135,7 @@ public sealed class SalesInvoiceIssuanceValidator(SalesInvoiceCalculator calcula
             if (draft.SaleDateMode != SaleDateMode.PerLine && line.SaleDate is not null) Error(path + ".saleDate", "SaleDateModeConflict", "Data pozycji wymaga trybu dat sprzedaży poszczególnych pozycji.");
         }
         if (expected is { IsComplete: true }) ValidateAmounts(invoice, expected, errors);
+        if (expected is { IsComplete: true, Gross: 0m }) warnings.Add(new("totals", "ZeroInvoiceAmount", "Wartość faktury wynosi zero."));
         if (invoice.CalculationVersion != InvoiceCalculationResult.AlgorithmVersion) Error("calculationVersion", "CalculationVersionOutdated", "Przelicz projekt aktualną wersją algorytmu.");
         for (var i = 0; i < draft.Details.AdditionalDescriptions.Count; i++)
         {

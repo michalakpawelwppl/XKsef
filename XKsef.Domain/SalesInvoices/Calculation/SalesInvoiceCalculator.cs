@@ -13,18 +13,34 @@ public sealed class SalesInvoiceCalculator
     {
         SalesInvoiceValidator.Validate(input);
         var draft = input.Normalize();
-        var issues = SalesInvoiceCalculationIssues.Find(draft);
-        try
+        var issues = SalesInvoiceCalculationIssues.Find(draft).Concat(GetMissingData(draft)).ToList();
+        if (draft.Currency != "PLN" || issues.Any(x => !x.Path.StartsWith("lines[", StringComparison.Ordinal) && x.Path != "globalDiscount"))
+            return new(false, issues, [], [], null, null, null, null, 0m);
+        var valid = new List<SalesInvoiceLineInput>();
+        var partial = new List<CalculatedInvoiceLine>();
+        foreach (var line in draft.Lines)
         {
-            if (issues.Count == 0) return CalculateCore(draft);
-            if (issues.All(x => x.Path == "globalDiscount"))
+            var prefix = $"lines[{line.Id}]";
+            if (issues.Any(x => x.Path.StartsWith(prefix, StringComparison.Ordinal))) continue;
+            try
             {
-                var before = CalculateCore(draft with { GlobalDiscount = null });
-                if (before.IsComplete) return before with { IsComplete = false, MissingData = issues, Net = null, Vat = null, Gross = null, VatPln = null, ResultsBeforeGlobalDiscount = true };
+                var single = CalculateCore(draft with { Lines = [line], GlobalDiscount = null });
+                partial.AddRange(single.Lines); valid.Add(line);
             }
-            return new(false, issues.Concat(GetMissingData(draft)).ToArray(), [], [], null, null, null, null, 0m);
+            catch (OverflowException) { issues.Add(new(prefix, "ArithmeticRange", "Wynik pozycji przekracza zakres obliczeń.")); }
         }
-        catch (OverflowException) { return new(false, [new("lines", "ArithmeticRange", "Wynik przekracza zakres obliczeń.")], [], [], null, null, null, null, 0m); }
+        if (valid.Count == draft.Lines.Count)
+        {
+            try
+            {
+                var result = CalculateCore(draft with { GlobalDiscount = null });
+                if (issues.Count == 0) return result;
+                return result with { IsComplete = false, MissingData = issues, Net = null, Vat = null, Gross = null, VatPln = null, ResultsBeforeGlobalDiscount = true };
+            }
+            catch (OverflowException) { issues.Add(new("totals", "ArithmeticRange", "Podsumowanie przekracza zakres obliczeń.")); }
+        }
+        return new(false, issues, partial.OrderBy(x => x.Id.ToString("N"), StringComparer.Ordinal).ToArray(), [], null, null, null, null, 0m,
+            draft.GlobalDiscount is { Value: not 0 });
     }
 
     public static IReadOnlyList<InvoiceValidationIssue> GetMissingData(SalesInvoiceDraft draft)
@@ -70,40 +86,17 @@ public sealed class SalesInvoiceCalculator
 
         var work = draft.Lines.OrderBy(x => x.Id.ToString("N"), StringComparer.Ordinal).Select(line =>
         {
-            var amount = FinancialMath.Multiply(line.Quantity!.Value, line.UnitPrice!.Value);
-            var discount = DiscountAmount(line.Discount, amount);
-            var value = amount - discount;
-            var factor = 1m + TaxRates[line.TaxCode] / 100m;
-            return new WorkingLine(line, discount, line.PriceBasis == PriceBasis.Net ? value : FinancialMath.Ratio(value, 1m, factor),
-                line.PriceBasis == PriceBasis.Gross ? value : FinancialMath.Ratio(value, factor, 1m));
+            var amount = FinancialMath.ExactValue.From(line.Quantity!.Value).Multiply(FinancialMath.ExactValue.From(line.UnitPrice!.Value));
+            var discount = DiscountAmount(line.Discount, amount, line.Quantity.Value);
+            var value = amount.Subtract(discount);
+            var netBasis = draft.VatMethod is VatCalculationMethod.PerLineNet or VatCalculationMethod.ByNetTotals;
+            var rate = TaxRates[line.TaxCode];
+            var basis = (line.PriceBasis == PriceBasis.Net) == netBasis ? value : value.Ratio(netBasis ? 100m : 100m + rate, netBasis ? 100m + rate : 100m);
+            return new WorkingLine(line, discount.ToDecimalExact(), basis);
         }).ToArray();
 
-        decimal globalAmount = 0m;
-        if (draft.GlobalDiscount is { Value: > 0 } global)
-        {
-            var weights = work.ToDictionary(x => x.Input.Id, x => draft.GlobalDiscountBasis == PriceBasis.Net ? x.Net : x.Gross);
-            var total = Sum(weights.Values);
-            var exactDiscount = global.Kind == DiscountKind.Percent ? FinancialMath.Ratio(total, global.Value, 100m) : global.Value;
-            if (exactDiscount > total) throw new SalesInvoiceValidationException([new("globalDiscount", "ExceedsBase", "Rabat przekracza wartość podstawy.")]);
-            globalAmount = FinancialMath.RoundAmount(exactDiscount);
-            if (globalAmount > 0 || global.Kind == DiscountKind.Percent && global.Value == 100m)
-            {
-                var moneyShares = FinancialMath.Allocate(globalAmount, weights);
-                // Monetary document discounts are allocated in cents where representable.
-                // Sub-cent bases require proportional intermediates; never make a base negative.
-                var exactShares = global.Kind == DiscountKind.Percent && global.Value == 100m ? weights
-                    : moneyShares.All(x => x.Value <= weights[x.Key]) ? moneyShares : FinancialMath.AllocateProportion(exactDiscount, weights);
-                var displayShares = FinancialMath.AllocateRounding(globalAmount, exactShares);
-                foreach (var line in work)
-                {
-                    var after = weights[line.Input.Id] - exactShares[line.Input.Id];
-                    var factor = 1m + TaxRates[line.Input.TaxCode] / 100m;
-                    line.Net = draft.GlobalDiscountBasis == PriceBasis.Net ? after : FinancialMath.Ratio(after, 1m, factor);
-                    line.Gross = draft.GlobalDiscountBasis == PriceBasis.Gross ? after : FinancialMath.Ratio(after, factor, 1m);
-                    line.GlobalDiscount = displayShares[line.Input.Id];
-                }
-            }
-        }
+        // Calculate only the pre-global-discount PLN result. Calculate always strips GlobalDiscount;
+        // unsupported document discounts and foreign currency remain guarded by Pending4B.
         var summaries = new List<CalculatedTaxSummary>();
         var netBasis = draft.VatMethod is VatCalculationMethod.PerLineNet or VatCalculationMethod.ByNetTotals;
         var aggregate = draft.VatMethod is VatCalculationMethod.ByNetTotals or VatCalculationMethod.ByGrossTotals;
@@ -111,14 +104,13 @@ public sealed class SalesInvoiceCalculator
         {
             var rate = TaxRates[group.Key];
             var denominator = netBasis ? 100m : 100m + rate;
-            var bases = group.ToDictionary(x => x.Input.Id, x => netBasis ? x.Net : x.Gross);
             decimal legalVat;
             decimal calculationBase;
             if (!aggregate)
             {
                 foreach (var line in group)
                 {
-                    var moneyBase = FinancialMath.RoundAmount(bases[line.Input.Id]);
+                    var moneyBase = line.Basis.RoundAmount();
                     line.Vat = FinancialMath.RoundRatio(moneyBase, rate, denominator);
                     line.FinalNet = netBasis ? moneyBase : moneyBase - line.Vat;
                     line.FinalGross = netBasis ? moneyBase + line.Vat : moneyBase;
@@ -129,12 +121,12 @@ public sealed class SalesInvoiceCalculator
             else
             {
                 // Sum at full precision, then round the group's base BEFORE applying the VAT formula.
-                calculationBase = FinancialMath.RoundAmount(Sum(bases.Values));
+                calculationBase = FinancialMath.RoundSum(group.Select(line => line.Basis));
                 legalVat = FinancialMath.RoundRatio(calculationBase, rate, denominator);
                 // B2: line values are independent. The group has its own rounded base and VAT.
                 foreach (var line in group)
                 {
-                    var moneyBase = FinancialMath.RoundAmount(bases[line.Input.Id]);
+                    var moneyBase = line.Basis.RoundAmount();
                     line.Vat = FinancialMath.RoundRatio(moneyBase, rate, denominator);
                     line.FinalNet = netBasis ? moneyBase : moneyBase - line.Vat;
                     line.FinalGross = netBasis ? moneyBase + line.Vat : moneyBase;
@@ -155,23 +147,23 @@ public sealed class SalesInvoiceCalculator
             VatAmountOrigin.PerLineCalculation, x.BaseAdjustment)).ToArray();
         var net = Sum(summaries.Select(x => x.Net)); var vat = Sum(summaries.Select(x => x.Vat)); var gross = Sum(summaries.Select(x => x.Gross)); var pln = Sum(summaries.Select(x => x.VatPln));
         if (new[] { net, vat, gross, pln }.Concat(lines.SelectMany(x => new[] { x.Net, x.Vat, x.Gross, x.VatPln })).Any(x => x > FinancialMath.MaxAmount)) throw new OverflowException();
-        return new(true, [], lines, summaries, net, vat, gross, pln, globalAmount);
+        return new(true, [], lines, summaries, net, vat, gross, pln, 0m);
     }
 
     private static decimal Sum(IEnumerable<decimal> values) => values.Aggregate(0m, (a, b) => checked(a + b));
-    private static decimal DiscountAmount(InvoiceDiscount? discount, decimal amount)
+    private static FinancialMath.ExactValue DiscountAmount(InvoiceDiscount? discount, FinancialMath.ExactValue amount, decimal quantity)
     {
-        var value = discount is null ? 0m : discount.Kind == DiscountKind.Amount ? discount.Value : FinancialMath.Multiply(amount, discount.Value) / 100m;
-        if (value > amount) throw new SalesInvoiceValidationException([new("discount", "ExceedsBase", "Rabat przekracza wartość podstawy.")]);
+        var value = discount is null ? FinancialMath.ExactValue.From(0m) : discount.Kind == DiscountKind.Amount ? FinancialMath.ExactValue.From(discount.Value)
+            : discount.Kind == DiscountKind.UnitAmount ? FinancialMath.ExactValue.From(quantity).Multiply(FinancialMath.ExactValue.From(discount.Value)) : amount.Ratio(discount.Value, 100m);
+        if (value.GreaterThan(amount)) throw new SalesInvoiceValidationException([new("discount", "ExceedsBase", "Rabat przekracza wartość podstawy.")]);
         return value;
     }
 
-    private sealed class WorkingLine(SalesInvoiceLineInput input, decimal discount, decimal net, decimal gross)
+    private sealed class WorkingLine(SalesInvoiceLineInput input, decimal discount, FinancialMath.ExactValue basis)
     {
         public SalesInvoiceLineInput Input { get; } = input;
         public decimal Discount { get; } = discount;
-        public decimal Net { get; set; } = net;
-        public decimal Gross { get; set; } = gross;
+        public FinancialMath.ExactValue Basis { get; } = basis;
         public decimal GlobalDiscount { get; set; }
         public decimal FinalNet { get; set; }
         public decimal Vat { get; set; }

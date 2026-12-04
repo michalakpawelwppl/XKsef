@@ -35,7 +35,7 @@ internal static class SalesInvoiceSnapshotValidation
         Require(c.Lines!.Select(x => x.Id).SequenceEqual(input.Lines.Select(x => x.Id)));
         // Historical sales-v3 snapshots retain the allocation contract under which they were approved.
         // Keep this version explicit when a future calculator changes AlgorithmVersion.
-        var b2 = p.CalculatorVersion == "sales-v3-4a";
+        var b2 = p.CalculatorVersion is "sales-v3-4a" or "sales-v3-4ba";
         var allocated = !b2 && input.VatMethod is 2 or 3;
         var independentSummary = b2 && input.VatMethod is 2 or 3;
         foreach (var line in c.Lines!)
