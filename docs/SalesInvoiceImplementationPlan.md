@@ -1,8 +1,10 @@
 # xKsef — plan implementacji faktur sprzedaży
 
+> **Aktualizacja wymagań 4A:** obowiązuje nadrzędna decyzja B2 opisana na końcu dokumentu: wspólna metoda VAT dokumentu, bez alokacji różnic na pozycje. 4A formalnie zaakceptowany i zamknięty 2026-12-04. Obowiązujący baseline 4778/4778; następny pakiet 4B, jeszcze nierozpoczęty. Szczegóły odbioru na końcu dokumentu.
+
 > **Stan obowiązujący — formalne zamknięcie etapu 3 i 3F, 2026-12-03.** Właściciel zaakceptował cały etap 3, kompletność wymagań §6 oraz wszystkie pakiety 3A–3F i OPT1. Baseline: **4739/4739** (.NET 4162/4162, GUS offline 13/13, React 400/400, Playwright 164/164), zero błędów i pominięć. Historyczne baseline, daty i odbiory zachowano; niezależne audytowe 64/64 nie zwiększa baseline. Szczegóły: §16 planu. Dawne zapisy o nierozpoczętym lub nieodebranym etapie 3/3F opisują historię, nie stan aktualny.
 >
-> **Następny: etap 4 — pełny kalkulator i walidacja.** Pierwsze zadanie: rozliczenie istniejącego kalkulatora i walidatorów względem wymagań etapu 4 oraz przygotowanie referencyjnych przypadków obliczeniowych, szczególnie mieszanych metod VAT i dokładnej alokacji rabatu. Zadania nie rozpoczęto.
+> **Historyczny punkt wznowienia po zamknięciu etapu 3: etap 4 — pełny kalkulator i walidacja.** Pierwsze zadanie: rozliczenie istniejącego kalkulatora i walidatorów względem wymagań etapu 4 oraz przygotowanie referencyjnych przypadków obliczeniowych, szczególnie mieszanych metod VAT i dokładnej alokacji rabatu. Zadania nie rozpoczęto.
 >
 > Odbiór kodu nie oznacza wdrożenia: migracje 3D/3E na roboczej bazie pozostają niewykonane. Otwarte, nieblokujące OPT1-AUD-R01 (Low) wymaga ponownej analizy najpóźniej przy aktualizacji EF Core lub zmianie objętych zapytań. Zaakceptowane ograniczenia C1/OPT1, R03 i obserwacja schowka WPF pozostają w mocy.
 ## Historyczne wpisy odbiorowe i kontekst planu
@@ -59,10 +61,10 @@ Każdy etap dostarcza osobno weryfikowalny rezultat i testy odpowiednie do zmian
 
 ### 4. Kalkulator faktur v2.0 i walidacja
 
-- **Zakres:** metoda VAT per pozycja niezależna od typu ceny, trzy typy rabatu pozycji, rabat globalny z remisem według kolejności, dokładna arytmetyka i zmiany typu ceny. Osobny VAT PLN od podstaw grup według §21, skale i reguły walut po weryfikacji ograniczeń. Rozdział integralności Draft i walidacji zatwierdzania/wystawiania; błędny rabat pozostaje w projekcie. Wersjonowanie algorytmu i wyników.
+- **Zakres:** jedna z czterech metod VAT wspólna dla dokumentu, niezależny typ ceny per pozycja (B2), trzy typy rabatu pozycji, rabat globalny z remisem według kolejności, dokładna arytmetyka i zmiany typu ceny. Sumacyjne podsumowania bez alokowania różnic na pozycje; kwota do zapłaty z podsumowania. Osobny VAT PLN od podstaw grup według §21, skale i reguły walut po weryfikacji ograniczeń. Rozdział integralności Draft i walidacji zatwierdzania/wystawiania; błędny rabat pozostaje w projekcie. Wersjonowanie algorytmu i wyników.
 - **Zależności:** etap 3, wcześniejsze rozstrzygnięcia obliczeniowe. Czysty kalkulator testować na jawnych danych referencyjnych i kursach wejściowych; dostawcy słowników/kursów z etapów 5/8 nie blokują jego testów.
-- **Kryteria zakończenia / testy:** przykłady referencyjne, mieszane metody, remisy i przestawianie pozycji, 100%/nadmierny rabat, granice decimal, waluty i VAT PLN, zero/null i Draft. Backend autorytatywny, bez ukrytych korekt; odczyt historii nie przelicza zatwierdzeń.
-- **Status:** następny — pełny kalkulator i walidacja, po formalnym odbiorze etapu 3; pierwsze zadanie określa §16. Prac etapu 4 nie rozpoczęto; istniejący kalkulator ma znane rozbieżności.
+- **Kryteria zakończenia / testy:** przykłady referencyjne wszystkich czterech metod dokumentu, mieszane typy cen i stawki, remisy i przestawianie pozycji, 100%/nadmierny rabat, granice decimal, waluty i VAT PLN, zero/null i Draft. Backend autorytatywny, bez ukrytych korekt; odczyt historii nie przelicza zatwierdzeń. Dopuszczalne różnice pozycji i podsumowania nie blokują zatwierdzenia (B2).
+- **Status:** rozpoczęty; 4A formalnie zaakceptowany i zamknięty 2026-12-04; baseline 4778/4778. Następny pakiet 4B, nierozpoczęty. Zatwierdzony podział: 4A kontrakty/model/Draft, 4B pełny kalkulator, 4C React i integracja. Decyzja B2 i bieżące rozliczenie w §17. Historyczny punkt wejściowy z §16 został podjęty; 4B/4C nierozpoczęte.
 - **Decyzje etapu 2:** [2.2](SalesInvoiceFunctionalSpecification.md#decyzja-2-2), [2.5](SalesInvoiceFunctionalSpecification.md#decyzja-2-5), [2.6](SalesInvoiceFunctionalSpecification.md#decyzja-2-6), [2.7](SalesInvoiceFunctionalSpecification.md#decyzja-2-7), [2.8](SalesInvoiceFunctionalSpecification.md#decyzja-2-8), [2.9](SalesInvoiceFunctionalSpecification.md#decyzja-2-9), [2.11](SalesInvoiceFunctionalSpecification.md#decyzja-2-11), [2.14](SalesInvoiceFunctionalSpecification.md#decyzja-2-14), [2.15](SalesInvoiceFunctionalSpecification.md#decyzja-2-15).
 - **Uzupełnienie odbioru i testów:** Zachować wersję algorytmu i FinancialMath; bez zgodności starego kalkulatora dla usuwanych testowych danych i bez przeliczania historii wystawionych. Testy: poprawne pozycje zachowują wyniki, nieobliczalne null i CalculationComplete=false, bez końcowej sumy. Błędny/nierozdzielalny rabat globalny zachować, pozycje oznaczyć jako przed nim; blokada zatwierdzania. Przy rzeczywistej niewykonalności dokładnej alokacji najbliższa kwota wymaga akceptacji. Wspólne JSON .NET/React, klasyfikacja ostrzeżeń, atomowy zapis wejścia/wyników; bez zaufania do wyników klienta.
 
@@ -1465,3 +1467,115 @@ Otwarte **OPT1-AUD-R01 (Low)** pozostaje nieblokującym zadaniem utrzymaniowym: 
 Podział odpowiedzialności: decyzje biznesowe i funkcjonalne podejmuje właściciel; istotne decyzje architektoniczne i bezpieczeństwa wymagają wspólnego uzgodnienia; zwykłe szczegóły implementacyjne rozstrzygamy samodzielnie w ramach zaakceptowanych wymagań. Zachowujemy niezależne audyty i formalne odbiory. Unikamy nadmiernego projektowania i nieuzasadnionych optymalizacji; prace infrastrukturalne wynikają z potwierdzonych problemów lub konkretnych wymagań.
 
 Zakres zamknięcia: wyłącznie SalesInvoiceImplementationPlan.md i XKSEF_CONTEXT.md, kontrola spójności i git diff --check. Jeden commit `Close sales invoice implementation stage 3`, zwykły push origin/master, bez force push; po publikacji kontrola zgodności HEAD, lokalnego i zdalnego master oraz czystego katalogu i stagingu. Kod, testy, konfiguracje i schemat bazy bez zmian.
+## 17. Pakiet 4A — kontrakty obliczeń, model danych i walidacja Draft
+
+### 17.1. Nadrzędne decyzje właściciela — 2026-12-03
+
+Właściciel zaakceptował podział etapu 4 na pakiety 4A–4C. **B2 zastępuje wcześniejszy wybór metody VAT per pozycja:** metoda jest wspólna dla dokumentu, cztery dotychczasowe wartości enumów pozostają bez zmian, PriceBasis pozostaje per pozycja. W metodach sumacyjnych VAT grupy wynika z sumy podstaw według stawki. Nie alokujemy różnic VAT/netto/brutto na pozycje; każda pozycja i podsumowanie zachowują własną zależność netto+VAT=brutto. Różnice sum pozycji i podsumowania są prawidłowe, nie wymagają akceptacji i nie oznaczają niekompletnych obliczeń. Kwota do zapłaty wynika z podsumowania dokumentu. Starsze zapisy o metodzie per pozycja i alokowaniu różnic są historyczne i ustępują B2.
+
+4A: kontrakty, rabat na jednostkę, reprezentacja niekompletności i wyników przed globalnym rabatem, techniczna walidacja Draft, model EF/migracja i testy. 4B: docelowy kalkulator, dokładna alokacja i jej niewykonalność, VAT PLN, pełne wyniki częściowe i konwersja typu ceny. 4C: kalkulator React, wspólne wektory i końcowa integracja/odbiór. Dopuszczalne minimalne zmiany kalkulatora w 4A służą bezpiecznej obsłudze kontraktów; niewspierane obliczenia nie mogą prowadzić do zatwierdzenia. Istniejących obliczeń nie oznaczamy nową wersją docelowego algorytmu.
+
+Draft zachowuje biznesowo błędną ilość/cenę i rabaty w technicznych zakresach; skale: ilość 6, cena/rabat jednostkowy 8, procent 4, kwota rabatu całej pozycji/globalnego 2. Błędne identyfikatory, relacje tenantowe, przekroczenie technicznego zakresu i precyzji nadal blokują zapis. Bez cichego zaokrąglania wejścia.
+
+Właściciel dopuszcza utratę obecnych danych testowych, ale preferujemy prostą migrację zachowującą dane. Nie usuwamy historii migracji. Nadal chronimy historyczne zatwierdzenia, snapshoty i wersje obliczeń. Nie wykonujemy migracji ani usuwania/odtwarzania roboczej bazy; zaległe 3D/3E również poza tym zadaniem. 4A zaimplementowano i zweryfikowano, bez formalnego odbioru.
+
+### 17.2. Rozliczenie implementacji 4A
+
+Stan wejściowy: `master`, HEAD = lokalny `origin/master` = rzeczywisty zdalny `master` = `49a8d8649c254b14c1ba8753f2e9fdae5fb45a47`, czysty katalog i pusty staging. Etap 3/3F i OPT1 formalnie zamknięte. Zaakceptowany baseline pozostaje **4739/4739** (4162 .NET, 13 GUS offline, 400 React, 164 Playwright). Nowe decyzje zapisano w specyfikacji, planie i kontekście przed implementacją.
+
+| Wymaganie 4A | Realizacja i dowód | Granica |
+|---|---|---|
+| B2: metoda dokumentu, typ ceny pozycji, stare wartości enumów | Zachowane cztery wartości 0–3; testy kontraktów, czterech metod oraz API/SQL/approve/numbering | Bez metod per pozycja |
+| Rabat na jednostkę | `UnitAmount=2`, DTO/wire/ExactDecimal i JSON EF, round-trip 8 miejsc | Sam algorytm w 4B; dodatni i zerowy UnitAmount nie są obecnie obliczane |
+| Reprezentacja częściowych wyników | Istniejące nullable wyniki pozycji/sumy, `CalculationComplete`, nowe `CalculationIssues` | Pełny algorytm zachowania wyników każdej poprawnej pozycji pozostaje w 4B |
+| Wyniki przed globalnym rabatem | `ResultsBeforeGlobalDiscount`, zachowane wartości linii i grup bazowych PLN, końcowe sumy null | Powstają tylko przy kompletnych pozostałych danych bazowych |
+| Techniczna integralność Draft | Zakresy ze znakiem i skale 6/8/4/2, odmowa nadmiernej precyzji/nieznanego enumu/obcych relacji/duplikatów | Bez cichego zaokrąglania |
+| Błędy biznesowe mogą pozostać w Draft | Niedodatnia ilość, ujemna cena/rabat, procent >100, nadmierny rabat kwotowy; zapis i ponowny odczyt | Niekompletność/błędy blokują approve i issuance; błędy zatwierdzenia HTTP 422, integralności wejścia HTTP 400 |
+| Persystencja i migracja | Dwie kolumny stanu obliczeń, usunięty biznesowy CHECK wejść, testy izolowane Up/Down i modelu | Roboczej bazy nie otwierano ani nie migrowano |
+| Bezpieczna integracja kalkulatora | Niezależne pozycje i grupy B2, sumy z grup, brak alokacji różnic; wersja `sales-v3-4a` | To rzeczywista zmiana B2, nie deklaracja algorytmu 4B |
+| Historia i gwarancje etapu 3 | Historyczny `sales-v3` czytany według starych reguł; nowy kontrakt snapshotu B2 z wersjonowaną walidacją; testy historycznych kwot i kursu | Nie przepisujemy starych wersji/wyników/snapshotów i nie przeliczamy historii |
+
+Szczegóły kontraktów i zakresów: §28.1 specyfikacji. Nie powielano pola VAT per pozycja ani danych wyników, które już mają poprawną reprezentację nullable. Nie zmieniano autoryzacji, mechanizmu tenantów, numeracji, hashy v1/v2, OperationId, transakcji, RowVersion, savepointów C1/A02, ordinali/receipts OPT1 ani poświadczeń. Kontrola kompletności walidacji wydania korzysta teraz również z rzeczywistych błędów wyniku kalkulatora. Powtórzenie istniejących scenariuszy jest częścią regresji, nie nowym audytem infrastruktury.
+
+**Jawna zależność od 4B:** każdy dodatni rabat globalny, rabat na jednostkę oraz waluta obca otrzymują stan Pending4B i nie mogą zostać zatwierdzone. Nie używamy rozbieżnych gałęzi starego algorytmu do zatwierdzania nowych danych. Przy samym problemie globalnego rabatu i poprawnej podstawie PLN zachowujemy oznaczone wyniki sprzed rabatu. Przy pozostałych nieobliczalnych danych 4A może pozostawić wszystkie wyniki null. Nie rozpoznajemy jeszcze matematycznej niewykonalności ani nie proponujemy najbliższej kwoty. Konwersja typu ceny z zachowaniem ekonomicznej wartości i kalkulator React pozostają poza 4A.
+
+### 17.3. Migracja i ochrona danych
+
+Nowa migracja `20261203202341_AddSalesInvoiceDraftCalculationState`:
+
+- Up usuwa wyłącznie `CK_SalesInvoiceLines_Inputs` (Quantity/UnitPrice >= 0), dodaje wymagane `SalesInvoices.CalculationIssues nvarchar(max)` z domyślnym `N'[]'` oraz `ResultsBeforeGlobalDiscount bit` z domyślnym false.
+- Nie zmienia typów decimal, kluczy, tenantowych FK, indeksów, ograniczeń wyników/statusów, numeracji ani tabel historii. Ujemne wejścia są dozwolone w Draft, a wyniki końcowe nadal muszą spełniać istniejące ograniczenia.
+- Down przed DDL odmawia przy ujemnej ilości/cenie (SQL 51091), następnie usuwa nowe kolumny i przywraca poprzedni CHECK. To kontrola fizycznej odwracalności schematu, nie uniwersalny rollback aplikacji: nowsze dane/wersje obliczeń nadal wymagają zgodnego kodu.
+- Test izolowany sprawdza Up/Down/Up, zachowanie zatwierdzenia i jego JSON, zachowanie `sales-v3`, domyślne wartości nowych pól, odmowę niebezpiecznego Down bez częściowego DDL oraz zgodność EF ze snapshotem. API potwierdza persystencję nowych danych i atomową odmowę zapisu po błędzie technicznym.
+
+Zachowano całą historię migracji. Robocza baza nadal ma 3C według wcześniejszego potwierdzenia operatora; migracje 3D/3E i 4A pozostają na niej **niewykonane**. Nie usuwano danych ani nie zmieniano tej bazy. Odbiór kodu i wykonanie wdrożenia są odrębne.
+
+### 17.4. Weryfikacja i rozliczenie baseline
+
+Dodano **39 unikalnych przypadków .NET**: 20 w SalesInvoice4AContractTests, 17 SQL/API/migracji oraz 2 w SalesInvoiceSnapshotTests. Istniejące przypadki w 13 plikach testów dostosowano do B2, dopuszczalnego błędnego Draft i jawnej granicy Pending4B. Nie usunięto żadnego przypadku ani nie dodano skipów. Historyczny scenariusz kursu/snapshotu nadal jest sprawdzany odrębnie, bez przeliczania. Asercje bezpieczeństwa, tenantów, atomowości i współbieżności pozostają w regresji.
+
+Przebiegi pośrednie ujawniły oczekiwania starej alokacji, biznesowego odrzucenia Draft i dostępności globalnego rabatu/VAT PLN. Dostosowano tylko odpowiednie oczekiwania i fixture obliczeń; nowe przypadki historycznych snapshotów zachowują kontrolę starego kontraktu. Początkowa próba bez uprawnień uruchamiania procesów wykazała EPERM generatora PDF oraz pusty odczyt schowka WPF; nie zmieniano tych testów ani ich asercji. W celowanych SQL wszystkie nowe przypadki przeszły przed doprecyzowaniem asercji kodu HTTP odmowy zatwierdzenia (rzeczywisty 422 zamiast oczekiwanego 400). Jeden build przerwano po braku postępu i ponowiono z wyłączoną współdzieloną kompilacją; build zakończył się poprawnie.
+
+Końcowy build całego rozwiązania: poprawny, 0 błędów, 2 istniejące NU1510. TypeScript/Vite poprawne; model EF zgodny z migracją (także asercja na izolowanej bazie). React **400/400**, GUS offline **13/13**, Playwright **164/164** (5,4 min). Końcowa ponowna pełna regresja .NET **4201/4201** (1051 Integration, 3150 pozostałych), 0 błędów/pominięć, 16,62 min. Łącznie **4778/4778**, przyrost +39 względem formalnego baseline 4739. To wynik weryfikacji 4A i kandydat na następny baseline po odbiorze; nie oznacza formalnej akceptacji pakietu. Artefakty: `%TEMP%/xksef-4a-tests/`, logi `%TEMP%/xksef-4a-*.log`. Pełna regresja korzysta z GusQuota.Sql.runsettings; dotyczy izolowanych baz i stubów, bez live KSeF/GUS i bez roboczej bazy. Kod/testy zamrożono przed tym przebiegiem; hashe SHA256 zapisano w `%TEMP%/xksef-4a-source-hashes-final.json`.
+
+Pierwsza pełna regresja: **4192/4201**, 9 niezgodności testów (16,99 min). Osiem przypadków używało bieżącego EF do zapisu na celowo starszym schemacie, bez nowych kolumn 4A; dziewiąty oczekiwał starego ostatniego ID migracji. Fixture 3C/3D/3E dostosowano do zapisu bieżącym EF na bieżącym schemacie, a następnie przejścia na historyczny schemat podlegający testowi. Guardy Down sprawdzamy na ich własnym schemacie, przed niezależnie zatwierdzanym Down późniejszej migracji. Wszystkie asercje ochrony danych, historii, RowVersion, tenantów, rezerwacji i hashy pozostały. Celowane migracje **11/11**, w tym wszystkie 9 poprawionych przypadków i migracja 4A. Nie zmieniano kodu produkcyjnego po pierwszym pełnym przebiegu. Następnie zamrożono również zmienione fixture i uruchomiono ponownie pełną regresję; końcowe hashe: `%TEMP%/xksef-4a-source-hashes-final.json`, TRX: `%TEMP%/xksef-4a-tests/regression-verified.trx`. Pierwszy nieudany TRX i log pozostają zachowane.
+
+### 17.5. Manifest pakietu i punkt wznowienia
+
+**Stan końcowy 4A — 2026-12-03:** zaimplementowany i zweryfikowany, gotowy do niezależnego audytu. Końcowy TRX potwierdza 4201/4201, zero błędów i pominięć; 1051 Integration oraz 3150 pozostałych. GUS offline 13/13, React 400/400, Playwright 164/164 — łącznie 4778/4778. +39 nowych unikalnych przypadków, 0 usuniętych. Powtórzenia i niezależne historyczne 64/64 OPT1 nie zwiększają baseline. Formalny baseline 4739 pozostaje historycznym obowiązującym punktem odniesienia do czasu odbioru 4A. Zakres C1/OPT1, wcześniejsze ograniczenia i otwarte OPT1-AUD-R01 nie zostały rozszerzone ani zmienione.
+
+Kontrola po testach: wszystkie zamrożone hashe C# zgodne; w trakcie końcowego przebiegu i po nim zmieniano tylko dokumentację. `git diff --check` bez błędów, manifest zgodny z rzeczywistymi plikami, brak usunięć i pusty staging. Gałąź master; HEAD, lokalny origin/master i odczytany rzeczywisty zdalny master zgodne z wejściowym 49a8d8649c254b14c1ba8753f2e9fdae5fb45a47. Bez commita/push. Brak nowej nierozstrzygniętej decyzji wymagającej właściciela w granicach 4A; rekomendacja audytu dotyczy wyłącznie zakresu 4A i jawnych zależności od 4B, nie pełnego kalkulatora ani gotowości produkcyjnej.
+
+Pakiet nie jest formalnie zaakceptowany. Następny krok: niezależny audyt 4A i decyzja odbiorowa właściciela. Dopiero po odbiorze i osobnym zleceniu 4B: docelowy kalkulator z dokładną alokacją rabatu, VAT PLN, pełnymi wynikami częściowymi i konwersją typu ceny. 4C: React i wspólne wektory integracyjne. **4B/4C nie rozpoczęto.** Nie ma nowej nierozstrzygniętej decyzji biznesowej lub architektonicznej w granicach 4A.
+
+Otwarte OPT1-AUD-R01 (Low), obowiązek ponownej analizy interceptora przy aktualizacji EF Core/zmianie objętych zapytań oraz ograniczenia C1/OPT1 z §16 pozostają w mocy. Nie wdrażano nowych optymalizacji, nie zmieniano roboczej bazy, nie wykonywano commita/push. Decyzje biznesowe należą do właściciela; istotne decyzje architektury/bezpieczeństwa uzgadniamy wspólnie, zwykłe szczegóły implementacyjne rozstrzygamy samodzielnie. Audyty i formalne odbiory pozostają osobne.
+
+Manifest: **28 zmodyfikowanych i 5 nowych plików**, bez usunięć; staging pusty.
+
+- M `XKsef.Domain/SalesInvoices/Calculation/InvoiceCalculationResult.cs`
+- M `XKsef.Domain/SalesInvoices/Calculation/SalesInvoiceCalculator.cs`
+- M `XKsef.Domain/SalesInvoices/SalesInvoice.cs`
+- M `XKsef.Domain/SalesInvoices/SalesInvoiceTypes.cs`
+- M `XKsef.Domain/SalesInvoices/SalesInvoiceValidator.cs`
+- M `docs/SalesInvoiceFunctionalSpecification.md`
+- M `docs/SalesInvoiceImplementationPlan.md`
+- M `docs/XKSEF_CONTEXT.md`
+- M `xKesf.Application/SalesInvoices/SalesInvoiceContractMapper.cs`
+- M `xKesf.Application/SalesInvoices/SalesInvoiceIssuanceValidator.cs`
+- M `xKesf.Application/SalesInvoices/Snapshots/SalesInvoiceSnapshotValidation.cs`
+- M `xKsef.Contracts/SalesInvoices/SalesInvoiceContracts.cs`
+- M `xKsef.Contracts/SalesInvoices/SalesInvoiceWireEnums.cs`
+- M `xKsef.Infrastructure/Migrations/AppDbContextModelSnapshot.cs`
+- M `xKsef.Infrastructure/Persistance/Configuration/SalesInvoiceConfiguration.cs`
+- M `xKsef.Tests/Application/SalesInvoiceIssuanceValidatorTests.cs`
+- M `xKsef.Tests/Application/SalesInvoiceSnapshotTests.cs`
+- M `xKsef.Tests/Domain/FourVatCalculationTests.cs`
+- M `xKsef.Tests/Domain/SalesInvoiceCalculationTests.cs`
+- M `xKsef.Tests/Domain/SalesInvoiceSettlementTests.cs`
+- M `xKsef.Tests/Infrastructure/FourVatCalculationModelTests.cs`
+- M `xKsef.Tests/Infrastructure/StoredInvoiceModelAndMigrationTests.cs`
+- M `xKsef.Tests/Integration/FourVatCalculationTests.cs`
+- M `xKsef.Tests/Integration/SalesInvoice3EMigrationTests.cs`
+- M `xKsef.Tests/Integration/SalesInvoiceApiContractAuditTests.cs`
+- M `xKsef.Tests/Integration/SalesInvoiceBusinessHistoryTests.cs`
+- M `xKsef.Tests/Integration/SalesInvoiceOperationTests.cs`
+- M `xKsef.Tests/Integration/SalesInvoiceTests.cs`
+- N `XKsef.Domain/SalesInvoices/Calculation/SalesInvoiceCalculationIssues.cs`
+- N `xKsef.Infrastructure/Migrations/20261203202341_AddSalesInvoiceDraftCalculationState.Designer.cs`
+- N `xKsef.Infrastructure/Migrations/20261203202341_AddSalesInvoiceDraftCalculationState.cs`
+- N `xKsef.Tests/Domain/SalesInvoice4AContractTests.cs`
+- N `xKsef.Tests/Integration/SalesInvoice4ATests.cs`
+
+## Formalne zamknięcie pakietu 4A — 2026-12-04
+
+Właściciel formalnie zaakceptował i zamknął 4A na podstawie raportu implementacji i pozytywnego niezależnego audytu. Ten wpis zastępuje wcześniejsze statusy oczekiwania na audyt/odbiór; wcześniejsze wyniki i decyzje pozostają historią. Decyzja B2, model i migracje pozostają bez zmian.
+
+Nowy obowiązujący baseline: **4778/4778** — .NET **4201/4201**, GUS offline **13/13**, React **400/400**, Playwright **164/164**, zero błędów i pominięć. Przyrost **39 unikalnych przypadków** względem historycznego baseline **4739**. Audyt: Critical 0, High 0, Medium 0, Low 0 nowych; brak ustaleń blokujących. Niezależnie uruchomiono 138/138 istniejących testów, wykonano 107 asercji diagnostycznych oraz 14/14 wektorów finansowych B2; potwierdzono niezmienność 1052 plików. Powtórzeń, asercji i historycznych testów audytowych nie doliczamy do baseline.
+
+Zachowano przejściowy sales-v3-4a i historyczną interpretację sales-v3 bez przeliczania snapshotów. Pending4B dla rabatu jednostkowego, dodatniego globalnego i waluty obcej blokuje zatwierdzanie niewspieranych obliczeń. Zachowano ograniczenie Down migracji 20261203202341_AddSalesInvoiceDraftCalculationState (ujemna ilość/cena: SQL 51091); rollback schematu nie jest uniwersalnym rollbackiem aplikacji. Audyt obejmował kod, diff, dokumentację, artefakty i izolowane LocalDB; nie był pełnym audytem podatkowym/FA(3), testem live KSeF/GUS ani benchmarkiem produkcyjnym. OPT1-AUD-R01 pozostaje otwarte, nieblokujące Low, z obowiązkiem analizy najpóźniej przy aktualizacji EF Core lub zmianie objętych zapytań. Gwarancje i ograniczenia etapu 3/C1/OPT1 pozostają bez zmian.
+
+**Odbiór kodu nie oznacza wdrożenia.** Migracje 3D/3E oraz 4A nadal nie zostały wykonane na roboczej bazie. Nie wykonywano na niej żadnych operacji.
+
+**Dokładny punkt wznowienia: pakiet 4B — algorytmy kalkulatora i przypadki referencyjne.** Zakres: pełna B2 przy jednej metodzie VAT dokumentu i niezależnym PriceBasis pozycji; trzy rodzaje rabatów pozycyjnych; rabaty globalne, dokładna alokacja i rozpoznawanie matematycznej niewykonalności, remisy według kolejności pozycji; pełne wyniki częściowe i obsługa błędnego rabatu globalnego; docelowy VAT PLN, precyzja i zaokrąglenia; konwersja typu ceny z zachowaniem wartości ekonomicznej; docelowe wersjonowanie oraz niezależnie wyprowadzone przypadki referencyjne i wspólne wektory JSON. Obowiązuje aktualna specyfikacja i B2, bez powrotu do metody VAT per pozycja. Projektowania ani implementacji 4B/4C nie rozpoczęto.
+
+Zamknięcie obejmuje tylko aktualizację trzech istniejących dokumentów odbiorowych po audycie. Implementacja, testy, konfiguracje i migracje nie są dodatkowo zmieniane; regresji nie powtarzano. Manifest zaakceptowanego pakietu: 28 M / 5 N, 33 pliki. Commit: `Implement sales invoice calculation contracts and draft validation`; zwykły push origin/master, bez force push.

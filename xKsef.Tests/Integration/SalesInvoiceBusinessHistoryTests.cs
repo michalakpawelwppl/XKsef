@@ -105,9 +105,10 @@ public sealed class SalesInvoiceBusinessHistoryTests(SqlServerTestDatabase datab
     public async Task RollbackWithBusinessEvidenceIsRejectedBeforeDroppingTables()
     {
         await using var own = await SqlServerTestDatabase.CreateEmptyAsync(); await using var db = own.CreateContext();
-        // Exercise the 3C guard on its own schema; later migrations have independently committed Down steps.
+        // Seed with current EF, then exercise the 3C guard on its own schema.
+        await db.Database.MigrateAsync(); var invoice = await CreateAsync(db);
         await db.GetService<IMigrator>().MigrateAsync("20261129194904_AddSalesInvoiceBusinessHistory");
-        var invoice = await CreateAsync(db); var applied = (await db.Database.GetAppliedMigrationsAsync()).ToArray();
+        var applied = (await db.Database.GetAppliedMigrationsAsync()).ToArray();
         var error = await Assert.ThrowsAsync<SqlException>(() => db.GetService<IMigrator>().MigrateAsync("20261128162009_AddSalesInvoiceSettlement"));
         Assert.Equal(51033, error.Number); Assert.Equal(applied, await db.Database.GetAppliedMigrationsAsync());
         Assert.True(await db.SalesInvoices.AnyAsync(x => x.Id == invoice.Id)); Assert.True(await db.Set<SalesInvoiceBusinessEvent>().AnyAsync(x => x.InvoiceId == invoice.Id));

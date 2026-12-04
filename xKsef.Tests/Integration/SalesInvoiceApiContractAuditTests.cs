@@ -79,6 +79,9 @@ public sealed partial class BrowserAuthenticationTests
         StringEnum(Property("SalesInvoiceDto", "documentStatus"), "Draft", "Approved", "Issued", "Cancelled");
         StringEnum(Property("SalesInvoiceDto", "ksefStatus"), "NotRequired", "Pending", "Processing", "Accepted", "Rejected", "ActionRequired");
         StringEnum(Property("SalesInvoiceDraftDto", "vatMethod"), "PerLineNet", "PerLineGross", "ByNetTotals", "ByGrossTotals");
+        StringEnum(Property("DiscountDto", "kind"), "Percent", "Amount", "UnitAmount");
+        Assert.True(schemas.GetProperty("SalesInvoiceDto").GetProperty("properties").TryGetProperty("resultsBeforeGlobalDiscount", out _));
+        Assert.True(schemas.GetProperty("SalesInvoiceDto").GetProperty("properties").TryGetProperty("calculationIssues", out _));
         var money = Property("SalesInvoiceLineDto", "unitPrice"); Assert.True(money.TryGetProperty("type", out var moneyType), money.GetRawText()); Assert.True(moneyType.ValueKind == JsonValueKind.String ? moneyType.GetString() == "string" : moneyType.EnumerateArray().Any(x => x.GetString() == "string"));
         var paths = root.GetProperty("paths");
         foreach (var (path, method) in new[] { ("/api/sales-invoices", "post"), ("/api/sales-invoices/{id}/save-and-approve", "post"), ("/api/sales-invoices/{id}/history", "get"), ("/api/sales-invoices/{id}/status", "get"), ("/api/sales-invoices/{id}/operations/{operation}", "get"), ("/api/tenants/{tenantId}/users/{userId}/permissions/{permission}", "put") })

@@ -68,7 +68,7 @@ public sealed class FourVatCalculationModelTests
                 Assert.Null(invoice.Lines[0].VatAmountOrigin); Assert.Null(invoice.Lines[0].VatAmount); Assert.Equal(123m, invoice.Lines[0].UnitPrice);
                 invoice.UpdateDraft(invoice.ToDraft(), "recalculator", now.AddMinutes(1), new());
                 await repository.SaveAsync(invoice, invoice.RowVersion, default);
-                Assert.Equal("sales-v3", invoice.CalculationVersion); Assert.True(invoice.CalculationComplete);
+                Assert.Equal(InvoiceCalculationResult.AlgorithmVersion, invoice.CalculationVersion); Assert.True(invoice.CalculationComplete);
                 Assert.Equal(100m, invoice.NetAmount); Assert.Equal(23m, invoice.VatAmount); Assert.Equal(123m, invoice.GrossAmount);
                 Assert.Equal(PriceBasis.Gross, invoice.Lines[0].PriceBasis); Assert.Equal(expected[i], (int)invoice.VatMethod);
             }

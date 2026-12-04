@@ -33,11 +33,16 @@ internal static class SalesInvoiceSnapshotValidation
         Require(input.Lines.Select(x => x.Ordinal).SequenceEqual(Enumerable.Range(1, input.Lines.Count).Select(x => (int?)x)));
         Require(input.Participants!.Select(x => x.Ordinal).SequenceEqual(Enumerable.Range(1, input.Participants.Count).Select(x => (int?)x)));
         Require(c.Lines!.Select(x => x.Id).SequenceEqual(input.Lines.Select(x => x.Id)));
-        var allocated = input.VatMethod is 2 or 3;
+        // Historical sales-v3 snapshots retain the allocation contract under which they were approved.
+        // Keep this version explicit when a future calculator changes AlgorithmVersion.
+        var b2 = p.CalculatorVersion == "sales-v3-4a";
+        var allocated = !b2 && input.VatMethod is 2 or 3;
+        var independentSummary = b2 && input.VatMethod is 2 or 3;
         foreach (var line in c.Lines!)
         {
             Require(line.Net is not null && line.Vat is not null && line.Gross is not null && line.VatPln is not null && line.GlobalDiscountAllocation is not null && line.VatRoundingAdjustment is not null && line.VatBaseRoundingAdjustment is not null && line.LineDiscount is { Value: >= 0 });
             Require(line.VatAmountOrigin == (allocated ? 1 : 0));
+            if (b2) Require(line.VatRoundingAdjustment!.Value.Value == 0 && line.VatBaseRoundingAdjustment!.Value.Value == 0);
             Require(line.Net!.Value.Value + line.Vat!.Value.Value == line.Gross!.Value.Value && line.Net.Value.Value >= 0 && line.Vat.Value.Value >= 0);
         }
         foreach (var group in c.TaxSummaries!)
@@ -47,15 +52,15 @@ internal static class SalesInvoiceSnapshotValidation
                 && group.CalculationDetails.Basis == (input.VatMethod is 0 or 2 ? 0 : 1) && group.CalculationDetails.TaxBase is not null && group.CalculationDetails.Rate is not null);
             Require(group.CalculationDetails.TaxBase!.Value.Value == (input.VatMethod is 0 or 2 ? group.Net!.Value.Value : group.Gross!.Value.Value));
             var ids = input.Lines.Where(x => x.TaxCode == group.TaxCode).Select(x => x.Id).ToHashSet();
-            Require(ids.Count > 0 && group.Net!.Value.Value == c.Lines.Where(x => ids.Contains(x.Id)).Sum(x => x.Net!.Value.Value)
+            Require(ids.Count > 0 && group.Gross!.Value.Value == group.Net!.Value.Value + group.Vat!.Value.Value);
+            if (!independentSummary) Require(group.Net!.Value.Value == c.Lines.Where(x => ids.Contains(x.Id)).Sum(x => x.Net!.Value.Value)
                 && group.Vat!.Value.Value == c.Lines.Where(x => ids.Contains(x.Id)).Sum(x => x.Vat!.Value.Value)
-                && group.Gross!.Value.Value == group.Net.Value.Value + group.Vat.Value.Value
                 && group.VatPln!.Value.Value == c.Lines.Where(x => ids.Contains(x.Id)).Sum(x => x.VatPln!.Value.Value));
         }
         Require(c.TaxSummaries.Select(x => x.TaxCode).Distinct().Count() == c.TaxSummaries.Count
             && c.TaxSummaries.Select(x => x.TaxCode).Order().SequenceEqual(input.Lines.Select(x => x.TaxCode).Distinct().Order()));
-        Require(c.Totals.Net!.Value.Value == c.Lines.Sum(x => x.Net!.Value.Value) && c.Totals.Vat!.Value.Value == c.Lines.Sum(x => x.Vat!.Value.Value)
-            && c.Totals.Gross!.Value.Value == c.Lines.Sum(x => x.Gross!.Value.Value) && c.Totals.VatPln!.Value.Value == c.Lines.Sum(x => x.VatPln!.Value.Value)
+        Require(c.Totals.Net!.Value.Value == c.TaxSummaries.Sum(x => x.Net!.Value.Value) && c.Totals.Vat!.Value.Value == c.TaxSummaries.Sum(x => x.Vat!.Value.Value)
+            && c.Totals.Gross!.Value.Value == c.TaxSummaries.Sum(x => x.Gross!.Value.Value) && c.Totals.VatPln!.Value.Value == c.TaxSummaries.Sum(x => x.VatPln!.Value.Value)
             && c.Totals.GlobalDiscountAmount!.Value.Value == c.Lines.Sum(x => x.GlobalDiscountAllocation!.Value.Value));
         var qualifications = input.Fa3!.Qualifications!;
         // Explicit business requirements: adding an optional property must not silently make it mandatory on read.

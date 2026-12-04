@@ -22,7 +22,7 @@ public sealed class SalesInvoiceSnapshotTests
         var invoice = SalesInvoice.Create(Guid.NewGuid(), new()
         {
             NumberSeriesId = Guid.NewGuid(), PlannedIssueDate = new(2026, 11, 28), IssuePlace = "Warszawa", SaleDateMode = SaleDateMode.Period,
-            SalePeriod = new(new(2026, 11, 1), new(2026, 11, 28)), Currency = "EUR", VatMethod = method, PdfLanguage = PdfPresentationLanguage.PlEn,
+            SalePeriod = new(new(2026, 11, 1), new(2026, 11, 28)), Currency = "PLN", VatMethod = method, PdfLanguage = PdfPresentationLanguage.PlEn,
             Seller = new() { Name = "Sprzedawca", Identifier = "8567346215", Address = new("PL", "Adres"), SellerStatus = SellerInformationStatus.Restructuring }, Buyer = party,
             Participants = [new() { Id = Guid.NewGuid(), Role = InvoiceParticipantRole.AdditionalBuyer, SharePercent = 40.123456m, Party = party with { Name = "Uczestnik" } }],
             Fa3 = new() { WarehouseDocumentNumbers = ["WZ/2", "WZ/1"], Qualifications = SalesInvoiceSnapshotTestData.ConfirmedQualifications(),
@@ -32,9 +32,7 @@ public sealed class SalesInvoiceSnapshotTests
                 ProductCode = "KOD", Gtin = "12345", Pkwiu = "01", Cn = "02", Gtu = "GTU_01", Pkob = "1110", ExciseAmount = 2.50m,
                 Annex15 = new() { Value = QualificationValue.No, Source = QualificationSource.UserConfirmed } },
                 new() { Id = b, Description = "Druga pozycja", Unit = "szt.", Quantity = 1, UnitPrice = .008m }],
-            ExchangeRates = [new() { Id = Guid.NewGuid(), FromCurrency = "EUR", Rate = 4.123456789012m, QuotedUnits = 1, Source = ExchangeRateSource.Manual,
-                SourceReference = "Tabela", RateDate = new(2026, 11, 27), ReferenceDate = new(2026, 11, 28), SelectionRule = "Ręczny" }],
-            GlobalDiscount = new(DiscountKind.Percent, 2), GlobalDiscountBasis = PriceBasis.Gross, Notes = "Żółć & <opis>",
+            GlobalDiscountBasis = PriceBasis.Gross, Notes = "Żółć & <opis>",
             Details = details ?? new() { PaymentMethod = 6, PaymentTerms = [new(new(2026, 12, 15))], BankAccounts = [new("12345678901234567890123456", "ABCDEFGH", "Bank", "Opis")], AdditionalDescriptions = [new("Klucz", "Wartość", a)] }
         }, "creator", Now, new());
         typeof(SalesInvoice).GetProperty(nameof(SalesInvoice.RowVersion))!.SetValue(invoice, new byte[8]);
@@ -49,16 +47,55 @@ public sealed class SalesInvoiceSnapshotTests
         return Assert.Single(invoice.Approvals);
     }
 
+    [Fact]
+    public void HistoricalForeignCurrencySnapshotKeepsItsFrozenRateAndVatWithoutRunning4B()
+    {
+        var row = Approve(Create(VatCalculationMethod.PerLineNet)); var json = JsonNode.Parse(row.SnapshotJson)!;
+        // Frozen sales-v3 vector: VAT EUR 4.74 * 4.123456789012 = PLN 19.55.
+        json["CalculatorVersion"] = "sales-v3"; json["Input"]!["Currency"] = "EUR";
+        json["Input"]!["ExchangeRates"] = JsonNode.Parse("[{\"Id\":\"00000000-0000-0000-0000-000000000001\",\"FromCurrency\":\"EUR\",\"ToCurrency\":\"PLN\",\"Rate\":\"4.123456789012\",\"QuotedUnits\":\"1\",\"Source\":0,\"RateDate\":\"2026-11-27\"}]");
+        json["Input"]!["GlobalDiscount"] = JsonNode.Parse("{\"Kind\":0,\"Value\":\"0\"}");
+        var calculations = json["Calculations"]!;
+        Assert.Equal("4.74", calculations["Totals"]!["Vat"]!.GetValue<string>());
+        calculations["Totals"]!["VatPln"] = "19.55";
+        calculations["TaxSummaries"]![0]!["VatPln"] = "19.55";
+        calculations["Lines"]![0]!["VatPln"] = "19.55"; calculations["Lines"]![1]!["VatPln"] = "0";
+        var frozen = json.ToJsonString(); typeof(SalesInvoiceApproval).GetProperty(nameof(SalesInvoiceApproval.SnapshotJson))!.SetValue(row, frozen);
+        var document = Reader.Read(row);
+        Assert.Equal("sales-v3", document.CalculatorVersion); Assert.Equal(4.123456789012m, Assert.Single(document.Input!.ExchangeRates!).Rate!.Value.Value);
+        Assert.Equal(19.55m, document.Calculations!.Totals!.VatPln!.Value.Value); Assert.Equal(0m, document.Input.GlobalDiscount!.Value!.Value.Value);
+        Assert.Equal(frozen, row.SnapshotJson);
+    }
+
+    [Fact]
+    public void HistoricalAggregateSnapshotRetainsItsAllocationInvariantWhileB2HasIndependentLines()
+    {
+        var draft = Create().ToDraft() with { Lines = Enumerable.Range(1, 3).Select(i => new SalesInvoiceLineInput { Id = Guid.Parse($"00000000-0000-0000-0000-{i:D12}"), Quantity = 1, UnitPrice = .03m, Description = "Towar", Unit = "szt." }).ToArray() };
+        var invoice = SalesInvoice.Create(Guid.NewGuid(), draft, "creator", Now, new());
+        typeof(SalesInvoice).GetProperty(nameof(SalesInvoice.RowVersion))!.SetValue(invoice, new byte[8]);
+        var row = Approve(invoice); var json = JsonNode.Parse(row.SnapshotJson)!;
+        Assert.Equal(.02m, Reader.Read(row).Calculations!.Totals!.Vat!.Value.Value);
+        json["CalculatorVersion"] = "sales-v3";
+        foreach (var line in json["Calculations"]!["Lines"]!.AsArray()) line!["VatAmountOrigin"] = 1;
+        var last = json["Calculations"]!["Lines"]![2]!;
+        last["Vat"] = "0"; last["VatPln"] = "0"; last["Gross"] = "0.03"; last["VatRoundingAdjustment"] = "-0.01";
+        typeof(SalesInvoiceApproval).GetProperty(nameof(SalesInvoiceApproval.SnapshotJson))!.SetValue(row, json.ToJsonString());
+        var old = Reader.Read(row); Assert.All(old.Calculations!.Lines!, x => Assert.Equal(1, x.VatAmountOrigin));
+        last["Vat"] = "0.01"; last["Gross"] = "0.04";
+        typeof(SalesInvoiceApproval).GetProperty(nameof(SalesInvoiceApproval.SnapshotJson))!.SetValue(row, json.ToJsonString());
+        Assert.Throws<SalesInvoiceApprovalSnapshotException>(() => Reader.Read(row));
+    }
+
     [Theory]
     [InlineData(VatCalculationMethod.PerLineNet)]
     [InlineData(VatCalculationMethod.PerLineGross)]
     [InlineData(VatCalculationMethod.ByNetTotals)]
     [InlineData(VatCalculationMethod.ByGrossTotals)]
-    public void FullSnapshotRoundTripPreservesCurrentModelOrderPrecisionAuditAndSalesV3(VatCalculationMethod method)
+    public void FullSnapshotRoundTripPreservesCurrentModelOrderPrecisionAuditAndB2Version(VatCalculationMethod method)
     {
         var invoice = Create(method); Assert.True(new SalesInvoiceIssuanceValidator(new()).Validate(invoice).IsReadyForIssuance);
         var approval = Approve(invoice); var before = JsonSerializer.Serialize(approval); var doc = Reader.Read(approval);
-        Assert.Equal(2, doc.ModelVersion); Assert.Equal("sales-v3", doc.CalculatorVersion);
+        Assert.Equal(2, doc.ModelVersion); Assert.Equal(InvoiceCalculationResult.AlgorithmVersion, doc.CalculatorVersion);
         Assert.Equal("issuance-v2", doc.RulesVersion); Assert.Equal("fa3-model-v1", doc.ProjectionVersion);
         Assert.Equal(invoice.ToDraft().Lines.Select(x => x.Id), doc.Input!.Lines!.Select(x => x.Id!.Value));
         Assert.Equal(new int?[] { 1, 2 }, doc.Input.Lines!.Select(x => x.Ordinal));
@@ -69,7 +106,7 @@ public sealed class SalesInvoiceSnapshotTests
         Assert.Equal("KEY", doc.Input.Buyer!.BuyerLinkKey); Assert.Equal("KL-1", doc.Input.Buyer.CustomerNumber);
         Assert.Equal(40.123456m, Assert.Single(doc.Input.Participants!).SharePercent!.Value.Value);
         Assert.Equal("Przedstawiciel", doc.Input.Fa3.AuthorizedParty!.Party!.Name); Assert.Equal(new[] { "WZ/2", "WZ/1" }, doc.Input.Fa3.WarehouseDocumentNumbers);
-        Assert.Equal(new DateOnly(2026, 11, 1), doc.Input.SalePeriod!.From); Assert.Equal(4.123456789012m, Assert.Single(doc.Input.ExchangeRates!).Rate!.Value.Value);
+        Assert.Equal(new DateOnly(2026, 11, 1), doc.Input.SalePeriod!.From); Assert.Empty(doc.Input.ExchangeRates!);
         Assert.Equal("Klucz", Assert.Single(doc.Input.Details!.AdditionalDescriptions!).Key);
         Assert.Equal(invoice.NetAmount, doc.Calculations!.Totals!.Net!.Value.Value); Assert.Equal(invoice.VatAmount, doc.Calculations.Totals.Vat!.Value.Value);
         foreach (var line in invoice.Lines)
@@ -82,7 +119,7 @@ public sealed class SalesInvoiceSnapshotTests
         Assert.All(doc.Calculations.TaxSummaries!, x => Assert.Equal((int)method, x.CalculationDetails!.Method));
         Assert.True(ApprovedSalesInvoiceComparison.Matches(invoice, doc)); Assert.Equal(before, JsonSerializer.Serialize(approval));
         var projectedVat = doc.Disclosure!.Fields!.Single(x => x.Path == "Lines[1].Vat");
-        Assert.Equal(method is VatCalculationMethod.ByNetTotals or VatCalculationMethod.ByGrossTotals ? DisclosureState.NotDisclosed : DisclosureState.Present, projectedVat.State);
+        Assert.Equal(DisclosureState.Present, projectedVat.State);
         var projected = JsonSerializer.Serialize(doc.Disclosure.Fields);
         Assert.DoesNotContain("\"SourceContractorId\":", projected);
         Assert.DoesNotContain("\"LineId\":", projected);

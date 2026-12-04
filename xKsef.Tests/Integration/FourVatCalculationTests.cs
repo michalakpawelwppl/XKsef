@@ -25,7 +25,7 @@ public sealed partial class BrowserAuthenticationTests
             Lines = Enumerable.Range(0, 3).Select(_ => new SalesInvoiceLineDto { Description = "Towar", Unit = "szt.", UnitPrice = new(.03m), Quantity = new(1), PriceBasis = 0 }).ToArray() };
         var created = await CreateSalesAsync(browser, tenant, source);
         Assert.Equal(decimal.Parse(expectedVat, System.Globalization.CultureInfo.InvariantCulture), created.Totals.Vat!.Value.Value);
-        Assert.Equal("sales-v3", created.CalculationVersion);
+        Assert.Equal(InvoiceCalculationResult.AlgorithmVersion, created.CalculationVersion);
         using var recalc = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{created.Id}/recalculate", new RecalculateSalesInvoiceRequest(created.Version), tenantId: tenant);
         Assert.True(recalc.IsSuccessStatusCode, await recalc.Content.ReadAsStringAsync());
         var recalculated = (await ReadSalesDocumentAsync(recalc.Content))!;
@@ -33,7 +33,7 @@ public sealed partial class BrowserAuthenticationTests
         using var get = await browser.SendAsync(HttpMethod.Get, $"/api/sales-invoices/{created.Id}", tenantId: tenant);
         var saved = (await ReadSalesDocumentAsync(get.Content))!;
         Assert.Equal((int)method, saved.Draft.VatMethod); Assert.Equal(recalculated.Version, saved.Version);
-        Assert.All(saved.LineResults, x => Assert.Equal(method is VatCalculationMethod.ByNetTotals or VatCalculationMethod.ByGrossTotals ? (int)VatAmountOrigin.TaxGroupAllocation : (int)VatAmountOrigin.PerLineCalculation, x.VatAmountOrigin));
+        Assert.All(saved.LineResults, x => Assert.Equal((int)VatAmountOrigin.PerLineCalculation, x.VatAmountOrigin));
         Assert.Equal((int)method, Assert.Single(saved.TaxSummaries).CalculationDetails!.Method);
         using var approval = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{created.Id}/approve", new ApproveSalesInvoiceRequest(saved.Version, saved.Revision), tenantId: tenant);
         Assert.True(approval.IsSuccessStatusCode, await approval.Content.ReadAsStringAsync());
@@ -43,7 +43,7 @@ public sealed partial class BrowserAuthenticationTests
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             var row = await db.Set<SalesInvoiceApproval>().AsNoTracking().SingleAsync(x => x.TenantId == tenant && x.SalesInvoiceId == created.Id);
             var snapshot = scope.ServiceProvider.GetRequiredService<ISalesInvoiceApprovalSnapshotReader>().Read(row);
-            Assert.Equal("sales-v3", snapshot.CalculatorVersion); Assert.Equal((int)method, snapshot.Input!.VatMethod);
+            Assert.Equal(InvoiceCalculationResult.AlgorithmVersion, snapshot.CalculatorVersion); Assert.Equal((int)method, snapshot.Input!.VatMethod);
             Assert.Equal(saved.Totals.Vat!.Value.Value, snapshot.Calculations!.Totals!.Vat!.Value.Value);
             using var json = JsonDocument.Parse(row.SnapshotJson);
             Assert.True(json.RootElement.GetProperty("Input").TryGetProperty("Fa3", out _));
@@ -74,7 +74,7 @@ public sealed partial class BrowserAuthenticationTests
     [Theory]
     [InlineData(VatCalculationMethod.ByNetTotals, PriceBasis.Net, "0.008", "0.02", "0.00", "0.02")]
     [InlineData(VatCalculationMethod.ByGrossTotals, PriceBasis.Gross, "0.009", "0.02", "0.01", "0.03")]
-    public async Task RoundedGroupBaseAndAllocatedAmountsSurviveRecalculationAndRead(VatCalculationMethod method, PriceBasis basis, string thirdPrice, string net, string vat, string gross)
+    public async Task IndependentGroupAndLineAmountsSurviveRecalculationAndRead(VatCalculationMethod method, PriceBasis basis, string thirdPrice, string net, string vat, string gross)
     {
         await using var f = await Fixture.CreateAsync(); var tenant = await f.CreateTenantAsync(); var browser = f.Browser();
         using var login = await browser.LoginAsync(); await browser.CsrfAsync();
@@ -93,9 +93,9 @@ public sealed partial class BrowserAuthenticationTests
         Assert.Equal(created.Totals, saved.Totals); Assert.Equal(created.LineResults, saved.LineResults); Assert.Equal(created.TaxSummaries, saved.TaxSummaries);
         var summary = Assert.Single(saved.TaxSummaries);
         Assert.Equal((basis == PriceBasis.Net ? saved.Totals.Net : saved.Totals.Gross)!.Value.Value, summary.CalculationDetails!.TaxBase.Value);
-        Assert.Equal(saved.Totals.Net.Value.Value, saved.LineResults.Sum(x => x.Net!.Value.Value));
-        Assert.Equal(saved.Totals.Vat.Value.Value, saved.LineResults.Sum(x => x.Vat!.Value.Value));
-        Assert.Equal(saved.Totals.Gross.Value.Value, saved.LineResults.Sum(x => x.Gross!.Value.Value));
+        Assert.Equal(saved.Totals.Net, summary.Net); Assert.Equal(saved.Totals.Vat, summary.Vat); Assert.Equal(saved.Totals.Gross, summary.Gross);
+        Assert.Equal(.03m, saved.LineResults.Sum(x => basis == PriceBasis.Net ? x.Net!.Value.Value : x.Gross!.Value.Value));
+        Assert.All(saved.LineResults, x => { Assert.Equal(x.Net!.Value.Value + x.Vat!.Value.Value, x.Gross!.Value.Value); Assert.Equal(0m, x.VatRoundingAdjustment.Value); });
         Assert.Equal(prices, saved.Draft.Lines.Select(x => x.UnitPrice!.Value.Value)); Assert.Equal(0, saved.DocumentStatus);
         Assert.Null(saved.Approval); Assert.Null(saved.InvoiceNumber); Assert.Null(saved.KsefNumber);
     }

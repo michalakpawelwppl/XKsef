@@ -1,8 +1,10 @@
 # xKsef — specyfikacja funkcjonalna faktur sprzedaży
 
+> **Aktualizacja wymagań 4A:** obowiązuje nadrzędna decyzja B2 opisana na końcu dokumentu: wspólna metoda VAT dokumentu, bez alokacji różnic na pozycje. 4A formalnie zaakceptowany i zamknięty 2026-12-04. Obowiązujący baseline 4778/4778; następny pakiet 4B, jeszcze nierozpoczęty. Szczegóły odbioru na końcu dokumentu.
+
 Wersja 2.2 — 2026-11-29. Zakres: uzgodnienia funkcjonalne; przed implementacją wymagana weryfikacja FA(3), prawa i istniejącego kodu. Pierwszy obsługiwany typ: faktura podstawowa. Korekty, zaliczki i rozliczenia stanowią dalsze rozszerzenia.
 
-Wersja 2.2 zachowuje wcześniejsze wymagania i 24 decyzje etapu 2 (§26), dodając 71 zaakceptowanych decyzji etapu 3 (§27, podetapy 3.1–3.9). Nowe decyzje mają pierwszeństwo w zmienionych kwestiach, następnie decyzje etapu 2, a w pozostałym zakresie §20–24 przed starszymi zapisami. Projektowanie techniczne etapu 3 zakończono; to model docelowy, nie implementacja. Pakiet 3A przygotowuje dokumentację do akceptacji i commita; 3B–3F nie rozpoczęto. Otwarte bramki prawne i techniczne pozostają w mocy.
+Wersja 2.2 zachowuje wcześniejsze wymagania i 24 decyzje etapu 2 (§26), dodając 71 zaakceptowanych decyzji etapu 3 (§27, podetapy 3.1–3.9). Nowe decyzje mają pierwszeństwo w zmienionych kwestiach, następnie decyzje etapu 2, a w pozostałym zakresie §20–24 przed starszymi zapisami. **Historyczna nota wydania 2.2:** projektowanie techniczne etapu 3 zakończono; to model docelowy, nie implementacja. Pakiet 3A przygotowuje dokumentację do akceptacji i commita; 3B–3F nie rozpoczęto. Aktualnie etap 3/3F i OPT1 są formalnie zamknięte, a 4A jest realizowany według nadrzędnego addendum §28. Otwarte bramki prawne i techniczne pozostają w mocy.
 
 ## 1. Formularz
 - Osobna strona React, stały nagłówek, menu i dolny pasek operacji; przewijana treść.
@@ -19,19 +21,19 @@ Wersja 2.2 zachowuje wcześniejsze wymagania i 24 decyzje etapu 2 (§26), dodaj�
 
 ## 3. Kartoteka produktów i usług
 - Wdrożyć przed tabelą pozycji. Izolacja tenantów, aktywacja/dezaktywacja, bez fizycznego usuwania. Bez magazynu.
-- Nazwa, typ towar/usługa, opcjonalny indeks, jednostka, domyślna stawka i metoda VAT, kody klasyfikacyjne, opis, aktywność.
+- Nazwa, typ towar/usługa, opcjonalny indeks, jednostka, domyślna stawka VAT, kody klasyfikacyjne, opis, aktywność. Historycznie przewidywana metoda VAT produktu nie wybiera metody dla pozycji; po B2 metoda jest wspólna dla dokumentu.
 - Opcjonalna cena domyślna osobno dla każdej waluty (maksymalnie jedna na walutę), netto lub brutto. Brak automatycznej konwersji.
 - Autouzupełnianie po nazwie, indeksie, GTIN; dialog wielokrotnego wyboru. Dopuszczalne pozycje ręczne spoza kartoteki. Snapshot danych produktu.
 - Powtórzony ProductId: wybór zwiększenia ilości istniejącej pozycji, dodania nowej lub anulowania; przy wielu pasujących pozycjach wybór konkretnej. Zwiększenie ilości zachowuje parametry istniejącej pozycji.
 
 ## 4. Pozycje i obliczenia
-- AG Grid Community: edycja bezpośrednia i dialog szczegółów. Kolumny: Lp., nazwa, jednostka, ilość, cena, typ ceny, metoda VAT, stawka VAT, rabat, netto, VAT, brutto, warunkowa data sprzedaży, szczegóły.
+- AG Grid Community: edycja bezpośrednia i dialog szczegółów. Kolumny: Lp., nazwa, jednostka, ilość, cena, typ ceny, stawka VAT, rabat, netto, VAT, brutto, warunkowa data sprzedaży, szczegóły. Metoda VAT jest wspólna dla dokumentu (B2).
 - Szczegóły: opcjonalny indeks, GTIN, PKWiU, CN, PKOB, GTU i procedury; zakres zgodny z FA(3) do weryfikacji.
-- Typ wprowadzanej ceny netto/brutto i metoda liczenia VAT od netto/brutto niezależne dla każdej pozycji. Sumowanie wyników pozycji, bez globalnej metody VAT.
+- Typ wprowadzanej ceny netto/brutto jest niezależny dla każdej pozycji. Jedna metoda VAT dokumentu: od netto/brutto pozycji albo od sum netto/brutto według stawek. B2 zastępuje wcześniejszy wybór metody per pozycja.
 - Rabat pozycji: procent, kwota na jednostkę albo kwota całej pozycji; jeden typ naraz, domyślnie 0%, procent 0–100, przed VAT.
 - Rabat globalny procentowy lub kwotowy netto/brutto, rozdzielany proporcjonalnie po rabatach indywidualnych; zachować oba rodzaje rabatu. Rozdział metodą największych reszt, remis według kolejności pozycji; mapowanie FA(3) do weryfikacji.
 - Precyzja proponowana: ilość 6, cena jednostkowa 8, procent 4, rabat jednostkowy 8, kwoty 2, kurs wewnętrzny o wysokiej precyzji, limit eksportu do weryfikacji. Wyświetlanie dynamiczne, cena co najmniej 2 miejsca; wejście przecinek/kropka, polski format. Zweryfikować limity schematu, bazy i walut. Backend decimal i autorytatywne obliczenia, frontend arytmetyka dziesiętna bez błędów binarnych; bez przedwczesnych zaokrągleń.
-- Domyślne parametry pozycji: jawny wybór > kartoteka > użytkownik w tenancie > tenant > aplikacja. Typ ceny, metoda i stawka VAT, jednostka, ilość, typ rabatu.
+- Domyślne parametry pozycji: jawny wybór > kartoteka > użytkownik w tenancie > tenant > aplikacja. Typ ceny, stawka VAT, jednostka, ilość, typ rabatu. Metoda VAT nie jest parametrem pozycji (B2 zastępuje wcześniejszy zapis).
 - Początkowo jeden pusty wiersz, fokus nazwy; dodanie przyciskiem lub Tab na ostatniej edytowalnej komórce ostatniej kompletnej pozycji. Duplikowanie z nowym GUID i niezależnie wyznaczoną kolejnością, automatyczne Lp.; trwałe identyfikatory zgodnie z 2.17. Projekty mogą być niekompletne.
 - Konfigurowalne szerokości, kolejność, widoczność i przypięcie kolumn, reset; bez sortowania i filtrowania pozycji. Obowiązkowo widoczne Lp., nazwa, ilość, cena, stawka VAT i szczegóły. Ustawienia per użytkownik–tenant, wspólny mechanizm dla innych tabel.
 
@@ -50,7 +52,7 @@ Wersja 2.2 zachowuje wcześniejsze wymagania i 24 decyzje etapu 2 (§26), dodaj�
 
 ## 7. Podsumowanie
 - Pełne pod tabelą oraz skrócone netto/VAT/brutto na stałym dolnym pasku.
-- Grupowanie według występujących stawek VAT, sumowanie pozycji po rabatach, bez ponownego liczenia VAT od sum. Tylko do odczytu.
+- Grupowanie według występujących stawek VAT; metody pozycyjne sumują wyniki pozycji, metody sumacyjne obliczają VAT od sum odpowiednich podstaw według stawek. Podsumowanie jest podstawą kwoty do zapłaty. Dopuszczalne różnice VAT/netto/brutto względem sum pozycji nie są alokowane ani traktowane jako błąd lub niekompletność (B2). Tylko do odczytu.
 
 ## 8. Sekcje dodatkowe
 - Adnotacje podatkowe: automatyczne sugestie, domyślne ustawienia tenanta, ręczna edycja, blokada oczywistych sprzeczności i ostrzeżenia przy niepewności.
@@ -129,8 +131,8 @@ Wersja 2.2 zachowuje wcześniejsze wymagania i 24 decyzje etapu 2 (§26), dodaj�
 
 ## 20. Doprecyzowanie obliczeń i kartotek
 - Przy zatwierdzaniu/wystawianiu ilość > 0, cena >= 0, wartości pozycji nieujemne; 100% rabatu dopuszczalne, zerowa faktura ostrzeżenie. Draft może zachować niepoprawne dane biznesowe, w tym ilość i rabat, o ile mieszczą się w zakresach technicznych i spełniają integralność/bezpieczeństwo (2.5). Niepoprawny rabat blokuje zatwierdzenie i wystawienie, nie zapis projektu.
-- Ilość do 6, cena do 8, procent do 4 miejsc; obliczenia bez wczesnego zaokrąglania. Po rabatach zaokrąglić podstawę pozycji (netto lub brutto według metody), VAT, wyprowadzić pozostałą kwotę; dla PLN 2 miejsca, MidpointRounding.AwayFromZero. Sumować pozycje. Precyzja walut według ISO 4217 z ograniczeniami FA(3); nie zaokrąglać po cichu przy eksporcie.
-- Rabat globalny rozdzielić po indywidualnych, proporcjonalnie w wybranej podstawie netto/brutto, metodą największych reszt; suma ma odpowiadać rabatowi docelowemu. Zachować metodę VAT każdej pozycji. Dokładna wykonalność przy mieszanych metodach wymaga analizy i testów. Przy rzeczywistej niemożliwości proponować najbliższą osiągalną kwotę wyłącznie do świadomej akceptacji; do tego czasu brak końcowych sum, blokada zatwierdzania/wystawiania i możliwość zapisu Draft z oznaczonymi wynikami przed rabatem globalnym (2.6–2.7). Nie zmieniać rabatu automatycznie; różnica grosza nie usprawiedliwia błędu algorytmu.
+- Ilość do 6, cena do 8, procent do 4 miejsc; obliczenia bez wczesnego zaokrąglania. Po rabatach zaokrąglić podstawę pozycji (netto lub brutto według metody), VAT, wyprowadzić pozostałą kwotę; dla PLN 2 miejsca, MidpointRounding.AwayFromZero. Metody pozycyjne sumują pozycje; sumacyjne zaokrąglają zsumowaną podstawę grupy i wyliczają jej VAT, bez korekt pozycji (B2). Precyzja walut według ISO 4217 z ograniczeniami FA(3); nie zaokrąglać po cichu przy eksporcie.
+- Rabat globalny rozdzielić po indywidualnych, proporcjonalnie w wybranej podstawie netto/brutto, metodą największych reszt; suma ma odpowiadać rabatowi docelowemu. Zachować wspólną metodę VAT dokumentu oraz niezależny typ ceny pozycji (B2). Dokładna wykonalność przy mieszanych typach cen i stawkach wymaga analizy i testów. Przy rzeczywistej niemożliwości proponować najbliższą osiągalną kwotę wyłącznie do świadomej akceptacji; do tego czasu brak końcowych sum, blokada zatwierdzania/wystawiania i możliwość zapisu Draft z oznaczonymi wynikami przed rabatem globalnym (2.6–2.7). Nie zmieniać rabatu automatycznie; różnica grosza nie usprawiedliwia błędu algorytmu.
 - Zmiana stawki zachowuje cenę wpisaną, jej typ, metodę VAT i parametry rabatu. Zmiana typu ceny przelicza cenę w celu zachowania wartości ekonomicznej; zmiana metody VAT zachowuje dane wejściowe i dopuszcza różnice groszowe. Rewalidować płatności, nie zmieniać wpłat.
 - Centralny słownik stawek VAT z kodem FA(3), wartością, opisem, okresem obowiązywania; tenant wybiera dostępne stawki, kolejność system/tenant/użytkownik, reset. Bez własnych stawek. Snapshot. Dokładne kody i okresy do sprawdzenia.
 - Centralny słownik podstaw zwolnienia plus tekst własny; domyślne tenant/produkt, pierwszeństwo jawnego wyboru, wiele podstaw, snapshot, wymagalność według prawa.
@@ -321,7 +323,7 @@ Zatwierdzenie i wystawienie wymagają odpowiedniej walidacji biznesowej, z uwzgl
 - Do czasu akceptacji blokujemy zatwierdzenie i wystawienie.
 - Nie zmieniamy automatycznie wartości rabatu.
 - Różnica jednego grosza nie może być usprawiedliwieniem niedoskonałości algorytmu.
-- Przygotujemy testy przypadków granicznych, w tym mieszanych stawek i metod obliczania VAT.
+- Przygotujemy testy przypadków granicznych, w tym mieszanych stawek i typów ceny dla każdej z czterech wspólnych metod VAT (B2; wcześniejszy wybór metody per pozycja zastąpiony).
 
 <a id="decyzja-2-8"></a>
 
@@ -1838,3 +1840,41 @@ Po każdym pakiecie:
 Jeżeli zależności istniejącego kodu wymagają niewielkiego przesunięcia prac między pakietami, przedstaw propozycję i uzasadnienie przed wprowadzeniem zmian.
 
 Nie oznaczaj pakietów implementacyjnych jako zakończonych bez wykonania i odbioru prac.
+
+## 28. Decyzje etapu 4A — 2026-12-03 (nadrzędne)
+
+Właściciel zaakceptował podział etapu 4 na pakiety 4A–4C. **B2 zastępuje wcześniejszy wybór metody VAT per pozycja:** metoda jest wspólna dla dokumentu, cztery dotychczasowe wartości enumów pozostają bez zmian, PriceBasis pozostaje per pozycja. W metodach sumacyjnych VAT grupy wynika z sumy podstaw według stawki. Nie alokujemy różnic VAT/netto/brutto na pozycje; każda pozycja i podsumowanie zachowują własną zależność netto+VAT=brutto. Różnice sum pozycji i podsumowania są prawidłowe, nie wymagają akceptacji i nie oznaczają niekompletnych obliczeń. Kwota do zapłaty wynika z podsumowania dokumentu. Starsze zapisy o metodzie per pozycja i alokowaniu różnic są historyczne i ustępują B2.
+
+4A: kontrakty, rabat na jednostkę, reprezentacja niekompletności i wyników przed globalnym rabatem, techniczna walidacja Draft, model EF/migracja i testy. 4B: docelowy kalkulator, dokładna alokacja i jej niewykonalność, VAT PLN, pełne wyniki częściowe i konwersja typu ceny. 4C: kalkulator React, wspólne wektory i końcowa integracja/odbiór. Dopuszczalne minimalne zmiany kalkulatora w 4A służą bezpiecznej obsłudze kontraktów; niewspierane obliczenia nie mogą prowadzić do zatwierdzenia. Istniejących obliczeń nie oznaczamy nową wersją docelowego algorytmu.
+
+Draft zachowuje biznesowo błędną ilość/cenę i rabaty w technicznych zakresach; skale: ilość 6, cena/rabat jednostkowy 8, procent 4, kwota rabatu całej pozycji/globalnego 2. Błędne identyfikatory, relacje tenantowe, przekroczenie technicznego zakresu i precyzji nadal blokują zapis. Bez cichego zaokrąglania wejścia.
+
+Właściciel dopuszcza utratę obecnych danych testowych, ale preferujemy prostą migrację zachowującą dane. Nie usuwamy historii migracji. Nadal chronimy historyczne zatwierdzenia, snapshoty i wersje obliczeń. Nie wykonujemy migracji ani usuwania/odtwarzania roboczej bazy; zaległe 3D/3E również poza tym zadaniem. 4A zaimplementowano i zweryfikowano, bez formalnego odbioru.
+
+### 28.1. Kontrakty 4A i granice bieżącej implementacji
+
+Metoda VAT pozostaje polem dokumentu: `PerLineNet=0`, `PerLineGross=1`, `ByNetTotals=2`, `ByGrossTotals=3`. `PriceBasis` pozostaje polem pozycji. Rabaty: `Percent=0`, `Amount=1` (cała pozycja), `UnitAmount=2` (jednostka). Ostatni rodzaj jest dopuszczalny tylko dla pozycji, nie dla rabatu globalnego. Transport wartości finansowych nadal wykorzystuje ExactDecimal; nie wprowadzamy liczb zmiennoprzecinkowych.
+
+Techniczne zakresy Draft zachowują dotychczasowe moduły wartości i dopuszczają oba znaki: ilość do ±9999999999999999.999999 (6 miejsc), cena i rabat jednostkowy do ±99999999999999.99999999 (8 miejsc). Procent (4 miejsca) i rabat kwotowy całej pozycji/globalny (2 miejsca) mają moduł nie większy niż 9999999999999999.99. Nie jest to zakres biznesowo poprawnych rabatów. Nieprawidłowa precyzja, przekroczenie zakresu, nieznany enum, zduplikowany identyfikator lub obca relacja nadal blokują zapis. Nie ma cichego zaokrąglania wejścia.
+
+Ilość niedodatnia, cena ujemna, procent spoza 0–100 lub kwota rabatu przekraczająca podstawę pozostają zapisane w Draft wraz z informacją o niekompletności/błędzie. `CalculationIssues` zawiera ścieżkę, kod i opis przyczyny. Istniejące nullable wyniki pozycji oraz sumy dokumentu reprezentują brak wyniku; rzeczywiste zero pozostaje zerem. Nie obliczamy pełnego zestawu częściowych wyników poprawnych pozycji w 4A — to zależność od 4B, nie deklaracja zakończenia §2.5 całego etapu 4.
+
+`ResultsBeforeGlobalDiscount=true` oznacza zachowane wyniki pozycji i grup **przed** rabatem globalnym, z `CalculationComplete=false` i końcowymi netto/VAT/brutto/VAT PLN równymi null. W 4A powstają one, gdy pozostałe dane umożliwiają kompletne obliczenie bazowe PLN. Przy innych błędach lub brakach wyniki mogą pozostać null; pełna obsługa częściowa należy do 4B. Wartość żądanego rabatu jest zachowana bez korekty.
+
+Minimalna integracja B2 rzeczywiście zmienia obliczenia grup, niezależnych pozycji i kwoty dokumentu. Nowe obliczenia mają wersję `sales-v3-4a`; nie oznacza ona wykonania algorytmu 4B. Nie przepisujemy wersji ani wyników istniejących rekordów. Odczyt historycznych snapshotów `sales-v3` zachowuje ich reguły alokacji, bez ponownego obliczania; odczyt nowej wersji dopuszcza niezależne wyniki grup sumacyjnych, zachowując tożsamości arytmetyczne i zgodność sum dokumentu z grupami.
+
+**Przejściowa granica 4A:** rabat na jednostkę, każdy dodatni rabat globalny oraz VAT PLN dla waluty obcej otrzymują jawne kody `UnitDiscountPending4B`, `GlobalDiscountPending4B`, `VatPlnPending4B`. Draft można zapisać; zatwierdzenie i wystawienie są zablokowane. Nie uruchamiamy starej alokacji ani starego przeliczenia zagranicznego VAT jako wyniku zgodnego z nowymi regułami. Dopuszczalne różnice wynikające wyłącznie z B2 nie powodują takiej blokady. Dokładna alokacja i jej niewykonalność, docelowy VAT PLN, pełne wyniki częściowe, konwersja typu ceny i React pozostają odpowiednio w 4B/4C.
+
+## Formalne zamknięcie pakietu 4A — 2026-12-04
+
+Właściciel formalnie zaakceptował i zamknął 4A na podstawie raportu implementacji i pozytywnego niezależnego audytu. Ten wpis zastępuje wcześniejsze statusy oczekiwania na audyt/odbiór; wcześniejsze wyniki i decyzje pozostają historią. Decyzja B2, model i migracje pozostają bez zmian.
+
+Nowy obowiązujący baseline: **4778/4778** — .NET **4201/4201**, GUS offline **13/13**, React **400/400**, Playwright **164/164**, zero błędów i pominięć. Przyrost **39 unikalnych przypadków** względem historycznego baseline **4739**. Audyt: Critical 0, High 0, Medium 0, Low 0 nowych; brak ustaleń blokujących. Niezależnie uruchomiono 138/138 istniejących testów, wykonano 107 asercji diagnostycznych oraz 14/14 wektorów finansowych B2; potwierdzono niezmienność 1052 plików. Powtórzeń, asercji i historycznych testów audytowych nie doliczamy do baseline.
+
+Zachowano przejściowy sales-v3-4a i historyczną interpretację sales-v3 bez przeliczania snapshotów. Pending4B dla rabatu jednostkowego, dodatniego globalnego i waluty obcej blokuje zatwierdzanie niewspieranych obliczeń. Zachowano ograniczenie Down migracji 20261203202341_AddSalesInvoiceDraftCalculationState (ujemna ilość/cena: SQL 51091); rollback schematu nie jest uniwersalnym rollbackiem aplikacji. Audyt obejmował kod, diff, dokumentację, artefakty i izolowane LocalDB; nie był pełnym audytem podatkowym/FA(3), testem live KSeF/GUS ani benchmarkiem produkcyjnym. OPT1-AUD-R01 pozostaje otwarte, nieblokujące Low, z obowiązkiem analizy najpóźniej przy aktualizacji EF Core lub zmianie objętych zapytań. Gwarancje i ograniczenia etapu 3/C1/OPT1 pozostają bez zmian.
+
+**Odbiór kodu nie oznacza wdrożenia.** Migracje 3D/3E oraz 4A nadal nie zostały wykonane na roboczej bazie. Nie wykonywano na niej żadnych operacji.
+
+**Dokładny punkt wznowienia: pakiet 4B — algorytmy kalkulatora i przypadki referencyjne.** Zakres: pełna B2 przy jednej metodzie VAT dokumentu i niezależnym PriceBasis pozycji; trzy rodzaje rabatów pozycyjnych; rabaty globalne, dokładna alokacja i rozpoznawanie matematycznej niewykonalności, remisy według kolejności pozycji; pełne wyniki częściowe i obsługa błędnego rabatu globalnego; docelowy VAT PLN, precyzja i zaokrąglenia; konwersja typu ceny z zachowaniem wartości ekonomicznej; docelowe wersjonowanie oraz niezależnie wyprowadzone przypadki referencyjne i wspólne wektory JSON. Obowiązuje aktualna specyfikacja i B2, bez powrotu do metody VAT per pozycja. Projektowania ani implementacji 4B/4C nie rozpoczęto.
+
+Zamknięcie obejmuje tylko aktualizację trzech istniejących dokumentów odbiorowych po audycie. Implementacja, testy, konfiguracje i migracje nie są dodatkowo zmieniane; regresji nie powtarzano. Manifest zaakceptowanego pakietu: 28 M / 5 N, 33 pliki. Commit: `Implement sales invoice calculation contracts and draft validation`; zwykły push origin/master, bez force push.

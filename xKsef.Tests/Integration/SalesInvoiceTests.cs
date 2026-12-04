@@ -171,7 +171,7 @@ public sealed partial class BrowserAuthenticationTests
     [InlineData("{\"lines\":[{\"unitPrice\":\"10000000000000.123456789012345\"}]}")]
     [InlineData("{\"details\":null}")]
     [InlineData("{\"details\":{\"paymentTerms\":[null]}}")]
-    [InlineData("{\"globalDiscount\":{\"kind\":0,\"value\":\"101\"}}")]
+    [InlineData("{\"globalDiscount\":{\"kind\":0,\"value\":\"1.00001\"}}")]
     [InlineData("{\"status\":3}")]
     [InlineData("{\"tenantId\":\"00000000-0000-0000-0000-000000000001\"}")]
     public async Task SalesInvoiceInvalidRequestsAreRejectedWithoutWriting(string json)
@@ -272,7 +272,7 @@ public sealed partial class BrowserAuthenticationTests
         Assert.Contains(migrations.Keys, x => x.EndsWith("SimplifySalesInvoiceApprovalSnapshots", StringComparison.Ordinal));
         Assert.Contains(migrations.Keys, x => x.EndsWith("AddSalesInvoiceSettlement", StringComparison.Ordinal));
         Assert.Contains(migrations.Keys, x => x.EndsWith("AlignSalesInvoiceState", StringComparison.Ordinal));
-        Assert.Contains("AddSalesInvoicePermissionsAndCommands", migrations.Last().Key);
+        Assert.Contains("AddSalesInvoiceDraftCalculationState", migrations.Last().Key);
         Assert.Contains(migrations, x => x.Key.Contains("AddSalesInvoiceOperations", StringComparison.Ordinal));
         Assert.Contains(migrations, x => x.Key.Contains("AddSalesInvoiceBusinessHistory", StringComparison.Ordinal));
         await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(() => db.Database.ExecuteSqlInterpolatedAsync($"UPDATE SalesInvoiceLines SET TenantId={otherTenant} WHERE SalesInvoiceId={created.Id} AND TenantId={tenant}"));

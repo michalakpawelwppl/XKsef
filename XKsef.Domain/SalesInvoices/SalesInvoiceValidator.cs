@@ -14,12 +14,12 @@ public static class SalesInvoiceValidator
         SalesInvoiceFa3Validator.Validate(draft, issues);
         void Check(bool condition, string path, string message) { if (!condition) issues.Add(new(path, "Invalid", message)); }
         void Text(string? value, int length, string path) => Check(value?.Length <= length || value is null, path, $"Maksymalna długość: {length}.");
-        void Number(decimal? value, int scale, decimal max, string path) => Check(value is null || value >= 0 && value <= max && FinancialMath.HasScale(value.Value, scale), path, $"Wymagana nieujemna liczba w zakresie do {max}, skala do {scale}.");
+        void Number(decimal? value, int scale, decimal max, string path, bool signed = false) => Check(value is null || value >= (signed ? -max : 0) && value <= max && FinancialMath.HasScale(value.Value, scale), path, $"Wymagana liczba w zakresie {(signed ? -max : 0)}..{max}, skala do {scale}.");
         void Discount(InvoiceDiscount? value, string path)
         {
             if (value is null) return;
             Check(Enum.IsDefined(value.Kind), path, "Nieprawidłowy rodzaj rabatu.");
-            Number(value.Value, value.Kind == DiscountKind.Percent ? 6 : 8, value.Kind == DiscountKind.Percent ? 100m : 99999999999999.99999999m, path);
+            Number(value.Value, value.Kind == DiscountKind.Percent ? 4 : value.Kind == DiscountKind.UnitAmount ? 8 : 2, value.Kind == DiscountKind.UnitAmount ? 99999999999999.99999999m : FinancialMath.MaxAmount, path, true);
         }
         Check(draft.Kind == SalesInvoiceKind.Vat, "kind", "Etap 1 obsługuje wyłącznie zwykłe faktury VAT.");
         Check(Enum.IsDefined(draft.VatMethod), "vatMethod", "Nieprawidłowa metoda VAT.");
@@ -28,7 +28,7 @@ public static class SalesInvoiceValidator
         Check(draft.Currency is not null && CurrencyCodes.Contains(draft.Currency.Trim().ToUpperInvariant()), "currency", "Nieobsługiwany kod waluty FA(3).");
         Text(draft.Notes, 4000, "notes");
         Discount(draft.GlobalDiscount, "globalDiscount");
-        if (draft.GlobalDiscount?.Kind == DiscountKind.Amount) Number(draft.GlobalDiscount.Value, 2, FinancialMath.MaxAmount, "globalDiscount");
+        Check(draft.GlobalDiscount?.Kind != DiscountKind.UnitAmount, "globalDiscount", "Rabat na jednostkę dotyczy wyłącznie pozycji.");
         foreach (var date in new[] { draft.PlannedIssueDate, draft.SaleDate }) Check(date is null || date >= new DateOnly(2016, 7, 1) && date <= new DateOnly(2050, 1, 1), "date", "Data jest poza zakresem FA(3).");
         Check(draft.Lines is not null && draft.Lines.Count <= 10000, "lines", "Nieprawidłowa kolekcja pozycji (maks. 10000).");
         var ids = new HashSet<Guid>();
@@ -39,8 +39,8 @@ public static class SalesInvoiceValidator
             Check(line.Id != Guid.Empty && ids.Add(line.Id), path, "Identyfikatory pozycji muszą być niepuste i unikalne.");
             Check(Enum.IsDefined(line.PriceBasis), path + ".priceBasis", "Nieprawidłowa podstawa ceny.");
             Check(line.TaxCode is not null && SalesInvoiceCalculator.TaxRates.ContainsKey(line.TaxCode), path + ".taxCode", "Nieobsługiwana kwalifikacja VAT.");
-            Number(line.Quantity, 6, 9999999999999999.999999m, path + ".quantity");
-            Number(line.UnitPrice, 8, 99999999999999.99999999m, path + ".unitPrice");
+            Number(line.Quantity, 6, 9999999999999999.999999m, path + ".quantity", true);
+            Number(line.UnitPrice, 8, 99999999999999.99999999m, path + ".unitPrice", true);
             Discount(line.Discount, path + ".discount");
             Text(line.Description, 512, path + ".description"); Text(line.Unit, 256, path + ".unit");
             Text(line.ProductCode, 50, path + ".productCode"); Text(line.Gtin, 20, path + ".gtin"); Text(line.Pkwiu, 50, path + ".pkwiu"); Text(line.Cn, 50, path + ".cn");

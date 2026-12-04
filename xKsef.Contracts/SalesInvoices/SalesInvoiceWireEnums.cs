@@ -20,7 +20,7 @@ public abstract class SalesInvoiceWireEnumConverter(params (int Code, string Nam
     }
 }
 
-public sealed class DiscountKindWireConverter() : SalesInvoiceWireEnumConverter((0, "Percent"), (1, "Amount"));
+public sealed class DiscountKindWireConverter() : SalesInvoiceWireEnumConverter((0, "Percent"), (1, "Amount"), (2, "UnitAmount"));
 
 public sealed class TaxIdentifierKindWireConverter() : SalesInvoiceWireEnumConverter((0, "Nip"), (1, "EuVat"), (2, "Other"), (3, "None"), (4, "InternalId"));
 

@@ -244,7 +244,8 @@ public sealed class SalesInvoiceOperationMigrationTests
     [InlineData(3)]
     public async Task OperationsMigrationPreservesLegacyReservationAndRefusesToGuessItsMissingHash(int state)
     {
-        await using var database = await SqlServerTestDatabase.CreateEmptyAsync(); await using var db = database.CreateContext(); await db.GetService<IMigrator>().MigrateAsync("20261129194904_AddSalesInvoiceBusinessHistory");
+        // Seed with the current EF model, then prepare the historical schema for the migration under test.
+        await using var database = await SqlServerTestDatabase.CreateEmptyAsync(); await using var db = database.CreateContext(); await db.Database.MigrateAsync();
         var now = DateTimeOffset.UtcNow; var tenant = new xKsef.Domain.Tenants.Tenant { Name = "Legacy reservation", TaxEntity = new() { Name = "Legacy", Nip = Guid.NewGuid().ToString("N")[..10] } }; db.Add(tenant); await db.SaveChangesAsync();
         var series = xKsef.Domain.InvoiceNumberSeries.InvoiceNumberSeries.Create(tenant.Id, new("Legacy", "L", "{prefix}/{number}/{year}", 1, xKsef.Domain.InvoiceNumberSeries.NumberSeriesResetMode.Yearly), "actor", now); db.Add(series); await db.SaveChangesAsync();
         var invoice = SalesInvoice.Create(tenant.Id, new() { NumberSeriesId = series.Id, PlannedIssueDate = new(2026, 11, 30), Lines = [new() { Id = Guid.NewGuid(), Description = "Legacy", Quantity = 1, UnitPrice = 10 }] }, "actor", now, new()); db.Add(invoice); await db.SaveChangesAsync();
@@ -262,6 +263,7 @@ public sealed class SalesInvoiceOperationMigrationTests
         }
         await db.SaveChangesAsync(); var reservationVersion = reservation.RowVersion.ToArray(); var invoiceVersion = invoice.RowVersion.ToArray();
         var historyCount = await db.Set<SalesInvoiceBusinessEvent>().CountAsync();
+        await db.GetService<IMigrator>().MigrateAsync("20261129194904_AddSalesInvoiceBusinessHistory");
         await db.Database.MigrateAsync(); db.ChangeTracker.Clear();
         Assert.Empty(await db.Set<SalesInvoiceOperation>().ToArrayAsync()); Assert.Equal(8, await db.Set<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberCounter>().Where(x => x.TenantId == tenant.Id).Select(x => x.NextValue).SingleAsync());
         var executor = new SalesInvoiceOperationExecutor(db, new SalesInvoiceRepository(db), TimeProvider.System);
@@ -275,9 +277,10 @@ public sealed class SalesInvoiceOperationMigrationTests
     public async Task OperationsMigrationPreservesPreviousDataAndCanRollbackOnlyAnEmptyRegistry()
     {
         await using var database = await SqlServerTestDatabase.CreateEmptyAsync(); await using var db = database.CreateContext();
-        var migrator = db.GetService<IMigrator>(); await migrator.MigrateAsync("20261129194904_AddSalesInvoiceBusinessHistory");
+        var migrator = db.GetService<IMigrator>(); await migrator.MigrateAsync();
         var tenant = new xKsef.Domain.Tenants.Tenant { Name = "Migration", TaxEntity = new() { Name = "Migration", Nip = Guid.NewGuid().ToString("N")[..10] } }; db.Tenants.Add(tenant); await db.SaveChangesAsync();
         var invoice = SalesInvoice.Create(tenant.Id, new(), "actor", DateTimeOffset.UtcNow, new()); db.Add(invoice); await db.SaveChangesAsync(); var version = invoice.RowVersion.ToArray();
+        await migrator.MigrateAsync("20261129194904_AddSalesInvoiceBusinessHistory");
         await db.Database.MigrateAsync(); Assert.False(db.Database.HasPendingModelChanges()); Assert.Empty(await db.Set<SalesInvoiceOperation>().ToArrayAsync());
         Assert.Equal(version, await db.SalesInvoices.Where(x => x.Id == invoice.Id).Select(x => x.RowVersion).SingleAsync());
         await migrator.MigrateAsync("20261129194904_AddSalesInvoiceBusinessHistory");

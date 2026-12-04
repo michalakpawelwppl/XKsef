@@ -3,7 +3,7 @@ namespace xKsef.Domain.SalesInvoices;
 public enum SalesInvoiceKind { Vat = 0, Advance = 1, Final = 2, Correction = 3, AdvanceCorrection = 4, FinalCorrection = 5, Simplified = 6 }
 public enum VatCalculationMethod { PerLineNet = 0, PerLineGross = 1, ByNetTotals = 2, ByGrossTotals = 3 }
 public enum PriceBasis { Net = 0, Gross = 1 }
-public enum DiscountKind { Percent = 0, Amount = 1 }
+public enum DiscountKind { Percent = 0, Amount = 1, UnitAmount = 2 }
 public enum PdfPresentationLanguage { Pl = 0, En = 1, PlEn = 2 }
 public enum PartyRole { Seller = 0, Buyer = 1 }
 public enum TaxIdentifierKind { Nip = 0, EuVat = 1, Other = 2, None = 3, InternalId = 4 }

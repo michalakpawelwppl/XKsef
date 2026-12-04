@@ -13,8 +13,18 @@ public sealed class SalesInvoiceCalculator
     {
         SalesInvoiceValidator.Validate(input);
         var draft = input.Normalize();
-        try { return CalculateCore(draft); }
-        catch (OverflowException) { throw new SalesInvoiceValidationException([new("lines", "ArithmeticRange", "Dane przekraczają bezpieczną precyzję lub zakres obliczeń decimal.")]); }
+        var issues = SalesInvoiceCalculationIssues.Find(draft);
+        try
+        {
+            if (issues.Count == 0) return CalculateCore(draft);
+            if (issues.All(x => x.Path == "globalDiscount"))
+            {
+                var before = CalculateCore(draft with { GlobalDiscount = null });
+                if (before.IsComplete) return before with { IsComplete = false, MissingData = issues, Net = null, Vat = null, Gross = null, VatPln = null, ResultsBeforeGlobalDiscount = true };
+            }
+            return new(false, issues.Concat(GetMissingData(draft)).ToArray(), [], [], null, null, null, null, 0m);
+        }
+        catch (OverflowException) { return new(false, [new("lines", "ArithmeticRange", "Wynik przekracza zakres obliczeń.")], [], [], null, null, null, null, 0m); }
     }
 
     public static IReadOnlyList<InvoiceValidationIssue> GetMissingData(SalesInvoiceDraft draft)
@@ -121,33 +131,29 @@ public sealed class SalesInvoiceCalculator
                 // Sum at full precision, then round the group's base BEFORE applying the VAT formula.
                 calculationBase = FinancialMath.RoundAmount(Sum(bases.Values));
                 legalVat = FinancialMath.RoundRatio(calculationBase, rate, denominator);
-                var allocatedBases = FinancialMath.AllocateRounding(calculationBase, bases);
-                // Allocate against monetary bases whose sum equals calculationBase, keeping group VAT authoritative.
-                var allocatedVat = FinancialMath.AllocateRatio(legalVat, allocatedBases, rate, denominator);
+                // B2: line values are independent. The group has its own rounded base and VAT.
                 foreach (var line in group)
                 {
-                    var id = line.Input.Id;
-                    line.Vat = allocatedVat[id];
-                    line.FinalNet = netBasis ? allocatedBases[id] : allocatedBases[id] - line.Vat;
-                    line.FinalGross = netBasis ? allocatedBases[id] + line.Vat : allocatedBases[id];
-                    line.Adjustment = line.Vat - FinancialMath.RoundRatio(FinancialMath.RoundAmount(bases[id]), rate, denominator);
-                    line.BaseAdjustment = allocatedBases[id] - FinancialMath.RoundAmount(bases[id]);
+                    var moneyBase = FinancialMath.RoundAmount(bases[line.Input.Id]);
+                    line.Vat = FinancialMath.RoundRatio(moneyBase, rate, denominator);
+                    line.FinalNet = netBasis ? moneyBase : moneyBase - line.Vat;
+                    line.FinalGross = netBasis ? moneyBase + line.Vat : moneyBase;
                 }
             }
-            if (group.Any(x => x.FinalNet < 0 || x.FinalGross < 0) || Sum(group.Select(x => x.Vat)) != legalVat) throw new OverflowException("Niespójna alokacja kwot.");
+            if (group.Any(x => x.FinalNet < 0 || x.FinalGross < 0)) throw new OverflowException("Niespójne kwoty pozycji.");
             var exchange = draft.ExchangeRates.SingleOrDefault();
             var vatPln = draft.Currency == "PLN" ? legalVat : FinancialMath.RoundRatio(legalVat, exchange!.Rate, exchange.QuotedUnits);
             var plnBases = group.ToDictionary(x => x.Input.Id, x => x.Vat);
             var plnAllocation = draft.Currency == "PLN" ? plnBases : FinancialMath.AllocateRatio(vatPln, plnBases, exchange!.Rate, exchange.QuotedUnits);
             foreach (var line in group) line.VatPln = plnAllocation[line.Input.Id];
-            summaries.Add(new(group.Key, Sum(group.Select(x => x.FinalNet)), legalVat, Sum(group.Select(x => x.FinalGross)), vatPln,
+            summaries.Add(new(group.Key, aggregate ? (netBasis ? calculationBase : calculationBase - legalVat) : Sum(group.Select(x => x.FinalNet)), legalVat, aggregate ? (netBasis ? calculationBase + legalVat : calculationBase) : Sum(group.Select(x => x.FinalGross)), vatPln,
                 new(1, draft.VatMethod, netBasis ? PriceBasis.Net : PriceBasis.Gross, calculationBase, rate)));
         }
 
         var lines = work.Select(x => new CalculatedInvoiceLine(x.Input.Id, x.Discount, x.GlobalDiscount, draft.GlobalDiscountBasis,
             x.FinalNet, x.Vat, x.FinalGross, x.VatPln, x.Adjustment,
-            aggregate ? VatAmountOrigin.TaxGroupAllocation : VatAmountOrigin.PerLineCalculation, x.BaseAdjustment)).ToArray();
-        var net = Sum(lines.Select(x => x.Net)); var vat = Sum(lines.Select(x => x.Vat)); var gross = Sum(lines.Select(x => x.Gross)); var pln = Sum(lines.Select(x => x.VatPln));
+            VatAmountOrigin.PerLineCalculation, x.BaseAdjustment)).ToArray();
+        var net = Sum(summaries.Select(x => x.Net)); var vat = Sum(summaries.Select(x => x.Vat)); var gross = Sum(summaries.Select(x => x.Gross)); var pln = Sum(summaries.Select(x => x.VatPln));
         if (new[] { net, vat, gross, pln }.Concat(lines.SelectMany(x => new[] { x.Net, x.Vat, x.Gross, x.VatPln })).Any(x => x > FinancialMath.MaxAmount)) throw new OverflowException();
         return new(true, [], lines, summaries, net, vat, gross, pln, globalAmount);
     }

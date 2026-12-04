@@ -133,7 +133,7 @@ public sealed class SalesInvoiceIssuanceValidatorTests
         var missing = Validator.Validate(Invoice(draft));
         Assert.False(missing.IsReadyForIssuance); Assert.Contains(missing.Errors, x => x.Path == "exchangeRates");
         var ready = Validator.Validate(Invoice(draft with { ExchangeRates = [new() { Id = Guid.NewGuid(), Rate = 4.25m, RateDate = IssueDate }] }));
-        Assert.True(ready.IsReadyForIssuance);
+        Assert.False(ready.IsReadyForIssuance); Assert.Contains(ready.Errors, x => x.Code == "VatPlnPending4B");
     }
 
     [Theory]
@@ -222,7 +222,7 @@ public sealed class SalesInvoiceIssuanceValidatorTests
     }
 
     [Fact]
-    public void CurrencyMixedRatesAndDiscountsKeepConsistentPersistedSummaries()
+    public void CurrencyMixedRatesAndDiscountsCannotBeIssuedUntil4BSupportsThem()
     {
         var draft = CompleteDraft();
         var invoice = Invoice(draft with
@@ -231,6 +231,8 @@ public sealed class SalesInvoiceIssuanceValidatorTests
             ExchangeRates = [new() { Id = Guid.NewGuid(), FromCurrency = "JPY", Rate = 2.65m, QuotedUnits = 100m, RateDate = IssueDate }],
             Lines = [draft.Lines[0], draft.Lines[0] with { Id = Guid.NewGuid(), PriceBasis = PriceBasis.Gross, TaxCode = "8" }]
         });
-        Assert.True(Validator.Validate(invoice).IsReadyForIssuance);
+        var result = Validator.Validate(invoice);
+        Assert.False(result.IsReadyForIssuance); Assert.False(invoice.CalculationComplete);
+        Assert.Contains(result.Errors, x => x.Code == "VatPlnPending4B");
     }
 }

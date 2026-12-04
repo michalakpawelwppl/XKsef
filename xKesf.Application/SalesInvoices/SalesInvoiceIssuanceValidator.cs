@@ -36,7 +36,7 @@ public sealed class SalesInvoiceIssuanceValidator(SalesInvoiceCalculator calcula
         InvoiceCalculationResult? expected = null;
         try { expected = calculator.Calculate(draft); }
         catch (SalesInvoiceValidationException exception) { errors.AddRange(exception.Issues.Select(x => x.Path.EndsWith(".taxCode", StringComparison.Ordinal) ? x with { Code = "InvalidTaxCode" } : x)); }
-        errors.AddRange(SalesInvoiceCalculator.GetMissingData(draft));
+        errors.AddRange(expected?.MissingData ?? SalesInvoiceCalculator.GetMissingData(draft));
         if (!invoice.CalculationComplete || invoice.NetAmount is null || invoice.VatAmount is null || invoice.GrossAmount is null || invoice.VatAmountPln is null)
             Error("totals", "CalculationIncomplete", "Brak kompletnych obliczeń netto, VAT, brutto lub VAT w PLN.");
 

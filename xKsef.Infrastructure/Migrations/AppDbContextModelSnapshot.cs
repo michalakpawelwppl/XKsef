@@ -1021,6 +1021,12 @@ namespace xKsef.Infrastructure.Migrations
                     b.Property<bool>("CalculationComplete")
                         .HasColumnType("bit");
 
+                    b.Property<string>("CalculationIssues")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("nvarchar(max)")
+                        .HasDefaultValueSql("N'[]'");
+
                     b.Property<string>("CalculationVersion")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -1134,6 +1140,9 @@ namespace xKsef.Infrastructure.Migrations
 
                     b.Property<DateOnly?>("PlannedIssueDate")
                         .HasColumnType("date");
+
+                    b.Property<bool>("ResultsBeforeGlobalDiscount")
+                        .HasColumnType("bit");
 
                     b.Property<int?>("ResumeKsefStatus")
                         .HasColumnType("int");
@@ -1519,8 +1528,6 @@ namespace xKsef.Infrastructure.Migrations
                     b.ToTable("SalesInvoiceLines", null, t =>
                         {
                             t.HasCheckConstraint("CK_SalesInvoiceLines_Annex15Json", "ISJSON([Annex15]) = 1");
-
-                            t.HasCheckConstraint("CK_SalesInvoiceLines_Inputs", "([Quantity] IS NULL OR [Quantity] >= 0) AND ([UnitPrice] IS NULL OR [UnitPrice] >= 0)");
 
                             t.HasCheckConstraint("CK_SalesInvoiceLines_Ordinal", "[Ordinal] > 0");
 

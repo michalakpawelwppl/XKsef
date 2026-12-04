@@ -44,6 +44,8 @@ public sealed partial class SalesInvoice
     public byte[] RowVersion { get; private set; } = [];
     public string CalculationVersion { get; private set; } = InvoiceCalculationResult.AlgorithmVersion;
     public bool CalculationComplete { get; private set; }
+    public bool ResultsBeforeGlobalDiscount { get; private set; }
+    public IReadOnlyList<InvoiceValidationIssue> CalculationIssues { get; private set; } = [];
     public decimal? NetAmount { get; private set; }
     public decimal? VatAmount { get; private set; }
     public decimal? GrossAmount { get; private set; }
@@ -124,6 +126,7 @@ public sealed partial class SalesInvoice
         GlobalDiscountBasis = normalized.GlobalDiscountBasis; PdfLanguage = normalized.PdfLanguage; Notes = normalized.Notes;
         UpdatedAt = now.ToUniversalTime(); UpdatedBy = actor; Revision = nextRevision;
         CalculationVersion = InvoiceCalculationResult.AlgorithmVersion; CalculationComplete = result.IsComplete;
+        ResultsBeforeGlobalDiscount = result.ResultsBeforeGlobalDiscount; CalculationIssues = Array.AsReadOnly(result.MissingData.ToArray());
         NetAmount = result.Net; VatAmount = result.Vat; GrossAmount = result.Gross; VatAmountPln = result.VatPln; GlobalDiscountAmount = result.GlobalDiscountAmount;
         SettlementAmounts = settlement;
         var desiredIds = normalized.Lines.Select(x => x.Id).ToHashSet();

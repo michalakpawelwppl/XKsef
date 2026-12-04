@@ -18,17 +18,20 @@ public sealed class SalesInvoice3EMigrationTests
     public async Task MigrationPreservesV1AndGuardsRollbackOfPermissionsOrNewOperations(bool permissions)
     {
         await using var database = await SqlServerTestDatabase.CreateEmptyAsync(); await using var db = database.CreateContext(); var migration = db.GetService<IMigrator>();
-        await migration.MigrateAsync("20261130064905_AddSalesInvoiceOperations");
+        await migration.MigrateAsync(); // Current EF inserts require the current columns.
         var tenant = new Tenant { Name = "3E", TaxEntity = new() { Name = "3E", Nip = Guid.NewGuid().ToString("N")[..10] } };
         var user = new ApplicationUser { Id = Guid.NewGuid().ToString(), UserName = "3e@example.test", NormalizedUserName = "3E@EXAMPLE.TEST" }; db.AddRange(tenant, user); await db.SaveChangesAsync();
         db.UserTenants.Add(new() { UserId = user.Id, TenantId = tenant.Id, Role = "Admin" }); await db.SaveChangesAsync();
         var invoice = SalesInvoice.Create(tenant.Id, new(), user.Id, DateTimeOffset.UtcNow, new()); db.Add(invoice); await db.SaveChangesAsync();
         var original = new SalesInvoiceOperation(tenant.Id, Guid.NewGuid(), invoice.Id, SalesInvoiceOperationKind.Create, user.Id, user.UserName, "sales-invoice/v1", new byte[32], DateTimeOffset.UtcNow);
         original.Record(invoice, null, true, "Created", DateTimeOffset.UtcNow); db.Add(original); await db.SaveChangesAsync(); var rowVersion = original.RowVersion.ToArray(); var version = invoice.RowVersion.ToArray();
+        await migration.MigrateAsync("20261130064905_AddSalesInvoiceOperations");
         await db.Database.MigrateAsync(); Assert.False(db.Database.HasPendingModelChanges());
         Assert.Equal(version, await db.SalesInvoices.Where(x => x.Id == invoice.Id).Select(x => x.RowVersion).SingleAsync());
         Assert.Equal(rowVersion, await db.Set<SalesInvoiceOperation>().Where(x => x.OperationId == original.OperationId).Select(x => x.RowVersion).SingleAsync());
         await migration.MigrateAsync("20261130064905_AddSalesInvoiceOperations"); await db.Database.MigrateAsync();
+        // Check the 3E guard on its own schema, before an independently committed 4A Down.
+        await migration.MigrateAsync("20261201063612_AddSalesInvoicePermissionsAndCommands");
         if (permissions) db.Add(new TenantPermissionOverride { TenantId = tenant.Id, UserId = user.Id, Permission = "SalesInvoices.Read", Value = TenantPermissionOverrideValue.Deny, UpdatedBy = user.Id, UpdatedAt = DateTimeOffset.UtcNow });
         else
         {

@@ -32,9 +32,9 @@ public sealed class SalesInvoiceCalculationTests
     {
         var draft = new SalesInvoiceDraft { VatMethod = method, GlobalDiscount = new(DiscountKind.Percent, 10m), Lines = [Line(A, 100m, 2m), Line(B, 108m, 1m, PriceBasis.Gross, "8"), Line(C, 50m, 1m, PriceBasis.Net, "zw")] };
         var result = _calculator.Calculate(draft);
-        Assert.Equal(35m, result.GlobalDiscountAmount);
-        Assert.Equal(315m, result.Net); Assert.Equal(48.60m, result.Vat); Assert.Equal(363.60m, result.Gross);
-        Assert.Equal(3, result.TaxSummaries.Count); AssertConsistent(result);
+        AssertPendingGlobal(result);
+        Assert.Equal(350m, result.TaxSummaries.Sum(x => x.Net)); Assert.Equal(54m, result.TaxSummaries.Sum(x => x.Vat));
+        Assert.Equal(3, result.TaxSummaries.Count); Assert.Equal(10m, draft.GlobalDiscount.Value);
     }
 
     [Theory]
@@ -64,40 +64,43 @@ public sealed class SalesInvoiceCalculationTests
     }
 
     [Fact]
-    public void GrossGlobalDiscountKeepsItsExactMoneyBasisForNetInputPrices()
+    public void GrossGlobalDiscountRetainsItsBasisAndPreDiscountValuesUntil4B()
     {
         var draft = new SalesInvoiceDraft { VatMethod = VatCalculationMethod.PerLineGross, Lines = [Line(A, .03m), Line(B, .03m)], GlobalDiscountBasis = PriceBasis.Gross };
         var before = _calculator.Calculate(draft);
         var after = _calculator.Calculate(draft with { GlobalDiscount = new(DiscountKind.Amount, .01m) });
-        Assert.Equal(.08m, before.Gross); Assert.Equal(.07m, after.Gross);
-        Assert.Equal(.01m, before.Gross - after.Gross); AssertConsistent(after);
+        Assert.Equal(.08m, before.Gross); AssertPendingGlobal(after);
+        Assert.Equal(before.Lines, after.Lines); Assert.Equal(before.TaxSummaries, after.TaxSummaries);
+        Assert.All(after.Lines, x => Assert.Equal(PriceBasis.Gross, x.AllocationBasis));
     }
 
     [Fact]
-    public void NetGlobalDiscountKeepsItsExactMoneyBasisForGrossInputPrices()
+    public void NetGlobalDiscountRetainsItsBasisAndPreDiscountValuesUntil4B()
     {
         var draft = new SalesInvoiceDraft { VatMethod = VatCalculationMethod.ByNetTotals, Lines = [Line(A, .03m, basis: PriceBasis.Gross), Line(B, .03m, basis: PriceBasis.Gross)] };
         var before = _calculator.Calculate(draft);
         var after = _calculator.Calculate(draft with { GlobalDiscount = new(DiscountKind.Amount, .01m) });
-        Assert.Equal(.05m, before.Net); Assert.Equal(.04m, after.Net); AssertConsistent(after);
+        Assert.Equal(.05m, before.Net); AssertPendingGlobal(after);
+        Assert.Equal(before.Lines, after.Lines); Assert.Equal(before.TaxSummaries, after.TaxSummaries);
+        Assert.All(after.Lines, x => Assert.Equal(PriceBasis.Net, x.AllocationBasis));
     }
 
     [Fact]
-    public void DiscountRoundedToZeroDoesNotChangeThePriceRoundingBasis()
+    public void SmallestSupportedPercentageWaitsFor4BWithoutChangingPreDiscountValues()
     {
         var draft = new SalesInvoiceDraft { VatMethod = VatCalculationMethod.ByNetTotals, Lines = [Line(A, .03m, basis: PriceBasis.Gross), Line(B, .03m, basis: PriceBasis.Gross)] };
         var before = _calculator.Calculate(draft);
-        var after = _calculator.Calculate(draft with { GlobalDiscount = new(DiscountKind.Percent, .000001m) });
-        Assert.Equal(before.Net, after.Net); Assert.Equal(before.Vat, after.Vat); Assert.Equal(before.Gross, after.Gross);
+        var after = _calculator.Calculate(draft with { GlobalDiscount = new(DiscountKind.Percent, .0001m) });
+        AssertPendingGlobal(after); Assert.Equal(before.Lines, after.Lines); Assert.Equal(before.TaxSummaries, after.TaxSummaries);
     }
 
     [Fact]
-    public void GroupTaxRemaindersComeFromUnroundedTaxNotRenormalizedRoundedTarget()
+    public void B2GroupTaxRemainderIsNotDistributedToTheLines()
     {
         var result = _calculator.Calculate(new() { VatMethod = VatCalculationMethod.ByNetTotals, Lines = [Line(A, 13.06m), Line(B, .02m)] });
         Assert.Equal(3.01m, result.Vat);
         Assert.Equal(3.00m, result.Lines.Single(x => x.Id == A).Vat);
-        Assert.Equal(.01m, result.Lines.Single(x => x.Id == B).Vat);
+        Assert.Equal(0m, result.Lines.Single(x => x.Id == B).Vat); AssertConsistent(result);
     }
 
     [Theory]
@@ -105,15 +108,14 @@ public sealed class SalesInvoiceCalculationTests
     [InlineData(VatCalculationMethod.PerLineNet, PriceBasis.Gross)]
     [InlineData(VatCalculationMethod.ByNetTotals, PriceBasis.Net)]
     [InlineData(VatCalculationMethod.ByGrossTotals, PriceBasis.Gross)]
-    public void ReorderingNeverChangesAllocations(VatCalculationMethod method, PriceBasis basis)
+    public void ReorderingPreservesPreDiscountValuesWhileAllocationWaitsFor4B(VatCalculationMethod method, PriceBasis basis)
     {
         var lines = new[] { Line(C, .11m), Line(A, .11m), Line(B, .11m) };
         var draft = new SalesInvoiceDraft { VatMethod = method, GlobalDiscountBasis = basis, GlobalDiscount = new(DiscountKind.Amount, .01m), Lines = lines };
         var first = _calculator.Calculate(draft);
         foreach (var permutation in new[] { lines.Reverse().ToArray(), new[] { lines[1], lines[0], lines[2] } })
             Assert.Equal(first, _calculator.Calculate(draft with { Lines = permutation }), InvoiceResultComparer.Instance);
-        Assert.Equal(.01m, first.Lines.Sum(x => x.GlobalDiscountAllocation));
-        Assert.Equal(.01m, first.Lines.Single(x => x.Id == A).GlobalDiscountAllocation);
+        AssertPendingGlobal(first); Assert.All(first.Lines, x => Assert.Equal(0m, x.GlobalDiscountAllocation));
     }
 
     [Fact]
@@ -124,26 +126,29 @@ public sealed class SalesInvoiceCalculationTests
     }
 
     [Fact]
-    public void CurrencyVatIsRoundedAtTaxGroupBeforeDistribution()
+    public void CurrencyVatRequiresTheNew4BAlgorithmAndCannotReportCompleteLegacyResults()
     {
         var draft = new SalesInvoiceDraft { Currency = "EUR", Lines = [Line(A, .05m), Line(B, .05m), Line(C, .05m)], ExchangeRates = [Rate(4.321234m)] };
         var result = _calculator.Calculate(draft);
-        Assert.Equal(.03m, result.Vat); Assert.Equal(.13m, result.VatPln);
-        Assert.Equal(.05m, result.Lines.Single(x => x.Id == A).VatPln); AssertConsistent(result);
+        Assert.False(result.IsComplete); Assert.Null(result.VatPln); Assert.Empty(result.Lines);
+        Assert.Contains(result.MissingData, x => x.Code == "VatPlnPending4B");
     }
 
     [Fact]
     public void TwelveDigitExchangeRateIsNotTruncatedToXsdPrecision()
     {
-        var result = _calculator.Calculate(new() { Currency = "EUR", Lines = [Line(A, 500000m, tax: "8")], ExchangeRates = [Rate(4.123456789012m)] });
-        Assert.Equal(164938.27m, result.VatPln);
+        var invoice = SalesInvoice.Create(Guid.NewGuid(), new() { Currency = "EUR", Lines = [Line(A, 500000m, tax: "8")], ExchangeRates = [Rate(4.123456789012m)] }, "user", DateTimeOffset.UtcNow, _calculator);
+        Assert.Equal(4.123456789012m, Assert.Single(invoice.ToDraft().ExchangeRates).Rate);
+        Assert.False(invoice.CalculationComplete); Assert.Null(invoice.VatAmountPln);
     }
 
     [Fact]
     public void MissingFinancialDataIsNotReportedAsZero()
     {
         var result = _calculator.Calculate(new() { Currency = "EUR", Lines = [Line(A, null, null)] });
-        Assert.False(result.IsComplete); Assert.Null(result.Net); Assert.Null(result.Gross); Assert.Empty(result.Lines); Assert.Equal(3, result.MissingData.Count);
+        Assert.False(result.IsComplete); Assert.Null(result.Net); Assert.Null(result.Gross); Assert.Empty(result.Lines);
+        Assert.Equal(3, result.MissingData.Count(x => x.Code == "RequiredForCalculation"));
+        Assert.Contains(result.MissingData, x => x.Code == "VatPlnPending4B");
     }
 
     [Theory]
@@ -157,13 +162,24 @@ public sealed class SalesInvoiceCalculationTests
 
     [Theory]
     [InlineData(-1, 1)][InlineData(1, -1)]
-    public void NegativeOrdinarySalesInputsAreRejected(int price, int quantity) => Assert.Throws<SalesInvoiceValidationException>(() => _calculator.Calculate(new() { Lines = [Line(A, price, quantity)] }));
+    public void NegativeOrdinarySalesInputsAreDraftErrorsInsteadOfTechnicalRejections(int price, int quantity)
+    {
+        var result = _calculator.Calculate(new() { Lines = [Line(A, price, quantity)] });
+        Assert.False(result.IsComplete); Assert.Null(result.Gross);
+        Assert.Contains(result.MissingData, x => x.Code == (price < 0 ? "NonNegativePriceRequired" : "PositiveQuantityRequired"));
+    }
 
     [Fact]
     public void InvalidPrecisionAndExcessDiscountAreRejected()
     {
-        foreach (var line in new[] { Line(A, 1.000000001m), Line(A, quantity: 1.0000001m), Line(A) with { Discount = new(DiscountKind.Percent, 101m) }, Line(A) with { Discount = new(DiscountKind.Amount, 101m) } })
+        foreach (var line in new[] { Line(A, 1.000000001m), Line(A, quantity: 1.0000001m) })
             Assert.Throws<SalesInvoiceValidationException>(() => _calculator.Calculate(new() { Lines = [line] }));
+        foreach (var kind in new[] { DiscountKind.Percent, DiscountKind.Amount })
+        {
+            var result = _calculator.Calculate(new() { Lines = [Line(A) with { Discount = new(kind, 101m) }] });
+            Assert.False(result.IsComplete); Assert.Null(result.Gross);
+            Assert.Contains(result.MissingData, x => x.Code == (kind == DiscountKind.Percent ? "InvalidDiscount" : "ExceedsBase"));
+        }
         Assert.Throws<SalesInvoiceValidationException>(() => _calculator.Calculate(new() { Lines = [Line(A, decimal.MaxValue)] }));
     }
 
@@ -171,8 +187,9 @@ public sealed class SalesInvoiceCalculationTests
     public void FullDiscountAndZeroBasesDoNotDivideByZero()
     {
         var result = _calculator.Calculate(new() { Lines = [Line(A), Line(B, 0)], GlobalDiscount = new(DiscountKind.Percent, 100) });
-        Assert.Equal(0m, result.Gross); AssertConsistent(result);
-        Assert.Throws<SalesInvoiceValidationException>(() => _calculator.Calculate(new() { Lines = [Line(A, 0)], GlobalDiscount = new(DiscountKind.Amount, .01m) }));
+        AssertPendingGlobal(result); Assert.Equal(2, result.Lines.Count);
+        var zero = _calculator.Calculate(new() { Lines = [Line(A, 0)], GlobalDiscount = new(DiscountKind.Amount, .01m) });
+        AssertPendingGlobal(zero); Assert.Equal(0m, Assert.Single(zero.Lines).Gross);
     }
 
     [Fact]
@@ -200,7 +217,14 @@ public sealed class SalesInvoiceCalculationTests
                 GlobalDiscount = new(DiscountKind.Percent, i % 21),
                 Lines = [Line(A, random.Next(1, 100000) / 100m, random.Next(1, 1000) / 100m), Line(B, random.Next(1, 100000) / 100m, random.Next(1, 1000) / 100m, PriceBasis.Gross, "8"), Line(C, random.Next(1, 100000) / 100m, 1m, PriceBasis.Net, "zw")]
             };
-            var result = _calculator.Calculate(draft); AssertConsistent(result);
+            var result = _calculator.Calculate(draft);
+            if (draft.GlobalDiscount.Value == 0) AssertConsistent(result);
+            else
+            {
+                AssertPendingGlobal(result);
+                var before = _calculator.Calculate(draft with { GlobalDiscount = null }); AssertConsistent(before);
+                Assert.Equal(before.Lines, result.Lines); Assert.Equal(before.TaxSummaries, result.TaxSummaries);
+            }
             Assert.Equal(result, _calculator.Calculate(draft with { Lines = draft.Lines.Reverse().ToArray() }), InvoiceResultComparer.Instance);
             Assert.Equal(result.GlobalDiscountAmount, result.Lines.Sum(x => x.GlobalDiscountAllocation));
         }
@@ -233,10 +257,19 @@ public sealed class SalesInvoiceCalculationTests
     private static void AssertConsistent(InvoiceCalculationResult result)
     {
         Assert.True(result.IsComplete); Assert.Equal(result.Net + result.Vat, result.Gross);
-        Assert.Equal(result.Net, result.Lines.Sum(x => x.Net)); Assert.Equal(result.Vat, result.Lines.Sum(x => x.Vat));
-        Assert.Equal(result.Gross, result.Lines.Sum(x => x.Gross)); Assert.Equal(result.VatPln, result.Lines.Sum(x => x.VatPln));
-        Assert.Equal(result.Vat, result.TaxSummaries.Sum(x => x.Vat));
+        if (result.TaxSummaries.All(x => x.CalculationDetails!.Method is VatCalculationMethod.PerLineNet or VatCalculationMethod.PerLineGross))
+        {
+            Assert.Equal(result.Net, result.Lines.Sum(x => x.Net)); Assert.Equal(result.Vat, result.Lines.Sum(x => x.Vat));
+            Assert.Equal(result.Gross, result.Lines.Sum(x => x.Gross)); Assert.Equal(result.VatPln, result.Lines.Sum(x => x.VatPln));
+        }
+        Assert.Equal(result.Net, result.TaxSummaries.Sum(x => x.Net)); Assert.Equal(result.Vat, result.TaxSummaries.Sum(x => x.Vat));
+        Assert.Equal(result.Gross, result.TaxSummaries.Sum(x => x.Gross)); Assert.Equal(result.VatPln, result.TaxSummaries.Sum(x => x.VatPln));
         Assert.All(result.Lines, x => Assert.Equal(x.Net + x.Vat, x.Gross));
+    }
+    private static void AssertPendingGlobal(InvoiceCalculationResult result)
+    {
+        Assert.False(result.IsComplete); Assert.True(result.ResultsBeforeGlobalDiscount); Assert.Null(result.Gross); Assert.Null(result.Net); Assert.Null(result.Vat); Assert.Null(result.VatPln);
+        Assert.Contains(result.MissingData, x => x.Code == "GlobalDiscountPending4B");
     }
     private sealed class InvoiceResultComparer : IEqualityComparer<InvoiceCalculationResult>
     {

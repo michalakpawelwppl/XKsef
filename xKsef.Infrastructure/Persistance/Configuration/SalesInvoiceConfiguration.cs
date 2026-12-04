@@ -88,6 +88,7 @@ internal sealed class SalesInvoiceConfiguration : IEntityTypeConfiguration<Sales
         });
         b.Property(x => x.Notes).HasMaxLength(4000); b.Property(x => x.CreatedBy).HasMaxLength(450).IsRequired(); b.Property(x => x.UpdatedBy).HasMaxLength(450).IsRequired();
         b.Property(x => x.CalculationVersion).HasMaxLength(32).IsRequired();
+        SalesInvoiceJson.Map(b.Property(x => x.CalculationIssues)); b.Property(x => x.CalculationIssues).HasDefaultValueSql("N'[]'");
         b.Property(x => x.CreatedAt).HasColumnType("datetimeoffset"); b.Property(x => x.UpdatedAt).HasColumnType("datetimeoffset");
         b.Property(x => x.RowVersion).IsRowVersion(); b.Property(x => x.Revision).IsConcurrencyToken();
         SalesInvoiceJson.Map(b.Property(x => x.GlobalDiscount)); SalesInvoiceJson.Money(b);
@@ -145,7 +146,6 @@ internal sealed class SalesInvoiceLineConfiguration : IEntityTypeConfiguration<S
         {
             t.HasCheckConstraint("CK_SalesInvoiceLines_Ordinal", "[Ordinal] > 0");
             t.HasCheckConstraint("CK_SalesInvoiceLines_PriceBasis", "[PriceBasis] IN (0,1)");
-            t.HasCheckConstraint("CK_SalesInvoiceLines_Inputs", "([Quantity] IS NULL OR [Quantity] >= 0) AND ([UnitPrice] IS NULL OR [UnitPrice] >= 0)");
             t.HasCheckConstraint("CK_SalesInvoiceLines_VatOrigin", "[VatAmountOrigin] IS NULL OR [VatAmountOrigin] IN (0,1)");
         });
         b.HasKey(x => x.Id); b.Property(x => x.Id).ValueGeneratedNever(); b.HasAlternateKey(x => new { x.TenantId, x.SalesInvoiceId, x.Id });
