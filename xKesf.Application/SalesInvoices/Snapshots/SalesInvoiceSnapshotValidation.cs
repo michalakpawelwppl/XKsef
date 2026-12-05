@@ -35,12 +35,13 @@ internal static class SalesInvoiceSnapshotValidation
         Require(c.Lines!.Select(x => x.Id).SequenceEqual(input.Lines.Select(x => x.Id)));
         // Historical sales-v3 snapshots retain the allocation contract under which they were approved.
         // Keep this version explicit when a future calculator changes AlgorithmVersion.
-        var b2 = p.CalculatorVersion is "sales-v3-4a" or "sales-v3-4ba";
+        var v4 = p.CalculatorVersion == "sales-v4";
+        var b2 = p.CalculatorVersion is "sales-v3-4a" or "sales-v3-4ba" or "sales-v4";
         var allocated = !b2 && input.VatMethod is 2 or 3;
         var independentSummary = b2 && input.VatMethod is 2 or 3;
         foreach (var line in c.Lines!)
         {
-            Require(line.Net is not null && line.Vat is not null && line.Gross is not null && line.VatPln is not null && line.GlobalDiscountAllocation is not null && line.VatRoundingAdjustment is not null && line.VatBaseRoundingAdjustment is not null && line.LineDiscount is { Value: >= 0 });
+            Require(line.Net is not null && line.Vat is not null && line.Gross is not null && (v4 && input.Currency != "PLN" ? line.VatPln is null : line.VatPln is not null) && line.GlobalDiscountAllocation is not null && line.VatRoundingAdjustment is not null && line.VatBaseRoundingAdjustment is not null && line.LineDiscount is { Value: >= 0 });
             Require(line.VatAmountOrigin == (allocated ? 1 : 0));
             if (b2) Require(line.VatRoundingAdjustment!.Value.Value == 0 && line.VatBaseRoundingAdjustment!.Value.Value == 0);
             Require(line.Net!.Value.Value + line.Vat!.Value.Value == line.Gross!.Value.Value && line.Net.Value.Value >= 0 && line.Vat.Value.Value >= 0);
@@ -55,7 +56,7 @@ internal static class SalesInvoiceSnapshotValidation
             Require(ids.Count > 0 && group.Gross!.Value.Value == group.Net!.Value.Value + group.Vat!.Value.Value);
             if (!independentSummary) Require(group.Net!.Value.Value == c.Lines.Where(x => ids.Contains(x.Id)).Sum(x => x.Net!.Value.Value)
                 && group.Vat!.Value.Value == c.Lines.Where(x => ids.Contains(x.Id)).Sum(x => x.Vat!.Value.Value)
-                && group.VatPln!.Value.Value == c.Lines.Where(x => ids.Contains(x.Id)).Sum(x => x.VatPln!.Value.Value));
+                && (v4 && input.Currency != "PLN" || group.VatPln!.Value.Value == c.Lines.Where(x => ids.Contains(x.Id)).Sum(x => x.VatPln!.Value.Value)));
         }
         Require(c.TaxSummaries.Select(x => x.TaxCode).Distinct().Count() == c.TaxSummaries.Count
             && c.TaxSummaries.Select(x => x.TaxCode).Order().SequenceEqual(input.Lines.Select(x => x.TaxCode).Distinct().Order()));

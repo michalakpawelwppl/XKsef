@@ -47,13 +47,13 @@ public sealed partial class BrowserAuthenticationTests
     }
 
     [Theory]
-    [InlineData("currency", "VatPlnPending4B")]
+    [InlineData("currency", "RequiredForCalculation")]
     [InlineData("global", "GlobalDiscountPending4B")]
     public async Task Stage4ANotYetSupportedCalculationsCannotBeApproved(string change, string code)
     {
         await using var f = await Fixture.CreateAsync(); var (tenant, browser, series) = await NumberingScenarioAsync(f);
         var source = IssuanceDraft() with { NumberSeriesId = series.Id };
-        source = change == "currency" ? source with { Currency = "EUR", ExchangeRates = [new() { Id = Guid.NewGuid(), Rate = new(4.123456789012m), RateDate = new(2026, 12, 3) }] } : source with { GlobalDiscount = new(0, new(10m)) };
+        source = change == "currency" ? source with { Currency = "EUR", ExchangeRates = [] } : source with { GlobalDiscount = new(0, new(10m)) };
         var created = await CreateSalesAsync(browser, tenant, source);
         Assert.False(created.CalculationComplete); Assert.Contains(created.CalculationIssues!, x => x.Code == code);
         using var approve = await browser.SendAsync(HttpMethod.Post, $"/api/sales-invoices/{created.Id}/approve", new ApproveSalesInvoiceRequest(created.Version, created.Revision), tenantId: tenant);

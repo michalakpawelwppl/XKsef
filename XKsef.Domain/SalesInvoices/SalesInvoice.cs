@@ -147,7 +147,9 @@ public sealed partial class SalesInvoice
             participant.Apply(input, i + 1);
         }
         _taxSummaries.Clear();
-        _taxSummaries.AddRange(result.TaxSummaries.Select(x => new SalesInvoiceTaxSummary(TenantId, Id, x)));
+        // SQL groups contain complete statutory results. Missing PLN VAT is not persisted as zero;
+        // commercial document/line amounts remain available until the rate is supplied.
+        _taxSummaries.AddRange(result.TaxSummaries.Where(x => x.VatPln.HasValue).Select(x => new SalesInvoiceTaxSummary(TenantId, Id, x)));
         var incomingRate = normalized.ExchangeRates.SingleOrDefault();
         var currentRate = _exchangeRates.SingleOrDefault(x => x.IsCurrent);
         if (incomingRate != currentRate?.Data)
@@ -252,7 +254,7 @@ public sealed class SalesInvoiceTaxSummary
     public VatCalculationDetails? CalculationDetails { get; private set; }
     private SalesInvoiceTaxSummary() { }
     internal SalesInvoiceTaxSummary(Guid tenantId, Guid invoiceId, CalculatedTaxSummary result)
-    { Id = Guid.NewGuid(); TenantId = tenantId; SalesInvoiceId = invoiceId; TaxCode = result.TaxCode; NetAmount = result.Net; VatAmount = result.Vat; GrossAmount = result.Gross; VatAmountPln = result.VatPln; CalculationDetails = result.CalculationDetails; }
+    { Id = Guid.NewGuid(); TenantId = tenantId; SalesInvoiceId = invoiceId; TaxCode = result.TaxCode; NetAmount = result.Net; VatAmount = result.Vat; GrossAmount = result.Gross; VatAmountPln = result.VatPln!.Value; CalculationDetails = result.CalculationDetails; }
     public Guid Id { get; private set; }
     public Guid TenantId { get; private set; }
     public Guid SalesInvoiceId { get; private set; }

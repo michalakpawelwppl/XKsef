@@ -1,0 +1,8357 @@
+{
+  "oracle": "Independent BigInt rational arithmetic; round half up for nonnegative amounts",
+  "cases": [
+    {
+      "id": "m0-b0-d-1-s0",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "23",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "23",
+          "discount": null
+        }
+      ],
+      "net": "2.73",
+      "vat": "0.62",
+      "gross": "3.35",
+      "vatPln": "2.72",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.03",
+          "0.18"
+        ],
+        [
+          "2.58",
+          "0.59",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d-1-s1",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "8",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "8",
+          "discount": null
+        }
+      ],
+      "net": "3.09",
+      "vat": "0.25",
+      "gross": "3.34",
+      "vatPln": "1.02",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "2.94",
+          "0.24",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d-1-s2",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": null
+        }
+      ],
+      "net": "3.33",
+      "vat": "0.00",
+      "gross": "3.33",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.00",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.00",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d-1-s3",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "5",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "5",
+          "discount": null
+        }
+      ],
+      "net": "3.18",
+      "vat": "0.16",
+      "gross": "3.34",
+      "vatPln": "0.20",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "3.03",
+          "0.15",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d-1-s4",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "22",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "22",
+          "discount": null
+        }
+      ],
+      "net": "2.76",
+      "vat": "0.60",
+      "gross": "3.36",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.03",
+          "0.18"
+        ],
+        [
+          "2.61",
+          "0.57",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d-1-s5",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "7",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "7",
+          "discount": null
+        }
+      ],
+      "net": "3.12",
+      "vat": "0.22",
+      "gross": "3.34",
+      "vatPln": "21866.77",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "2.97",
+          "0.21",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d0-s0",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.40",
+      "vat": "0.55",
+      "gross": "2.95",
+      "vatPln": "2.39",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.03",
+          "0.16"
+        ],
+        [
+          "2.27",
+          "0.52",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d0-s1",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.71",
+      "vat": "0.22",
+      "gross": "2.93",
+      "vatPln": "0.90",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "2.58",
+          "0.21",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d0-s2",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.92",
+      "vat": "0.00",
+      "gross": "2.92",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.00",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.00",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d0-s3",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.78",
+      "vat": "0.14",
+      "gross": "2.92",
+      "vatPln": "0.17",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "2.65",
+          "0.13",
+          "2.78"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d0-s4",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.41",
+      "vat": "0.53",
+      "gross": "2.94",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.03",
+          "0.16"
+        ],
+        [
+          "2.28",
+          "0.50",
+          "2.78"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d0-s5",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.73",
+      "vat": "0.19",
+      "gross": "2.92",
+      "vatPln": "19167.18",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "2.60",
+          "0.18",
+          "2.78"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d1-s0",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "2.72",
+      "vat": "0.62",
+      "gross": "3.34",
+      "vatPln": "2.70",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.03",
+          "0.17"
+        ],
+        [
+          "2.58",
+          "0.59",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d1-s1",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.07",
+      "vat": "0.24",
+      "gross": "3.31",
+      "vatPln": "1.02",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "2.93",
+          "0.23",
+          "3.16"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d1-s2",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.31",
+      "vat": "0.00",
+      "gross": "3.31",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.00",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.00",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d1-s3",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.16",
+      "vat": "0.16",
+      "gross": "3.32",
+      "vatPln": "0.20",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.02",
+          "0.15",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d1-s4",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "2.74",
+      "vat": "0.60",
+      "gross": "3.34",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.03",
+          "0.17"
+        ],
+        [
+          "2.60",
+          "0.57",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d1-s5",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.10",
+      "vat": "0.22",
+      "gross": "3.32",
+      "vatPln": "21731.35",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "2.96",
+          "0.21",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d2-s0",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "2.73",
+      "vat": "0.62",
+      "gross": "3.35",
+      "vatPln": "2.72",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.03",
+          "0.18"
+        ],
+        [
+          "2.58",
+          "0.59",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d2-s1",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.09",
+      "vat": "0.25",
+      "gross": "3.34",
+      "vatPln": "1.02",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "2.94",
+          "0.24",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d2-s2",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.33",
+      "vat": "0.00",
+      "gross": "3.33",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.00",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.00",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d2-s3",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.17",
+      "vat": "0.16",
+      "gross": "3.33",
+      "vatPln": "0.20",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "3.02",
+          "0.15",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d2-s4",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "2.75",
+      "vat": "0.60",
+      "gross": "3.35",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.03",
+          "0.18"
+        ],
+        [
+          "2.60",
+          "0.57",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b0-d2-s5",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.12",
+      "vat": "0.22",
+      "gross": "3.34",
+      "vatPln": "21838.93",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "2.97",
+          "0.21",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d-1-s0",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "23",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "23",
+          "discount": null
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.76",
+      "gross": "4.06",
+      "vatPln": "3.28",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.73",
+          "3.91"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d-1-s1",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "8",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "8",
+          "discount": null
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.26",
+      "gross": "3.58",
+      "vatPln": "1.10",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.25",
+          "3.43"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d-1-s2",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": null
+        }
+      ],
+      "net": "3.33",
+      "vat": "0.00",
+      "gross": "3.33",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.00",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.00",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d-1-s3",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "5",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "5",
+          "discount": null
+        }
+      ],
+      "net": "3.33",
+      "vat": "0.17",
+      "gross": "3.50",
+      "vatPln": "0.21",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "3.18",
+          "0.16",
+          "3.34"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d-1-s4",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "22",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "22",
+          "discount": null
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.73",
+      "gross": "4.03",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.70",
+          "3.88"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d-1-s5",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "7",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "7",
+          "discount": null
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.23",
+      "gross": "3.55",
+      "vatPln": "23252.96",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.22",
+          "3.40"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d0-s0",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.90",
+      "vat": "0.67",
+      "gross": "3.57",
+      "vatPln": "2.88",
+      "lineMoney": [
+        [
+          "0.11",
+          "0.03",
+          "0.14"
+        ],
+        [
+          "2.79",
+          "0.64",
+          "3.43"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d0-s1",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.91",
+      "vat": "0.23",
+      "gross": "3.14",
+      "vatPln": "0.96",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.01",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.22",
+          "3.01"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d0-s2",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.92",
+      "vat": "0.00",
+      "gross": "2.92",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.00",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.00",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d0-s3",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.92",
+      "vat": "0.15",
+      "gross": "3.07",
+      "vatPln": "0.18",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "2.79",
+          "0.14",
+          "2.93"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d0-s4",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.90",
+      "vat": "0.63",
+      "gross": "3.53",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.11",
+          "0.02",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.61",
+          "3.40"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d0-s5",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.91",
+      "vat": "0.21",
+      "gross": "3.12",
+      "vatPln": "20382.24",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.01",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.20",
+          "2.99"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d1-s0",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.29",
+      "vat": "0.76",
+      "gross": "4.05",
+      "vatPln": "3.27",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.17",
+          "0.73",
+          "3.90"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d1-s1",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.26",
+      "gross": "3.56",
+      "vatPln": "1.09",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.25",
+          "3.42"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d1-s2",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.31",
+      "vat": "0.00",
+      "gross": "3.31",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.00",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.00",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d1-s3",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.31",
+      "vat": "0.17",
+      "gross": "3.48",
+      "vatPln": "0.20",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.17",
+          "0.16",
+          "3.33"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d1-s4",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.29",
+      "vat": "0.73",
+      "gross": "4.02",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.17",
+          "0.70",
+          "3.87"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d1-s5",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.23",
+      "gross": "3.53",
+      "vatPln": "23117.54",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.22",
+          "3.39"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d2-s0",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.76",
+      "gross": "4.06",
+      "vatPln": "3.28",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.73",
+          "3.91"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d2-s1",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.26",
+      "gross": "3.58",
+      "vatPln": "1.09",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.25",
+          "3.43"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d2-s2",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.33",
+      "vat": "0.00",
+      "gross": "3.33",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.00",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.00",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d2-s3",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.17",
+      "gross": "3.49",
+      "vatPln": "0.21",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.16",
+          "3.34"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d2-s4",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.73",
+      "gross": "4.03",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.70",
+          "3.88"
+        ]
+      ]
+    },
+    {
+      "id": "m0-b1-d2-s5",
+      "method": 0,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.23",
+      "gross": "3.55",
+      "vatPln": "23223.58",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.22",
+          "3.40"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d-1-s0",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "23",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "23",
+          "discount": null
+        }
+      ],
+      "net": "2.74",
+      "vat": "0.63",
+      "gross": "3.37",
+      "vatPln": "2.72",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.04",
+          "0.19"
+        ],
+        [
+          "2.59",
+          "0.59",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d-1-s1",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "8",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "8",
+          "discount": null
+        }
+      ],
+      "net": "3.09",
+      "vat": "0.25",
+      "gross": "3.34",
+      "vatPln": "1.02",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "2.94",
+          "0.24",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d-1-s2",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": null
+        }
+      ],
+      "net": "3.33",
+      "vat": "0.00",
+      "gross": "3.33",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.00",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.00",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d-1-s3",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "5",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "5",
+          "discount": null
+        }
+      ],
+      "net": "3.18",
+      "vat": "0.16",
+      "gross": "3.34",
+      "vatPln": "0.20",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "3.03",
+          "0.15",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d-1-s4",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "22",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "22",
+          "discount": null
+        }
+      ],
+      "net": "2.77",
+      "vat": "0.60",
+      "gross": "3.37",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.16",
+          "0.03",
+          "0.19"
+        ],
+        [
+          "2.61",
+          "0.57",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d-1-s5",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "7",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "7",
+          "discount": null
+        }
+      ],
+      "net": "3.12",
+      "vat": "0.22",
+      "gross": "3.34",
+      "vatPln": "21866.77",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "2.97",
+          "0.21",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d0-s0",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.40",
+      "vat": "0.55",
+      "gross": "2.95",
+      "vatPln": "2.39",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.03",
+          "0.16"
+        ],
+        [
+          "2.27",
+          "0.52",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d0-s1",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.71",
+      "vat": "0.22",
+      "gross": "2.93",
+      "vatPln": "0.90",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "2.58",
+          "0.21",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d0-s2",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.92",
+      "vat": "0.00",
+      "gross": "2.92",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.00",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.00",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d0-s3",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.79",
+      "vat": "0.14",
+      "gross": "2.93",
+      "vatPln": "0.17",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "2.66",
+          "0.13",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d0-s4",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.42",
+      "vat": "0.53",
+      "gross": "2.95",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.03",
+          "0.16"
+        ],
+        [
+          "2.29",
+          "0.50",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d0-s5",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.74",
+      "vat": "0.19",
+      "gross": "2.93",
+      "vatPln": "19167.18",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "2.61",
+          "0.18",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d1-s0",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "2.73",
+      "vat": "0.62",
+      "gross": "3.35",
+      "vatPln": "2.70",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.03",
+          "0.18"
+        ],
+        [
+          "2.58",
+          "0.59",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d1-s1",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.08",
+      "vat": "0.24",
+      "gross": "3.32",
+      "vatPln": "1.02",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "2.94",
+          "0.23",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d1-s2",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.31",
+      "vat": "0.00",
+      "gross": "3.31",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.00",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.00",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d1-s3",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.16",
+      "vat": "0.16",
+      "gross": "3.32",
+      "vatPln": "0.20",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.02",
+          "0.15",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d1-s4",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "2.74",
+      "vat": "0.60",
+      "gross": "3.34",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.03",
+          "0.17"
+        ],
+        [
+          "2.60",
+          "0.57",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d1-s5",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.10",
+      "vat": "0.22",
+      "gross": "3.32",
+      "vatPln": "21731.35",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "2.96",
+          "0.21",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d2-s0",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "2.74",
+      "vat": "0.63",
+      "gross": "3.37",
+      "vatPln": "2.72",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.04",
+          "0.19"
+        ],
+        [
+          "2.59",
+          "0.59",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d2-s1",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.09",
+      "vat": "0.25",
+      "gross": "3.34",
+      "vatPln": "1.02",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "2.94",
+          "0.24",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d2-s2",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.33",
+      "vat": "0.00",
+      "gross": "3.33",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.00",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.00",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d2-s3",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.18",
+      "vat": "0.16",
+      "gross": "3.34",
+      "vatPln": "0.20",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "3.03",
+          "0.15",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d2-s4",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "2.77",
+      "vat": "0.60",
+      "gross": "3.37",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.16",
+          "0.03",
+          "0.19"
+        ],
+        [
+          "2.61",
+          "0.57",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b0-d2-s5",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.12",
+      "vat": "0.22",
+      "gross": "3.34",
+      "vatPln": "21838.93",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "2.97",
+          "0.21",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d-1-s0",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "23",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "23",
+          "discount": null
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.76",
+      "gross": "4.06",
+      "vatPln": "3.28",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.73",
+          "3.91"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d-1-s1",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "8",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "8",
+          "discount": null
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.26",
+      "gross": "3.58",
+      "vatPln": "1.10",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.25",
+          "3.43"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d-1-s2",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": null
+        }
+      ],
+      "net": "3.33",
+      "vat": "0.00",
+      "gross": "3.33",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.00",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.00",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d-1-s3",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "5",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "5",
+          "discount": null
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.17",
+      "gross": "3.49",
+      "vatPln": "0.21",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.16",
+          "3.34"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d-1-s4",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "22",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "22",
+          "discount": null
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.73",
+      "gross": "4.03",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.70",
+          "3.88"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d-1-s5",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "7",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "7",
+          "discount": null
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.23",
+      "gross": "3.55",
+      "vatPln": "23252.96",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.22",
+          "3.40"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d0-s0",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.90",
+      "vat": "0.66",
+      "gross": "3.56",
+      "vatPln": "2.88",
+      "lineMoney": [
+        [
+          "0.11",
+          "0.02",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.64",
+          "3.43"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d0-s1",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.91",
+      "vat": "0.23",
+      "gross": "3.14",
+      "vatPln": "0.96",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.01",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.22",
+          "3.01"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d0-s2",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.92",
+      "vat": "0.00",
+      "gross": "2.92",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.00",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.00",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d0-s3",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.91",
+      "vat": "0.15",
+      "gross": "3.06",
+      "vatPln": "0.18",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.01",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.14",
+          "2.93"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d0-s4",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.90",
+      "vat": "0.63",
+      "gross": "3.53",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.11",
+          "0.02",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.61",
+          "3.40"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d0-s5",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.91",
+      "vat": "0.20",
+      "gross": "3.11",
+      "vatPln": "20382.24",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.01",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.19",
+          "2.98"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d1-s0",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.28",
+      "vat": "0.76",
+      "gross": "4.04",
+      "vatPln": "3.27",
+      "lineMoney": [
+        [
+          "0.11",
+          "0.03",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.73",
+          "3.90"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d1-s1",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.26",
+      "gross": "3.56",
+      "vatPln": "1.09",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.25",
+          "3.42"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d1-s2",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.31",
+      "vat": "0.00",
+      "gross": "3.31",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.00",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.00",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d1-s3",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.17",
+      "gross": "3.47",
+      "vatPln": "0.20",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.16",
+          "3.33"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d1-s4",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.28",
+      "vat": "0.73",
+      "gross": "4.01",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.11",
+          "0.03",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.70",
+          "3.87"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d1-s5",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.23",
+      "gross": "3.53",
+      "vatPln": "23117.54",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.22",
+          "3.39"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d2-s0",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.76",
+      "gross": "4.06",
+      "vatPln": "3.28",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.73",
+          "3.91"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d2-s1",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.26",
+      "gross": "3.58",
+      "vatPln": "1.09",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.25",
+          "3.43"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d2-s2",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.33",
+      "vat": "0.00",
+      "gross": "3.33",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.00",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.00",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d2-s3",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.31",
+      "vat": "0.17",
+      "gross": "3.48",
+      "vatPln": "0.21",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.17",
+          "0.16",
+          "3.33"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d2-s4",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.29",
+      "vat": "0.73",
+      "gross": "4.02",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.17",
+          "0.70",
+          "3.87"
+        ]
+      ]
+    },
+    {
+      "id": "m1-b1-d2-s5",
+      "method": 1,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.23",
+      "gross": "3.55",
+      "vatPln": "23223.58",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.22",
+          "3.40"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d-1-s0",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "23",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "23",
+          "discount": null
+        }
+      ],
+      "net": "2.74",
+      "vat": "0.63",
+      "gross": "3.37",
+      "vatPln": "2.72",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.03",
+          "0.18"
+        ],
+        [
+          "2.58",
+          "0.59",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d-1-s1",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "8",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "8",
+          "discount": null
+        }
+      ],
+      "net": "3.10",
+      "vat": "0.25",
+      "gross": "3.35",
+      "vatPln": "1.02",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "2.94",
+          "0.24",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d-1-s2",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": null
+        }
+      ],
+      "net": "3.33",
+      "vat": "0.00",
+      "gross": "3.33",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.00",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.00",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d-1-s3",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "5",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "5",
+          "discount": null
+        }
+      ],
+      "net": "3.18",
+      "vat": "0.16",
+      "gross": "3.34",
+      "vatPln": "0.20",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "3.03",
+          "0.15",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d-1-s4",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "22",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "22",
+          "discount": null
+        }
+      ],
+      "net": "2.76",
+      "vat": "0.61",
+      "gross": "3.37",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.03",
+          "0.18"
+        ],
+        [
+          "2.61",
+          "0.57",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d-1-s5",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "7",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "7",
+          "discount": null
+        }
+      ],
+      "net": "3.12",
+      "vat": "0.22",
+      "gross": "3.34",
+      "vatPln": "21866.77",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "2.97",
+          "0.21",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d0-s0",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.40",
+      "vat": "0.55",
+      "gross": "2.95",
+      "vatPln": "2.39",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.03",
+          "0.16"
+        ],
+        [
+          "2.27",
+          "0.52",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d0-s1",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.71",
+      "vat": "0.22",
+      "gross": "2.93",
+      "vatPln": "0.90",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "2.58",
+          "0.21",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d0-s2",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.92",
+      "vat": "0.00",
+      "gross": "2.92",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.00",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.00",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d0-s3",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.79",
+      "vat": "0.14",
+      "gross": "2.93",
+      "vatPln": "0.17",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "2.65",
+          "0.13",
+          "2.78"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d0-s4",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.42",
+      "vat": "0.53",
+      "gross": "2.95",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.03",
+          "0.16"
+        ],
+        [
+          "2.28",
+          "0.50",
+          "2.78"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d0-s5",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.74",
+      "vat": "0.19",
+      "gross": "2.93",
+      "vatPln": "19167.18",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "2.60",
+          "0.18",
+          "2.78"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d1-s0",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "2.72",
+      "vat": "0.63",
+      "gross": "3.35",
+      "vatPln": "2.70",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.03",
+          "0.17"
+        ],
+        [
+          "2.58",
+          "0.59",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d1-s1",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.08",
+      "vat": "0.25",
+      "gross": "3.33",
+      "vatPln": "1.02",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "2.93",
+          "0.23",
+          "3.16"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d1-s2",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.31",
+      "vat": "0.00",
+      "gross": "3.31",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.00",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.00",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d1-s3",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.16",
+      "vat": "0.16",
+      "gross": "3.32",
+      "vatPln": "0.20",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.02",
+          "0.15",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d1-s4",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "2.74",
+      "vat": "0.60",
+      "gross": "3.34",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.03",
+          "0.17"
+        ],
+        [
+          "2.60",
+          "0.57",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d1-s5",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.10",
+      "vat": "0.22",
+      "gross": "3.32",
+      "vatPln": "21731.35",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "2.96",
+          "0.21",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d2-s0",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "2.73",
+      "vat": "0.63",
+      "gross": "3.36",
+      "vatPln": "2.72",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.03",
+          "0.18"
+        ],
+        [
+          "2.58",
+          "0.59",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d2-s1",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.09",
+      "vat": "0.25",
+      "gross": "3.34",
+      "vatPln": "1.02",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "2.94",
+          "0.24",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d2-s2",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.33",
+      "vat": "0.00",
+      "gross": "3.33",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.00",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.00",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d2-s3",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.18",
+      "vat": "0.16",
+      "gross": "3.34",
+      "vatPln": "0.20",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "3.02",
+          "0.15",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d2-s4",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "2.75",
+      "vat": "0.61",
+      "gross": "3.36",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.03",
+          "0.18"
+        ],
+        [
+          "2.60",
+          "0.57",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b0-d2-s5",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.12",
+      "vat": "0.22",
+      "gross": "3.34",
+      "vatPln": "21838.93",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "2.97",
+          "0.21",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d-1-s0",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "23",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "23",
+          "discount": null
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.76",
+      "gross": "4.06",
+      "vatPln": "3.28",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.73",
+          "3.91"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d-1-s1",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "8",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "8",
+          "discount": null
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.27",
+      "gross": "3.59",
+      "vatPln": "1.10",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.25",
+          "3.43"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d-1-s2",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": null
+        }
+      ],
+      "net": "3.33",
+      "vat": "0.00",
+      "gross": "3.33",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.00",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.00",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d-1-s3",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "5",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "5",
+          "discount": null
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.17",
+      "gross": "3.49",
+      "vatPln": "0.21",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "3.18",
+          "0.16",
+          "3.34"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d-1-s4",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "22",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "22",
+          "discount": null
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.73",
+      "gross": "4.03",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.70",
+          "3.88"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d-1-s5",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "7",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "7",
+          "discount": null
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.23",
+      "gross": "3.55",
+      "vatPln": "23252.96",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.22",
+          "3.40"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d0-s0",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.90",
+      "vat": "0.67",
+      "gross": "3.57",
+      "vatPln": "2.88",
+      "lineMoney": [
+        [
+          "0.11",
+          "0.03",
+          "0.14"
+        ],
+        [
+          "2.79",
+          "0.64",
+          "3.43"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d0-s1",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.91",
+      "vat": "0.23",
+      "gross": "3.14",
+      "vatPln": "0.96",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.01",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.22",
+          "3.01"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d0-s2",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.92",
+      "vat": "0.00",
+      "gross": "2.92",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.00",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.00",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d0-s3",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.91",
+      "vat": "0.15",
+      "gross": "3.06",
+      "vatPln": "0.18",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "2.79",
+          "0.14",
+          "2.93"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d0-s4",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.90",
+      "vat": "0.64",
+      "gross": "3.54",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.11",
+          "0.02",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.61",
+          "3.40"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d0-s5",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.91",
+      "vat": "0.20",
+      "gross": "3.11",
+      "vatPln": "20382.24",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.01",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.20",
+          "2.99"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d1-s0",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.29",
+      "vat": "0.76",
+      "gross": "4.05",
+      "vatPln": "3.27",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.17",
+          "0.73",
+          "3.90"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d1-s1",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.26",
+      "gross": "3.56",
+      "vatPln": "1.09",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.25",
+          "3.42"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d1-s2",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.31",
+      "vat": "0.00",
+      "gross": "3.31",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.00",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.00",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d1-s3",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.31",
+      "vat": "0.17",
+      "gross": "3.48",
+      "vatPln": "0.20",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.17",
+          "0.16",
+          "3.33"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d1-s4",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.29",
+      "vat": "0.72",
+      "gross": "4.01",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.17",
+          "0.70",
+          "3.87"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d1-s5",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.23",
+      "gross": "3.53",
+      "vatPln": "23117.54",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.22",
+          "3.39"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d2-s0",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.76",
+      "gross": "4.06",
+      "vatPln": "3.28",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.73",
+          "3.91"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d2-s1",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.27",
+      "gross": "3.59",
+      "vatPln": "1.09",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.25",
+          "3.43"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d2-s2",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.33",
+      "vat": "0.00",
+      "gross": "3.33",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.00",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.00",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d2-s3",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.17",
+      "gross": "3.49",
+      "vatPln": "0.21",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.16",
+          "3.34"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d2-s4",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.73",
+      "gross": "4.03",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.70",
+          "3.88"
+        ]
+      ]
+    },
+    {
+      "id": "m2-b1-d2-s5",
+      "method": 2,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.23",
+      "gross": "3.55",
+      "vatPln": "23223.58",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.22",
+          "3.40"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d-1-s0",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "23",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "23",
+          "discount": null
+        }
+      ],
+      "net": "2.74",
+      "vat": "0.63",
+      "gross": "3.37",
+      "vatPln": "2.72",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.04",
+          "0.19"
+        ],
+        [
+          "2.59",
+          "0.59",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d-1-s1",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "8",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "8",
+          "discount": null
+        }
+      ],
+      "net": "3.09",
+      "vat": "0.25",
+      "gross": "3.34",
+      "vatPln": "1.02",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "2.94",
+          "0.24",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d-1-s2",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": null
+        }
+      ],
+      "net": "3.33",
+      "vat": "0.00",
+      "gross": "3.33",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.00",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.00",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d-1-s3",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "5",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "5",
+          "discount": null
+        }
+      ],
+      "net": "3.18",
+      "vat": "0.16",
+      "gross": "3.34",
+      "vatPln": "0.20",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "3.03",
+          "0.15",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d-1-s4",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "22",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "22",
+          "discount": null
+        }
+      ],
+      "net": "2.76",
+      "vat": "0.61",
+      "gross": "3.37",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.16",
+          "0.03",
+          "0.19"
+        ],
+        [
+          "2.61",
+          "0.57",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d-1-s5",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "7",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "7",
+          "discount": null
+        }
+      ],
+      "net": "3.12",
+      "vat": "0.22",
+      "gross": "3.34",
+      "vatPln": "21866.77",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "2.97",
+          "0.21",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d0-s0",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.40",
+      "vat": "0.55",
+      "gross": "2.95",
+      "vatPln": "2.39",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.03",
+          "0.16"
+        ],
+        [
+          "2.27",
+          "0.52",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d0-s1",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.71",
+      "vat": "0.22",
+      "gross": "2.93",
+      "vatPln": "0.90",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "2.58",
+          "0.21",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d0-s2",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.92",
+      "vat": "0.00",
+      "gross": "2.92",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.00",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.00",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d0-s3",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.79",
+      "vat": "0.14",
+      "gross": "2.93",
+      "vatPln": "0.17",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "2.66",
+          "0.13",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d0-s4",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.42",
+      "vat": "0.53",
+      "gross": "2.95",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.03",
+          "0.16"
+        ],
+        [
+          "2.29",
+          "0.50",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d0-s5",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.74",
+      "vat": "0.19",
+      "gross": "2.93",
+      "vatPln": "19167.18",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "2.61",
+          "0.18",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d1-s0",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "2.72",
+      "vat": "0.62",
+      "gross": "3.34",
+      "vatPln": "2.70",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.03",
+          "0.18"
+        ],
+        [
+          "2.58",
+          "0.59",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d1-s1",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.07",
+      "vat": "0.25",
+      "gross": "3.32",
+      "vatPln": "1.02",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "2.94",
+          "0.23",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d1-s2",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.31",
+      "vat": "0.00",
+      "gross": "3.31",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.00",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.00",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d1-s3",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.16",
+      "vat": "0.16",
+      "gross": "3.32",
+      "vatPln": "0.20",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.02",
+          "0.15",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d1-s4",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "2.74",
+      "vat": "0.60",
+      "gross": "3.34",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.03",
+          "0.17"
+        ],
+        [
+          "2.60",
+          "0.57",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d1-s5",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.10",
+      "vat": "0.22",
+      "gross": "3.32",
+      "vatPln": "21731.35",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "2.96",
+          "0.21",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d2-s0",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "2.73",
+      "vat": "0.63",
+      "gross": "3.36",
+      "vatPln": "2.72",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.04",
+          "0.19"
+        ],
+        [
+          "2.59",
+          "0.59",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d2-s1",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.09",
+      "vat": "0.25",
+      "gross": "3.34",
+      "vatPln": "1.02",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "2.94",
+          "0.24",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d2-s2",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.33",
+      "vat": "0.00",
+      "gross": "3.33",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.00",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.00",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d2-s3",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.18",
+      "vat": "0.16",
+      "gross": "3.34",
+      "vatPln": "0.20",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "3.03",
+          "0.15",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d2-s4",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "2.75",
+      "vat": "0.61",
+      "gross": "3.36",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.16",
+          "0.03",
+          "0.19"
+        ],
+        [
+          "2.61",
+          "0.57",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b0-d2-s5",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.12",
+      "vat": "0.22",
+      "gross": "3.34",
+      "vatPln": "21838.93",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.01",
+          "0.16"
+        ],
+        [
+          "2.97",
+          "0.21",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d-1-s0",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "23",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "23",
+          "discount": null
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.76",
+      "gross": "4.06",
+      "vatPln": "3.28",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.73",
+          "3.91"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d-1-s1",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "8",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "8",
+          "discount": null
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.27",
+      "gross": "3.59",
+      "vatPln": "1.10",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.25",
+          "3.43"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d-1-s2",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": null
+        }
+      ],
+      "net": "3.33",
+      "vat": "0.00",
+      "gross": "3.33",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.00",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.00",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d-1-s3",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "5",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "5",
+          "discount": null
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.17",
+      "gross": "3.49",
+      "vatPln": "0.21",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.16",
+          "3.34"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d-1-s4",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "22",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "22",
+          "discount": null
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.73",
+      "gross": "4.03",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.70",
+          "3.88"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d-1-s5",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "7",
+          "discount": null
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "7",
+          "discount": null
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.23",
+      "gross": "3.55",
+      "vatPln": "23252.96",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.22",
+          "3.40"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d0-s0",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.89",
+      "vat": "0.67",
+      "gross": "3.56",
+      "vatPln": "2.88",
+      "lineMoney": [
+        [
+          "0.11",
+          "0.02",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.64",
+          "3.43"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d0-s1",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.91",
+      "vat": "0.23",
+      "gross": "3.14",
+      "vatPln": "0.96",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.01",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.22",
+          "3.01"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d0-s2",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.92",
+      "vat": "0.00",
+      "gross": "2.92",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.00",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.00",
+          "2.79"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d0-s3",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.91",
+      "vat": "0.15",
+      "gross": "3.06",
+      "vatPln": "0.18",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.01",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.14",
+          "2.93"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d0-s4",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.89",
+      "vat": "0.64",
+      "gross": "3.53",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.11",
+          "0.02",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.61",
+          "3.40"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d0-s5",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 0,
+            "value": "12.3456"
+          }
+        }
+      ],
+      "net": "2.92",
+      "vat": "0.20",
+      "gross": "3.12",
+      "vatPln": "20382.24",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.01",
+          "0.13"
+        ],
+        [
+          "2.79",
+          "0.19",
+          "2.98"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d1-s0",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.28",
+      "vat": "0.76",
+      "gross": "4.04",
+      "vatPln": "3.27",
+      "lineMoney": [
+        [
+          "0.11",
+          "0.03",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.73",
+          "3.90"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d1-s1",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.31",
+      "vat": "0.26",
+      "gross": "3.57",
+      "vatPln": "1.09",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.25",
+          "3.42"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d1-s2",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.31",
+      "vat": "0.00",
+      "gross": "3.31",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.00",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.00",
+          "3.17"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d1-s3",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.17",
+      "gross": "3.47",
+      "vatPln": "0.20",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.16",
+          "3.33"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d1-s4",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.29",
+      "vat": "0.72",
+      "gross": "4.01",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.11",
+          "0.03",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.70",
+          "3.87"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d1-s5",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 1,
+            "value": "0.01"
+          }
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.23",
+      "gross": "3.53",
+      "vatPln": "23117.54",
+      "lineMoney": [
+        [
+          "0.13",
+          "0.01",
+          "0.14"
+        ],
+        [
+          "3.17",
+          "0.22",
+          "3.39"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d2-s0",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "4.321234",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "23",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "23",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.76",
+      "gross": "4.06",
+      "vatPln": "3.28",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.73",
+          "3.91"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d2-s1",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "4.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "8",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "8",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.31",
+      "vat": "0.27",
+      "gross": "3.58",
+      "vatPln": "1.09",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.25",
+          "3.43"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d2-s2",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "1",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "0 KR",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.33",
+      "vat": "0.00",
+      "gross": "3.33",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.15",
+          "0.00",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.00",
+          "3.18"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d2-s3",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "123.456789012345",
+      "units": "100",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "5",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "5",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.17",
+      "gross": "3.49",
+      "vatPln": "0.21",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.17",
+          "0.16",
+          "3.33"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d2-s4",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "0.000000000001",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "22",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "22",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.30",
+      "vat": "0.73",
+      "gross": "4.03",
+      "vatPln": "0.00",
+      "lineMoney": [
+        [
+          "0.12",
+          "0.03",
+          "0.15"
+        ],
+        [
+          "3.17",
+          "0.70",
+          "3.87"
+        ]
+      ]
+    },
+    {
+      "id": "m3-b1-d2-s5",
+      "method": 3,
+      "currency": "EUR",
+      "rate": "99999.123456789012",
+      "units": "1",
+      "lines": [
+        {
+          "quantity": "0.123456",
+          "price": "1.23456789",
+          "basis": 1,
+          "tax": "7",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        },
+        {
+          "quantity": "1.098765",
+          "price": "2.89364589",
+          "basis": 0,
+          "tax": "7",
+          "discount": {
+            "kind": 2,
+            "value": "0.00345678"
+          }
+        }
+      ],
+      "net": "3.32",
+      "vat": "0.23",
+      "gross": "3.55",
+      "vatPln": "23223.58",
+      "lineMoney": [
+        [
+          "0.14",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "3.18",
+          "0.22",
+          "3.40"
+        ]
+      ]
+    }
+  ]
+}

@@ -134,9 +134,9 @@ public sealed class SalesInvoiceSettlementTests
         };
         var original = SalesInvoice.Create(Guid.NewGuid(), draft, "actor", DateTimeOffset.UtcNow, new());
         var invoice = SalesInvoice.Create(Guid.NewGuid(), draft with { Details = new() { Settlement = new() { Charges = [new(.01m, "Koszty")] } } }, "actor", DateTimeOffset.UtcNow, new());
-        Assert.Equal(currency == "PLN" ? 123.01m : null, invoice.SettlementAmounts!.AmountDue);
+        Assert.Equal(123.01m, invoice.SettlementAmounts!.AmountDue);
         Assert.Equal(.01m, invoice.SettlementAmounts.ChargesTotal);
-        if (currency != "PLN") Assert.False(invoice.CalculationComplete);
+        Assert.True(invoice.CalculationComplete);
         Assert.Equal(original.NetAmount, invoice.NetAmount); Assert.Equal(original.VatAmount, invoice.VatAmount);
         Assert.Equal(original.GrossAmount, invoice.GrossAmount); Assert.Equal(original.VatAmountPln, invoice.VatAmountPln);
     }

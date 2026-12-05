@@ -27,7 +27,7 @@ public static class SalesInvoiceCalculationIssues
         }
         Discount(draft.GlobalDiscount, null, "globalDiscount");
         if (draft.GlobalDiscount is { Value: > 0 } && !issues.Any(x => x.Path == "globalDiscount")) Add("globalDiscount", "GlobalDiscountPending4B", "Dokładna alokacja rabatu globalnego wymaga kalkulatora 4B.");
-        if (draft.Currency != "PLN") Add("exchangeRates", "VatPlnPending4B", "Docelowe obliczenie VAT PLN wymaga kalkulatora 4B.");
+        if (!SalesInvoiceCurrencies.Supports(draft.Currency)) Add("currency", "UnsupportedCurrencyPrecision", "Kalkulator obsługuje wyłącznie waluty FA(3) o standardowej precyzji dwóch miejsc.");
         return issues;
     }
 }

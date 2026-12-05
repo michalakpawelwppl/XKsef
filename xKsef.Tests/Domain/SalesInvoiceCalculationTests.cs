@@ -126,12 +126,12 @@ public sealed class SalesInvoiceCalculationTests
     }
 
     [Fact]
-    public void CurrencyVatRequiresTheNew4BAlgorithmAndCannotReportCompleteLegacyResults()
+    public void CurrencyVatUsesIndependentNetBases()
     {
         var draft = new SalesInvoiceDraft { Currency = "EUR", Lines = [Line(A, .05m), Line(B, .05m), Line(C, .05m)], ExchangeRates = [Rate(4.321234m)] };
         var result = _calculator.Calculate(draft);
-        Assert.False(result.IsComplete); Assert.Null(result.VatPln); Assert.Empty(result.Lines);
-        Assert.Contains(result.MissingData, x => x.Code == "VatPlnPending4B");
+        Assert.True(result.IsComplete); Assert.Equal(.15m, result.VatPln); Assert.Equal(3, result.Lines.Count);
+        Assert.All(result.Lines, x => Assert.Null(x.VatPln));
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public sealed class SalesInvoiceCalculationTests
     {
         var invoice = SalesInvoice.Create(Guid.NewGuid(), new() { Currency = "EUR", Lines = [Line(A, 500000m, tax: "8")], ExchangeRates = [Rate(4.123456789012m)] }, "user", DateTimeOffset.UtcNow, _calculator);
         Assert.Equal(4.123456789012m, Assert.Single(invoice.ToDraft().ExchangeRates).Rate);
-        Assert.False(invoice.CalculationComplete); Assert.Null(invoice.VatAmountPln);
+        Assert.True(invoice.CalculationComplete); Assert.Equal(164938.27m, invoice.VatAmountPln);
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public sealed class SalesInvoiceCalculationTests
         var result = _calculator.Calculate(new() { Currency = "EUR", Lines = [Line(A, null, null)] });
         Assert.False(result.IsComplete); Assert.Null(result.Net); Assert.Null(result.Gross); Assert.Empty(result.Lines);
         Assert.Equal(3, result.MissingData.Count(x => x.Code == "RequiredForCalculation"));
-        Assert.Contains(result.MissingData, x => x.Code == "VatPlnPending4B");
+        Assert.Contains(result.MissingData, x => x.Path == "exchangeRates" && x.Code == "RequiredForCalculation");
     }
 
     [Theory]

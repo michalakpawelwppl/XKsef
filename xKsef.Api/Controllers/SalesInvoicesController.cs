@@ -26,6 +26,17 @@ public sealed class SalesInvoicesController(ISalesInvoiceService service, ISales
     private Guid TenantId => (Guid)HttpContext.Items["TenantId"]!;
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
+    [HttpPost("convert-price")]
+    [ProducesResponseType<ConvertSalesInvoicePriceResponse>(200)]
+    public async Task<IActionResult> ConvertPrice(ConvertSalesInvoicePriceRequest request, CancellationToken cancellationToken)
+    {
+        var result = await service.ConvertPriceAsync(TenantId, UserId, SalesInvoiceContractMapper.ToDomain(request.Draft), request.LineId, (PriceBasis)request.TargetBasis, cancellationToken);
+        var original = request.Draft.Lines.SingleOrDefault(x => x.Id == request.LineId);
+        var converted = result.Line is not { } line ? null : original! with { UnitPrice = line.UnitPrice is { } price ? new(price) : null, PriceBasis = (int)line.PriceBasis,
+            Discount = line.Discount is not { } discount ? null : new((int)discount.Kind, new(discount.Value)) };
+        return Ok(new ConvertSalesInvoicePriceResponse(result.Succeeded, result.Code, result.Message, converted));
+    }
+
     [HttpPost]
     [ProducesResponseType<SalesInvoiceOperationResponseDto>(201)]
     [ProducesResponseType<SalesInvoiceOperationResponseDto>(202)]

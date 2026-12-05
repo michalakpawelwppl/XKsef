@@ -38,6 +38,19 @@ public sealed class SalesInvoiceSnapshotTests
         typeof(SalesInvoice).GetProperty(nameof(SalesInvoice.RowVersion))!.SetValue(invoice, new byte[8]);
         return invoice;
     }
+    [Theory]
+    [InlineData("sales-v3-4a")][InlineData("sales-v3-4ba")]
+    public void HistoricalB2SnapshotIsReadWithoutRecalculationAfterV4(string version)
+    {
+        var invoice = Create(); var approval = Approve(invoice);
+        var original = JsonNode.Parse(approval.SnapshotJson)!.AsObject(); original["CalculatorVersion"] = version;
+        var frozen = original.ToJsonString();
+        typeof(SalesInvoiceApproval).GetProperty(nameof(SalesInvoiceApproval.SnapshotJson))!.SetValue(approval, frozen);
+        var read = Reader.Read(approval);
+        Assert.Equal(version, read.CalculatorVersion); Assert.Equal(frozen, approval.SnapshotJson);
+        Assert.Equal(invoice.GrossAmount, read.Calculations!.Totals!.Gross!.Value.Value);
+    }
+
     private static SalesInvoiceApproval Approve(SalesInvoice invoice)
     {
         var id = Guid.NewGuid(); var writer = new SalesInvoiceApprovalSnapshotWriter();

@@ -48,7 +48,7 @@ public sealed partial class BrowserAuthenticationTests
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             var approval = await db.Set<SalesInvoiceApproval>().AsNoTracking().SingleAsync(x=>x.TenantId==tenant&&x.SalesInvoiceId==saved.Id);
             var snapshot = scope.ServiceProvider.GetRequiredService<ISalesInvoiceApprovalSnapshotReader>().Read(approval);
-            Assert.Equal("sales-v3-4ba",snapshot.CalculatorVersion); Assert.True(snapshot.Calculations!.IsComplete);
+            Assert.Equal("sales-v4",snapshot.CalculatorVersion); Assert.True(snapshot.Calculations!.IsComplete);
             Assert.Equal(net,snapshot.Calculations.Totals!.Net!.Value.Value); Assert.Equal(vat,snapshot.Calculations.Totals.Vat!.Value.Value); Assert.Equal(gross,snapshot.Calculations.Totals.Gross!.Value.Value);
             var money = Assert.Single(snapshot.Calculations.Lines!);
             Assert.Equal(net,money.Net!.Value.Value); Assert.Equal(vat,money.Vat!.Value.Value); Assert.Equal(gross,money.Gross!.Value.Value);

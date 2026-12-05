@@ -133,7 +133,7 @@ public sealed class SalesInvoiceIssuanceValidatorTests
         var missing = Validator.Validate(Invoice(draft));
         Assert.False(missing.IsReadyForIssuance); Assert.Contains(missing.Errors, x => x.Path == "exchangeRates");
         var ready = Validator.Validate(Invoice(draft with { ExchangeRates = [new() { Id = Guid.NewGuid(), Rate = 4.25m, RateDate = IssueDate }] }));
-        Assert.False(ready.IsReadyForIssuance); Assert.Contains(ready.Errors, x => x.Code == "VatPlnPending4B");
+        Assert.True(ready.IsReadyForIssuance); Assert.Empty(ready.Errors);
     }
 
     [Theory]
@@ -233,6 +233,6 @@ public sealed class SalesInvoiceIssuanceValidatorTests
         });
         var result = Validator.Validate(invoice);
         Assert.False(result.IsReadyForIssuance); Assert.False(invoice.CalculationComplete);
-        Assert.Contains(result.Errors, x => x.Code == "VatPlnPending4B");
+        Assert.Contains(result.Errors, x => x.Code == "UnsupportedCurrencyPrecision");
     }
 }

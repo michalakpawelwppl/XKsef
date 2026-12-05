@@ -14,7 +14,7 @@ public sealed class SalesInvoiceCalculator
         SalesInvoiceValidator.Validate(input);
         var draft = input.Normalize();
         var issues = SalesInvoiceCalculationIssues.Find(draft).Concat(GetMissingData(draft)).ToList();
-        if (draft.Currency != "PLN" || issues.Any(x => !x.Path.StartsWith("lines[", StringComparison.Ordinal) && x.Path != "globalDiscount"))
+        if (issues.Any(x => !x.Path.StartsWith("lines[", StringComparison.Ordinal) && x.Path != "globalDiscount" && x.Path != "exchangeRates"))
             return new(false, issues, [], [], null, null, null, null, 0m);
         var valid = new List<SalesInvoiceLineInput>();
         var partial = new List<CalculatedInvoiceLine>();
@@ -35,6 +35,7 @@ public sealed class SalesInvoiceCalculator
             {
                 var result = CalculateCore(draft with { GlobalDiscount = null });
                 if (issues.Count == 0) return result;
+                if (issues.All(x => x.Path == "exchangeRates")) return result with { IsComplete = false, MissingData = issues.Concat(result.MissingData).Distinct().ToArray() };
                 return result with { IsComplete = false, MissingData = issues, Net = null, Vat = null, Gross = null, VatPln = null, ResultsBeforeGlobalDiscount = true };
             }
             catch (OverflowException) { issues.Add(new("totals", "ArithmeticRange", "Podsumowanie przekracza zakres obliczeń.")); }
@@ -82,7 +83,7 @@ public sealed class SalesInvoiceCalculator
     private static InvoiceCalculationResult CalculateCore(SalesInvoiceDraft draft)
     {
         var missing = GetMissingData(draft);
-        if (missing.Count != 0) return new(false, missing, [], [], null, null, null, null, 0m);
+        if (missing.Any(x => x.Path != "exchangeRates")) return new(false, missing, [], [], null, null, null, null, 0m);
 
         var work = draft.Lines.OrderBy(x => x.Id.ToString("N"), StringComparer.Ordinal).Select(line =>
         {
@@ -92,11 +93,11 @@ public sealed class SalesInvoiceCalculator
             var netBasis = draft.VatMethod is VatCalculationMethod.PerLineNet or VatCalculationMethod.ByNetTotals;
             var rate = TaxRates[line.TaxCode];
             var basis = (line.PriceBasis == PriceBasis.Net) == netBasis ? value : value.Ratio(netBasis ? 100m : 100m + rate, netBasis ? 100m + rate : 100m);
-            return new WorkingLine(line, discount.ToDecimalExact(), basis);
+            var net = line.PriceBasis == PriceBasis.Net ? value : value.Ratio(100m, 100m + rate);
+            return new WorkingLine(line, discount.ToDecimalExact(), basis, net);
         }).ToArray();
 
-        // Calculate only the pre-global-discount PLN result. Calculate always strips GlobalDiscount;
-        // unsupported document discounts and foreign currency remain guarded by Pending4B.
+        // Commercial amounts and statutory PLN VAT have independent rounding paths.
         var summaries = new List<CalculatedTaxSummary>();
         var netBasis = draft.VatMethod is VatCalculationMethod.PerLineNet or VatCalculationMethod.ByNetTotals;
         var aggregate = draft.VatMethod is VatCalculationMethod.ByNetTotals or VatCalculationMethod.ByGrossTotals;
@@ -134,10 +135,18 @@ public sealed class SalesInvoiceCalculator
             }
             if (group.Any(x => x.FinalNet < 0 || x.FinalGross < 0)) throw new OverflowException("Niespójne kwoty pozycji.");
             var exchange = draft.ExchangeRates.SingleOrDefault();
-            var vatPln = draft.Currency == "PLN" ? legalVat : FinancialMath.RoundRatio(legalVat, exchange!.Rate, exchange.QuotedUnits);
-            var plnBases = group.ToDictionary(x => x.Input.Id, x => x.Vat);
-            var plnAllocation = draft.Currency == "PLN" ? plnBases : FinancialMath.AllocateRatio(vatPln, plnBases, exchange!.Rate, exchange.QuotedUnits);
-            foreach (var line in group) line.VatPln = plnAllocation[line.Input.Id];
+            decimal? vatPln = draft.Currency == "PLN" ? legalVat : null;
+            if (draft.Currency != "PLN" && exchange is not null)
+            {
+                try
+                {
+                    // A zero-tax result remains representable even when its intermediate PLN base does not fit decimal.
+                    vatPln = rate == 0 ? 0m : FinancialMath.RoundRatio(FinancialMath.RoundSum(group.Select(x => x.NetBasis.Ratio(exchange.Rate, exchange.QuotedUnits))), rate, 100m);
+                    if (vatPln > FinancialMath.MaxAmount) throw new OverflowException();
+                }
+                catch (OverflowException) { vatPln = null; }
+            }
+            foreach (var line in group) line.VatPln = draft.Currency == "PLN" ? line.Vat : null;
             summaries.Add(new(group.Key, aggregate ? (netBasis ? calculationBase : calculationBase - legalVat) : Sum(group.Select(x => x.FinalNet)), legalVat, aggregate ? (netBasis ? calculationBase + legalVat : calculationBase) : Sum(group.Select(x => x.FinalGross)), vatPln,
                 new(1, draft.VatMethod, netBasis ? PriceBasis.Net : PriceBasis.Gross, calculationBase, rate)));
         }
@@ -145,9 +154,16 @@ public sealed class SalesInvoiceCalculator
         var lines = work.Select(x => new CalculatedInvoiceLine(x.Input.Id, x.Discount, x.GlobalDiscount, draft.GlobalDiscountBasis,
             x.FinalNet, x.Vat, x.FinalGross, x.VatPln, x.Adjustment,
             VatAmountOrigin.PerLineCalculation, x.BaseAdjustment)).ToArray();
-        var net = Sum(summaries.Select(x => x.Net)); var vat = Sum(summaries.Select(x => x.Vat)); var gross = Sum(summaries.Select(x => x.Gross)); var pln = Sum(summaries.Select(x => x.VatPln));
-        if (new[] { net, vat, gross, pln }.Concat(lines.SelectMany(x => new[] { x.Net, x.Vat, x.Gross, x.VatPln })).Any(x => x > FinancialMath.MaxAmount)) throw new OverflowException();
-        return new(true, [], lines, summaries, net, vat, gross, pln, 0m);
+        var net = Sum(summaries.Select(x => x.Net)); var vat = Sum(summaries.Select(x => x.Vat)); var gross = Sum(summaries.Select(x => x.Gross)); decimal? pln = null;
+        if (summaries.All(x => x.VatPln.HasValue))
+        {
+            try { pln = Sum(summaries.Select(x => x.VatPln!.Value)); } catch (OverflowException) { }
+        }
+        if (new[] { net, vat, gross }.Concat(lines.SelectMany(x => new[] { x.Net, x.Vat, x.Gross })).Any(x => x > FinancialMath.MaxAmount)) throw new OverflowException();
+        if (pln > FinancialMath.MaxAmount) pln = null;
+        var issues = missing.ToList();
+        if (pln is null && issues.Count == 0) issues.Add(new("exchangeRates", "ArithmeticRange", "VAT PLN przekracza zakres wymaganych wyników."));
+        return new(issues.Count == 0, issues, lines, summaries, net, vat, gross, pln, 0m);
     }
 
     private static decimal Sum(IEnumerable<decimal> values) => values.Aggregate(0m, (a, b) => checked(a + b));
@@ -159,16 +175,17 @@ public sealed class SalesInvoiceCalculator
         return value;
     }
 
-    private sealed class WorkingLine(SalesInvoiceLineInput input, decimal discount, FinancialMath.ExactValue basis)
+    private sealed class WorkingLine(SalesInvoiceLineInput input, decimal discount, FinancialMath.ExactValue basis, FinancialMath.ExactValue netBasis)
     {
         public SalesInvoiceLineInput Input { get; } = input;
         public decimal Discount { get; } = discount;
         public FinancialMath.ExactValue Basis { get; } = basis;
+        public FinancialMath.ExactValue NetBasis { get; } = netBasis;
         public decimal GlobalDiscount { get; set; }
         public decimal FinalNet { get; set; }
         public decimal Vat { get; set; }
         public decimal FinalGross { get; set; }
-        public decimal VatPln { get; set; }
+        public decimal? VatPln { get; set; }
         public decimal Adjustment { get; set; }
         public decimal BaseAdjustment { get; set; }
     }

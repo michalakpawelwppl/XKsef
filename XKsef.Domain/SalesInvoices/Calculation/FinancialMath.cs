@@ -38,6 +38,26 @@ public static class FinancialMath
             return new(numerator * n, denominator * d);
         }
 
+        internal decimal Round(int scale) => FromCoefficient(RoundInteger(numerator * BigInteger.Pow(10, scale), denominator), scale);
+        internal BigInteger CeilingScaled(int scale)
+        {
+            var quotient = BigInteger.DivRem(numerator * BigInteger.Pow(10, scale), denominator, out var remainder);
+            return quotient + (remainder > 0 ? 1 : 0);
+        }
+        // All decimal representations of coefficient * this, for an integer price coefficient.
+        internal IEnumerable<(BigInteger Multiple, BigInteger Maximum)> DecimalLattices()
+        {
+            var max = (BigInteger.One << 96) - 1;
+            for (var scale = 0; scale <= 28; scale++)
+            {
+                var scaled = numerator * BigInteger.Pow(10, scale);
+                var multiple = denominator / BigInteger.GreatestCommonDivisor(scaled, denominator);
+                var unit = scaled * multiple / denominator;
+                if (unit.IsZero) { yield return (BigInteger.One, BigInteger.Pow(10, 22) - 1); yield break; }
+                yield return (multiple, max / unit * multiple);
+            }
+        }
+
         internal decimal RoundAmount() => FromCoefficient(RoundInteger(numerator * 100, denominator), 2);
 
         // LineDiscount is a required exact decimal result in the calculation/snapshot contract.

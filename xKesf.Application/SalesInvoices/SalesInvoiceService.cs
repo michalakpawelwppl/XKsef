@@ -9,6 +9,14 @@ namespace xKsef.Application.SalesInvoices;
 
 public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITenantService tenants, IContractorService contractors, SalesInvoiceCalculator calculator, TimeProvider clock, SalesInvoiceIssuanceValidator issuanceValidator, ITenantPermissionService permissions, IInvoiceNumberSeriesRepository numberSeries, ISalesInvoiceApprovalSnapshotWriter snapshots) : ISalesInvoiceService
 {
+    public async Task<PriceConversionResult> ConvertPriceAsync(Guid tenantId, string userId, SalesInvoiceDraft draft, Guid lineId, PriceBasis target, CancellationToken cancellationToken = default)
+    {
+        await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, cancellationToken);
+        var result = SalesInvoicePriceConversion.Convert(draft, lineId, target, cancellationToken);
+        await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, cancellationToken);
+        return result;
+    }
+
     public async Task<SalesInvoiceListPage> ListAsync(Guid tenantId, string userId, SalesInvoiceListQuery query, CancellationToken cancellationToken = default)
     {
         await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesRead, cancellationToken);
