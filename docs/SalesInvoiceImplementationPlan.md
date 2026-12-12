@@ -1,5 +1,9 @@
 # xKsef — plan implementacji faktur sprzedaży
 
+> **Formalny odbiór 4C i zamknięcie etapu 4 — 2026-12-12.** Właściciel zaakceptował 4C, późniejsze UX oraz rozwiązane 4C-AUD-R01–R04. Baseline odbiorowy **5739/5745**, 6 błędów schowka WPF objętych wyłącznie zaakceptowanym wyjątkiem, 0 pominięć; nie jest to całkowicie zielona regresja. 4C-REAUD-R01 otwarte Low do wznowienia 4B-B (Deferred); OPT1-AUD-R01 otwarte nieblokujące. Rozwój WPF tymczasowo wstrzymany, priorytet React i backend. Następny krok: analiza nierozpoczętego etapu 5 „Centralne słowniki VAT i walut”; bez rozpoczynania go w odbiorze. Pełne rozstrzygnięcia w końcowym rozdziale SalesInvoiceImplementationPlan.md. Wcześniejsze sprzeczne statusy poniżej są historią.
+
+> **4C — zaimplementowany i zweryfikowany, 2026-12-05:** decyzja 4C.1 (wariant A) zrealizowana jako jeden pakiet kalkulatora React i ręcznego formularza podstawowego Draft przed etapami 5–6; uzupełnienia pozostają w etapie 7. Weryfikacja 5601/5601 (4657 .NET, 13 GUS offline, 743 React, 188 Playwright), bez błędów i pominięć. Gotowy do niezależnego audytu i odbioru wizualnego, bez formalnej akceptacji. Formalny baseline 5223/5223 bez zmian. 4B-B Deferred; etapy 5–7 nierozpoczęte. Szczegóły w końcowym rozdziale planu. Starsze wskazania nierozpoczętego 4C opisują historię.
+
 > **Formalne zamknięcie 4B-C — 2026-12-05:** właściciel formalnie zaakceptował i zamknął kompletny pakiet wraz z niezależnym audytem bez błędów blokujących. Obowiązuje `sales-v4`. Nowy formalny baseline: **5223/5223** (.NET 4646, GUS offline 13, React 400, Playwright 164), **+283** względem 4940, zero błędów i pominięć. **4BC-AUD-R01 informacyjne, rozstrzygnięte i zamknięte; 4BC-AUD-R02 Low, nieblokujące, zaakceptowane do ponownej oceny w 4C.** 4B-B pozostaje **Deferred**. **Następny punkt wznowienia: analiza 4C — kalkulator i formularz faktury sprzedaży w React; nierozpoczęta.** Wcześniejsze zapisy o oczekiwaniu na audyt/odbiór i baseline 4940 opisują historię. Szczegóły odbioru na końcu dokumentu.
 
 > **Historyczny stan implementacji 4B-C przed odbiorem — 2026-12-05:** plan oraz decyzje 4B-C.1/4B-C.2 zaakceptowane 2026-12-04. Implementacja `sales-v4` przeszła pełną regresję **5223/5223** i jest gotowa do niezależnego audytu, bez formalnego odbioru. Baseline nadal **4940/4940**, 4B-B **Deferred**, 4C nierozpoczęty. Raport realizacji na końcu dokumentu; wcześniejsze punkty wznowienia opisują historię.
@@ -72,7 +76,7 @@ Każdy etap dostarcza osobno weryfikowalny rezultat i testy odpowiednie do zmian
 - **Zakres:** jedna z czterech metod VAT wspólna dla dokumentu, niezależny typ ceny per pozycja (B2), trzy typy rabatu pozycji (rabat globalny odłożony poza aktualny zakres), dokładna arytmetyka i zmiany typu ceny. Sumacyjne podsumowania bez alokowania różnic na pozycje; kwota do zapłaty z podsumowania. Osobny VAT PLN od podstaw grup według §21, skale i reguły walut po weryfikacji ograniczeń. Rozdział integralności Draft i walidacji zatwierdzania/wystawiania; błędny rabat pozostaje w projekcie. Wersjonowanie algorytmu i wyników.
 - **Zależności:** etap 3, wcześniejsze rozstrzygnięcia obliczeniowe. Czysty kalkulator testować na jawnych danych referencyjnych i kursach wejściowych; dostawcy słowników/kursów z etapów 5/8 nie blokują jego testów.
 - **Kryteria zakończenia / testy:** przykłady referencyjne wszystkich czterech metod dokumentu, mieszane typy cen i stawki, kolejność pozycji, 100%/nadmierny rabat, granice decimal, waluty i VAT PLN, zero/null i Draft. Backend autorytatywny, bez ukrytych korekt; odczyt historii nie przelicza zatwierdzeń. Dopuszczalne różnice pozycji i podsumowania nie blokują zatwierdzenia (B2).
-- **Status:** etapy 1–3, 4A, 4B-A i 4B-C formalnie zamknięte. Baseline 5223/5223. 4B-B Deferred; następna analiza 4C, nierozpoczęta. 4C nie wymaga ukończenia 4B-B.
+- **Status:** zakończony i formalnie zaakceptowany 2026-12-12 wraz z 4C, z udokumentowanymi wyjątkami. Baseline 5739/5745 (6 zaakceptowanych błędów WPF, 0 pominiętych). 4B-B Deferred; 4C-REAUD-R01 otwarte Low do jego wznowienia. Następna analiza: nierozpoczęty etap 5.
 - **Decyzje etapu 2:** [2.2](SalesInvoiceFunctionalSpecification.md#decyzja-2-2), [2.5](SalesInvoiceFunctionalSpecification.md#decyzja-2-5), [2.6](SalesInvoiceFunctionalSpecification.md#decyzja-2-6), [2.7](SalesInvoiceFunctionalSpecification.md#decyzja-2-7), [2.8](SalesInvoiceFunctionalSpecification.md#decyzja-2-8), [2.9](SalesInvoiceFunctionalSpecification.md#decyzja-2-9), [2.11](SalesInvoiceFunctionalSpecification.md#decyzja-2-11), [2.14](SalesInvoiceFunctionalSpecification.md#decyzja-2-14), [2.15](SalesInvoiceFunctionalSpecification.md#decyzja-2-15).
 - **Uzupełnienie odbioru i testów:** Zachować wersję algorytmu i FinancialMath; bez zgodności starego kalkulatora dla usuwanych testowych danych i bez przeliczania historii wystawionych. Testy: poprawne pozycje zachowują wyniki, nieobliczalne null i CalculationComplete=false, bez końcowej sumy. Błędny/nierozdzielalny rabat globalny zachować, pozycje oznaczyć jako przed nim; blokada zatwierdzania. Historyczne wymaganie najbliższej kwoty przy niewykonalności globalnej jest odłożone z 4B-B i nie blokuje pozostałych pakietów. Wspólne JSON .NET/React, klasyfikacja ostrzeżeń, atomowy zapis wejścia/wyników; bez zaufania do wyników klienta.
 
@@ -81,7 +85,7 @@ Każdy etap dostarcza osobno weryfikowalny rezultat i testy odpowiednie do zmian
 - **Zakres:** VAT z kodami FA(3), okresami i snapshotami; podstawy zwolnień, tekst własny i wiele podstaw; centralne Currencies z ISO 4217 i minor units. Dostępność/kolejność VAT i domyślność według specyfikacji, bez własnych stawek i tenantowej dostępności/kolejności walut.
 - **Zależności:** etapy 3–4; weryfikacja kodów, okresów i limitów eksportu.
 - **Kryteria zakończenia / testy:** kompletność danych, okresy, reset i dozwolone nadpisania, niezmienność snapshotów, integracja kalkulatora z metadanymi waluty. Testy DB/API bez zapytań zewnętrznych przy każdej operacji.
-- **Status:** planowany — listy zaszyte w kodzie nie są docelowymi słownikami.
+- **Status:** następny — analiza nierozpoczęta po formalnym zamknięciu etapu 4 (2026-12-12); bez rozpoczęcia szczegółowego projektu i implementacji. Listy zaszyte w kodzie nie są docelowymi słownikami.
 - **Decyzje etapu 2:** [2.10](SalesInvoiceFunctionalSpecification.md#decyzja-2-10), [2.11](SalesInvoiceFunctionalSpecification.md#decyzja-2-11).
 
 ### 6. Kartoteka produktów i usług
@@ -1896,3 +1900,201 @@ Przed zamknięciem master, HEAD/lokalny i zdalny origin/master = a0b58d984c30f64
 Manifest kompletnego pakietu do jednego commita: **25 plików, 19 M / 6 N / 0 D**, wyszczególnionych w rozdziale „Manifest 4B-C”. Zmiany po audycie dotyczą wyłącznie SalesInvoiceFunctionalSpecification.md, SalesInvoiceImplementationPlan.md i XKSEF_CONTEXT.md. Kontrola git diff --check jest wymagana przed commitem. Commit obejmuje całą zaakceptowaną implementację i dokumentację odbioru, zgodnie ze zleceniem właściciela.
 
 Otwarte: **OPT1-AUD-R01**, **JsonRequired do oceny w 4C**, **4BC-AUD-R02 do oceny w 4C** oraz **przyszłe testy wydajności i współbieżności BigInteger**. **Dokładny następny punkt wznowienia: analiza pakietu 4C — kalkulator i formularz faktury sprzedaży w React, nierozpoczęta.** Nie rozpoczęto jej w ramach formalnego zamknięcia.
+
+
+## 4C — realizacja zaakceptowanego planu (2026-12-05)
+
+Decyzja właściciela 4C.1, wariant A: jeden pakiet kalkulatora React i działającego ręcznego formularza podstawowej faktury VAT Draft przed słownikami (etap 5) i kartoteką produktów (etap 6). Etap 7 uzupełni formularz później. Nie implementujemy zastępczych kartotek, globalnych rabatów (4B-B Deferred), automatycznych kursów, rat, lease, autosave, trwałych preferencji ani wystawiania. Implementacja w toku; baseline formalny 5223/5223 bez zmian. OPT1-AUD-R01 i przyszłe testy wydajności/współbieżności BigInteger pozostają otwarte. Nullable Value z wymaganą obecnością JSON rozwiązuje reprezentację pustego rabatu Draft; matematyka poprawnych wejść sales-v4 bez zmian. Podgląd bez zapisu zwraca grupy handlowe z nullable VAT PLN (4BC-AUD-R02), bez odtwarzania B2 z zaokrąglonych pozycji. Wyniki weryfikacji i instrukcja uruchomienia zostaną uzupełnione po wykonaniu testów.
+
+### 4C — instrukcja praktycznego uruchomienia i odbioru
+
+1. Wymagane są SQL Server/LocalDB z bazą aplikacji zgodną ze wszystkimi istniejącymi migracjami, skonfigurowane ASP.NET Core API oraz zbudowany frontend. WPF nie jest wymagany do formularza. Istniejące zależności startowe API (w tym skonfigurowany CredentialService) pozostają bez zmian. Formularz nie pobiera kursów z NBP/ECB ani nie wysyła do KSeF; GUS jest wywoływany tylko na żądanie użytkownika.
+2. W katalogu xKsef.Web wykonać npm run build. Serwować dist przez istniejący mechanizm BrowserFrontend:Path API, pod tym samym originem co API. Przykład z katalogu repozytorium: dotnet run --project xKsef.Api/xKsef.Api.csproj --launch-profile https -- --BrowserFrontend:Path=C:\Users\pmichalak\source\repos\XKsef\xKsef.Web\dist. Adres: https://localhost:7127/app/sales-drafts; nowy formularz: https://localhost:7127/app/sales-drafts/new; odczyt/edycja: /app/sales-drafts/{GUID}. Sam serwer Vite bez proxy nie zapewnia połączenia z API. Przeglądarka korzysta z istniejącej sesji cookie i CSRF.
+3. Przed uruchomieniem na roboczej bazie właściciel musi potwierdzić jej zgodność z istniejącymi migracjami. Wcześniejszy stan kontekstu wskazywał niewdrożone migracje 3D/3E; kolejne istniejące migracje obejmują także stan obliczeń 4A. 4C nie dodaje migracji. Automatyczna weryfikacja schematu przy starcie nie zastępuje zgody na aktualizację bazy. W ramach implementacji nie aktualizowano roboczej bazy ani nie uruchamiano przeciw niej testów.
+4. Użytkownik wymaga członkostwa w aktywnym tenancie oraz SalesInvoices.Read i SalesInvoices.EditDraft do tworzenia/edycji. Backend nadal egzekwuje uprawnienia przy każdej operacji; role nie zastępują granularnych praw. Ograniczony odczyt serii w opcjach formularza nie wymaga InvoiceNumberSeries.Manage i nie udostępnia administracyjnej konfiguracji/historycznych ustawień. Aktywna seria FV i jej domyślność są używane, jeśli skonfigurowano je wcześniej. Brak serii lub nabywcy nie uniemożliwia zachowania biznesowo niekompletnego Draft.
+5. Wybrać tenanta, wejść w Handel → Projekty sprzedaży → Nowa faktura. Wpisać ręcznie nazwę pozycji, ilość 1, cenę netto 10, VAT 23%; oczekiwane kwoty 10,00 / 2,30 / 12,30 PLN. Wybrać lub wpisać nabywcę. Zapisz projekt zachowuje Draft bez finalnego numeru. Zapisz i zamknij przenosi do listy, z której otwiera się ten sam GUID. Nowy GUID dokumentu i pozycji powstaje w React bez wcześniejszego rekordu SQL.
+6. Odbiór właściciela: układ i stały pasek podsumowania/operacji; fokus nazwy; dodawanie przyciskiem i Tab po ostatniej kompletnej pozycji; duplikowanie z nowym GUID; szczegóły; brak sortowania/filtrowania. Sprawdzić trzy rodzaje rabatu, pustą wartość wybranego rabatu i ponowne otwarcie, zero, cztery metody VAT i różnicę B2. Przykład: trzy Net 0,024, ilość 1, 23%, ByNetTotals dają grupę 0,07/0,02/0,09, mimo sum pozycji 0,06/0,00/0,06.
+7. Sprawdzić aktywnego kontrahenta, GUS, nabywcę jednorazowego i lokalną zmianę danych bez zmiany kartoteki; automatyczny wybór po dodaniu. Zmiana waluty wymaga jawnego potwierdzenia, bez przeliczania cen: ceny i kwotowe rabaty ręczne wymagają uzupełnienia w nowej walucie. Anulowanie niczego nie zmienia. EUR bez kursu zachowuje handlowe wyniki/grupy i pokazuje brak VAT PLN. Zastosować dodatni ręczny kurs z datą i Rate/QuotedUnits; dla PLN sekcja kursów jest ukryta. Podstawowe płatności nie zastępują przyszłego modułu rat i rozrachunków.
+8. Sprawdzić błąd zapisu, konflikt RowVersion, edycję podczas oczekiwania na odpowiedź, anulowanie wyjścia/zmiany tenanta i zamknięcie strony. Utrata sesji/uprawnień ma usuwać niedostępne dane mimo ochrony niezapisanych zmian. Odczyt historycznego Approved prezentuje zapisane wyniki i wersję bez podglądu sales-v4. Draft z dodatnim rabatem globalnym zachowuje żądanie i blokadę; nie ma edytora ani operacji jego usunięcia. Wystawianie/XML/PDF pozostają poza 4C.
+
+Odbiór wizualny należy do właściciela. Testy automatyczne i lokalne pomiary przeglądarki nie stanowią produkcyjnego SLA ani potwierdzenia wydajności współbieżnego backendu BigInteger. OPT1-AUD-R01 pozostaje otwarte i nieblokujące. 4B-B pozostaje Deferred; etapy 5–7 nie są rozpoczynane w ramach 4C.
+
+### Manifest roboczy implementacji 4C
+
+37 plików: 21 zmodyfikowanych, 16 nowych, bez usunięć; staging pusty. Brak zmian migracji, schematu SQL, WPF, poświadczeń i roboczej bazy. Nie wykonano commita/push. Pełny manifest:
+
+- M: XKsef.Domain/SalesInvoices/Calculation/SalesInvoiceCalculationIssues.cs
+- M: XKsef.Domain/SalesInvoices/Calculation/SalesInvoiceCalculator.cs
+- M: XKsef.Domain/SalesInvoices/Calculation/SalesInvoiceCurrencies.cs
+- M: XKsef.Domain/SalesInvoices/Calculation/SalesInvoicePriceConversion.cs
+- M: XKsef.Domain/SalesInvoices/SalesInvoiceTypes.cs
+- M: docs/SalesInvoiceFunctionalSpecification.md
+- M: docs/SalesInvoiceImplementationPlan.md
+- M: docs/XKSEF_CONTEXT.md
+- M: xKesf.Application/SalesInvoices/ISalesInvoiceRepository.cs
+- M: xKesf.Application/SalesInvoices/SalesInvoiceContractMapper.cs
+- M: xKesf.Application/SalesInvoices/SalesInvoiceService.cs
+- M: xKsef.Api/Controllers/SalesInvoicesController.cs
+- M: xKsef.Contracts/SalesInvoices/SalesInvoiceContracts.cs
+- M: xKsef.Web/src/app/App.tsx
+- M: xKsef.Web/src/app/AppShell.tsx
+- M: xKsef.Web/src/app/styles.css
+- M: xKsef.Web/src/features/contractors/ContractorApiClient.ts
+- M: xKsef.Web/src/features/contractors/ContractorDialog.tsx
+- M: xKsef.Web/src/platform/api/ApiClient.ts
+- M: xKsef.Web/src/platform/api/ApiError.ts
+- M: xKsef.Web/src/platform/session/BrowserSessionStore.ts
+- N: xKsef.Tests/Domain/SalesInvoice4CTests.cs
+- N: xKsef.Tests/Integration/SalesInvoice4CTests.cs
+- N: xKsef.Web/src/features/salesInvoices/LineGrid.tsx
+- N: xKsef.Web/src/features/salesInvoices/SalesApiClient.test.ts
+- N: xKsef.Web/src/features/salesInvoices/SalesApiClient.ts
+- N: xKsef.Web/src/features/salesInvoices/SalesDrafts.tsx
+- N: xKsef.Web/src/features/salesInvoices/SalesInvoiceForm.tsx
+- N: xKsef.Web/src/features/salesInvoices/calculator.test.ts
+- N: xKsef.Web/src/features/salesInvoices/calculator.ts
+- N: xKsef.Web/src/features/salesInvoices/calculator.worker.ts
+- N: xKsef.Web/src/features/salesInvoices/exact.ts
+- N: xKsef.Web/src/features/salesInvoices/formState.ts
+- N: xKsef.Web/src/features/salesInvoices/format.ts
+- N: xKsef.Web/src/features/salesInvoices/types.ts
+- N: xKsef.Web/src/features/salesInvoices/useCalculation.ts
+- N: xKsef.Web/tests/e2e/sales-form.spec.ts
+
+### 4C — zakres zrealizowany i granice odbioru
+
+Zrealizowano decyzję 4C.1 (wariant A) jako jeden pakiet: ręczny formularz podstawowej faktury VAT Draft, osobna lista/trasa, nagłówek i daty, aktywne serie, snapshot sprzedawcy, nabywca z aktywnej kartoteki lub jednorazowy/GUS, lokalne zmiany i automatyczny wybór po dodaniu. Edytor AG Grid Community ma stabilne GUID, bezpośrednią edycję, szczegóły (indeks, GTIN, klasyfikacje, GTU i procedura), dodawanie/Tab/fokus, duplikowanie i usuwanie pozycji, bez sortowania i filtrowania. Wdrożono cztery metody VAT dokumentu i niezależny PriceBasis, trzy rabaty pozycyjne, waluty wspierane przez sales-v4, ręczny Rate/QuotedUnits, konwersję przez istniejący endpoint, grupy B2 i VAT PLN, wyniki częściowe, proste płatności, zapis i zapis z zamknięciem oraz ochronę nawigacji, zamknięcia strony i zmiany tenanta.
+
+Dokument ma jeden reducer, oddzielne surowe teksty i sparsowane wartości. Nieprawidłowy tekst nie zastępuje wartości zerem; blokuje zapis technicznie niepoprawnego wejścia. Osobna, niezapisywana projekcja obliczeń oznacza błędne pole jako brakujące, dzięki czemu poprawne pozostałe pozycje zachowują wyniki. Kalkulator TS wykorzystuje dokładne ułamki BigInt i jawne zaokrąglenia/limity zgodne z sales-v4; nie dodano decimal.js. Dla dokumentów powyżej 200 pozycji działa Web Worker. Wejście liczbowe jest ograniczane przed BigInt. Backend pozostaje autorytatywny, a rozbieżności są pokazywane bez nadpisywania wejścia. Nie zmieniono zaakceptowanych wzorów finansowych backendu ani wersji sales-v4.
+
+JsonRequired rozwiązano przez nullable Value przy nadal wymaganej obecności właściwości JSON. Obiekt rabatu z value:null zachowuje rodzaj w API/SQL/odczycie, pozostaje nieobliczalny i blokuje zatwierdzenie; brak całego rabatu jest odrębnym poprawnym stanem bez rabatu. Zachowano poprawne dane historyczne i hashe operacji. 4BC-AUD-R02 rozwiązano dla bieżącego formularza przez POST /api/sales-invoices/preview, bez zapisu: grupy handlowe zawierają nullable VatPln. Nie zmieniono istniejącego modelu utrwalonych grup ani historycznych snapshotów. Nie odtwarza się B2 z zaokrąglonych pozycji. Endpoint zachowuje autoryzację, tenanty, CSRF, limit 4 MB i 10000 pozycji; równoległe obliczenia są ograniczone do czterech bez kolejki (429 z Retry-After). GET /api/sales-invoices/form-options udostępnia tylko dane formularza i ograniczony wybór serii, bez nadawania prawa administracji numeracją. Listy możliwości kalkulatora nie są nowymi centralnymi słownikami.
+
+Backend zachowuje lokalny snapshot nabywcy przy pierwszym zapisie, jednocześnie sprawdzając powiązanie z tenantem; dotychczasowe wybieranie kontrahenta przez samo ID nadal rozwiązuje dane kartoteki. Klient wykorzystuje zwracany identyfikator kontrahenta, zachowuje nieedytowane sekcje, wpłaty i snapshoty, bezpiecznie odczytuje strukturalne issues/kody/stan operacji. Konwersja korzysta z rzeczywistego pola line kontraktu backendu. Błędy, konwersje i zapisy są powiązane z kontekstem i rewizją edycji. Niepewne tworzenie jest ponawiane tym samym OperationId i zamrożonym payloadem; spóźniony zapis aktualizuje potwierdzoną wersję bez nadpisania nowszego wejścia. Utrata sesji/uprawnień omija ochronę dobrowolnego wyjścia i usuwa niedostępne dane.
+
+4B-B pozostaje Deferred: brak edytora, obliczeń i nowej operacji usunięcia globalnego rabatu. Istniejące żądanie jest zachowane, z blokadą i oznaczeniem wyników sprzed rabatu. Nie rozpoczęto etapów 5–7. Dalsze słowniki, produkty, integracje i uzupełnienia formularza pozostają w tych etapach. Automatyczne kursy, raty, druga waluta płatności, kartoteka rachunków, autosave, lease, trwałe preferencje, kopia dokumentu, rozbudowane sekcje, XML/PDF i wystawianie nie należą do 4C. Nie dodano ani nie wykonano migracji SQL; robocza baza pozostała nieużywana przez automatyczne testy. Rozwiązania JsonRequired i 4BC-AUD-R02 są zrealizowane implementacyjnie i wymagają niezależnego audytu 4C, nie oznaczają formalnego odbioru.
+### 4C — końcowa weryfikacja implementacji (2026-12-05)
+
+**Pakiet zaimplementowany, gotowy do niezależnego audytu i praktycznego odbioru wizualnego właściciela. Nie jest formalnie zaakceptowany. Formalny baseline nadal 5223/5223.** Następny punkt: niezależny audyt 4C oraz odbiór wizualny; nie rozpoczynamy etapu 5 ani pozostałych prac etapów 5–7.
+
+| Zestaw | Końcowy wynik | Zmiana względem formalnego baseline |
+|---|---:|---:|
+| .NET, wymagany GusQuota.Sql.runsettings | 4657/4657 | +11 |
+| GUS offline | 13/13 | 0 |
+| React/Vitest | 743/743 | +343 |
+| Playwright | 188/188 | +24 |
+| Razem weryfikacja implementacji | **5601/5601** | **+378** |
+
+Zero błędów i pominięć w końcowych zestawach. .NET: 1073 Integration i 3584 pozostałe, pełny przebieg 30 min 10 s; 13 quota SQL jest wliczonych w .NET, nie w odrębne 13 GUS offline. React obejmuje 337 testów kalkulatora/modelu edycji (w tym wszystkie 118 wektorów 4B-A, 117 unikalnych wejść, i 192 wektory 4B-C), 6 testów nowego klienta API oraz 400 wcześniejszych. Dodatkowe przypadki obejmują literalnie wyprowadzone wyniki dla połówek grosza, czterech metod, dużych ilości, dokładnego znoszenia rabatu, zerowego VAT przy ogromnej podstawie PLN, Rate/QuotedUnits, B2 bez kursu, częściowych wyników oraz rewizji/surowego tekstu. Oczekiwania tych przypadków nie pochodzą z produkcyjnego kalkulatora TS. Nie doliczamy ponownie wektorów, asercji, prób pomiarowych i celowanych powtórzeń.
+
+24 nowe scenariusze Playwright sprawdzają tworzenie/odczyt/pusty rabat, retry OperationId i późniejsze zmiany, zapis z zamknięciem, konflikt wersji, ochronę wyjścia i zmianę tenanta, unieważnienie sesji, spóźnione odpowiedzi, atomową zmianę waluty, niedokończony kurs, duplikowanie/Tab/fokus, zachowanie danych rozszerzonych i wpłat, historyczny odczyt bez przeliczania, blokadę rabatu globalnego, uprawnienia, GUS i nowego kontrahenta, 10000 pozycji, pozytywną konwersję rzeczywistego kontraktu line, brak aktywnego tenanta, czyszczenie opcjonalnego rachunku i pełny selektor aktywnych kontrahentów. Playwright używa kontrolowanego API; rzeczywiste API/SQL są niezależnie weryfikowane w .NET na izolowanych LocalDB. Nie są to testy przeciw roboczej bazie, rzeczywistemu GUS lub KSeF.
+
+Końcowy pomiar 10000 prostych pozycji PLN w rzeczywistym Chromium: **1080,5 ms** dla całej próby Worker (uruchomienie, przekazanie danych i obliczenia), **97** zdarzeń timera głównego wątku w tym czasie. Pełny formularz osiągnął widoczne podsumowanie w **2039 ms**, renderując **21** wierszy dzięki wirtualizacji; edycja pozostawała dostępna. W próbach pośrednich Worker miał około 480–890 ms, a formularz około 1,6–2,1 s. To lokalne pomiary jednego scenariusza z kontrolowanym API, nie produkcyjne SLA, test przepustowości ani test współbieżności backendu BigInteger. Nie mierzono tu alokacji pamięci ani working set; wcześniejsze pomiary 4B-A/4B-C pozostają zapisane oddzielnie i bez zmiany interpretacji.
+
+Artefakty lokalne (ignorowane przez Git): artifacts/4c-tests/4c-full-final.trx, 4c-gus-offline.trx i 4c-clipboard-six.trx; artifacts/4c-react-final.log; artifacts/4c-playwright-final.log; artifacts/4c-solution-build-final.log; artifacts/4c-web-build-final.log; artifacts/4c-worker-browser.json, 4c-form-browser.json i 4c-form-10000.png. Końcowa kompilacja całego rozwiązania: kod 0, zero błędów, dwa istniejące NU1510. TypeScript/Vite i kontrola diagnostyki sekretów poprawne. Manifest SHA-256 34 plików kodu/testów znajduje się w artifacts/4c-final-source-manifest.json; po końcowych przebiegach potwierdzono brak zmian w tych plikach. Uzupełnienia po regresji obejmują wyłącznie trzy dokumenty.
+
+#### Przebiegi pośrednie i ostrzeżenia
+
+- Pierwszy pełny .NET: 4656/4657, jeden pusty odczyt systemowego schowka w istniejącym teście WPF InvoiceGridNativeCopyPreservesCellLayoutWithoutHeadersOrExtraPdfRequests(purchase:false). Nie zmieniano WPF ani asercji. Niezależny OleGetClipboard w STA zwrócił HRESULT 0 i obiekt, sześć testów schowka przeszło 6/6, a ponowny pełny .NET zakończył się 4657/4657. Obserwacja pozostaje środowiskowa bez dowodu trwałej przyczyny. Końcowe zestawy używające schowka uruchomiono kolejno, bez nieograniczonych powtórzeń.
+- Pierwszy pełny Playwright: 183/184; istniejący test szybkiej zmiany filtrów dat nie zobaczył początkowego rekordu, wystąpił także ENOENT zapisu trace. W tym przebiegu nieprawidłowo nałożyła się próba drugiego własnego Playwright i przebudowa dist; nie traktujemy go jako prawidłowej końcowej regresji. Test dat przeszedł następnie w celowanym czystym przebiegu i pełnych przebiegach. Późniejsze 186/186 dotyczyło wcześniejszej wersji 4C, a końcowe 188/188 całego obecnego zakresu, bez równoległych uruchomień Playwright i bez przebudowy dist podczas testów.
+- W implementacji poprawiono brak frontendowej kontroli technicznej skali wykazany przez R15, adapter częściowych wektorów (null zamiast nieistniejącej pozycji), obsługę fokusu/Tab, mapowanie pola line konwersji oraz wejście bez aktywnego tenanta. Początkowa asercja SQL nowego testu odwoływała się do ToDraft bez załadowanej nawigacji Details; poprawiono sam odczyt asercji na utrwalony rabat pozycji. Dostosowano selektory nowych testów do rzeczywistego AG Grid i polskich etykiet. Nie zmieniono oczekiwanych wektorów finansowych i nie osłabiono istniejących asercji. Celowane przebiegi nie zwiększają liczby testów.
+- NU1510 dotyczy istniejących referencji System.Security.Cryptography.Xml w Infrastructure i CredentialService; nie usuwano ich poza zakresem. W kompilacjach pośrednich wystąpiły także istniejące CS8765/CS8602 (XML/XSLT), CA1416 (Windows DPAPI) i xUnit2031 w GUS offline; pliki źródłowe tych ostrzeżeń pozostają niezmienione. Node ostrzega o experimental strip-types i pierwszeństwie FORCE_COLOR nad NO_COLOR; nie są to błędy testów. Vite ostrzega o współdzielonym dużym chunku AG Grid ponad 500 kB; brak nowej biblioteki finansowej lub zależności. Git informuje o konwersji LF→CRLF zgodnie z bieżącą konfiguracją; git diff --check ma kod 0, a osobna kontrola wszystkich nowych/zmienionych plików nie wykazała trailing whitespace.
+
+OPT1-AUD-R01 oraz przyszła ocena wydajności i współbieżności BigInteger pozostają otwarte. JsonRequired i 4BC-AUD-R02 rozwiązano implementacyjnie, do niezależnego audytu 4C; 4BC-AUD-R01 i wcześniejsze formalne odbiory pozostają bez zmian. 4B-B Deferred. Brak migracji, operacji na roboczej bazie, commita i push. HEAD/lokalny master/lokalny i rzeczywisty zdalny origin/master pozostają 450b675a775e8ad0c95f79e16b63e281d406ca62. Staging pusty, manifest 21 M / 16 N / 0 D.
+
+## Odbiór praktyczny 4C — trzecia partia zmian, 2026-12-05
+
+Decyzją właściciela zrezygnowano z osobnego widoku listy projektów. Draft jest prezentowany na wspólnej liście Faktury sprzedaży jako „Projekt”; jest to etykieta interfejsu, bez nadawania ani utrwalania numeru. Stara trasa /app/sales-drafts przekierowuje do /app/invoices/sales. Trasy tworzenia i edycji oraz endpointy Draft pozostają dostępne. Dwuklik projektu otwiera formularz z aktualną autoryzacją i AllowedActions; dwuklik importowanej faktury nadal otwiera PDF.
+
+Integracja pozostaje w React: istniejący pełny wynik faktur dla okresu plus wszystkie strony listy Draft i szczegóły dokumentów pobierane z maksymalnie czterema równoległymi odczytami. Dopiero kompletny zestaw jest przekazywany do wspólnego filtrowania, sortowania i liczników tabeli. Zmiana liczby wyników, duplikaty stron lub błąd szczegółów nie prowadzą do prezentacji częściowej listy. Nie dodano endpointu, kontraktu HTTP ani schematu SQL. Koszt dodatkowych odczytów rośnie z liczbą projektów; nie jest to potwierdzenie wydajności dla dowolnej skali ani transakcyjny snapshot wielu żądań.
+
+Dla Draft filtr daty wystawienia dotyczy daty planowanej; projekt bez daty pozostaje widoczny przy tym rodzaju filtra. Przy filtrze przyjęcia do KSeF projekty są wykluczone, ponieważ nie mają takiej daty. Domyślny zakres 30 dni pozostaje bez zmian. Kwoty pochodzą z zapisanych wyników kalkulatora, bez odtwarzania B2 przez sumowanie pozycji; null pozostaje brakiem wyniku. Niekompletność i wyniki przed rabatem globalnym są oznaczane w opisie wiersza i informacji listy. Projekty nigdy nie zwiększają podsumowania wystawionej sprzedaży, również po filtrowaniu tabeli.
+
+Oba przyciski zapisu przekierowują po sukcesie do wspólnej listy. Zachowywany jest kontekst filtrów dat, wyszukiwanie i stan tabeli (w pamięci klienta, z rozdzieleniem generacji sesji/tenanta). Jeżeli odpowiedź potwierdza starszą wysłaną rewizję, a użytkownik wprowadził w międzyczasie nowsze niezapisane zmiany, formularz pozostaje otwarty, aby ich nie utracić. Błąd zapisu nie przekierowuje.
+
+Tylko wiersze automatycznie dodane przez Tab otrzymują nietrwały znacznik pustej pozycji. Opuszczenie dowolnej ich komórki usuwa nadal pusty wiersz po obsłużeniu zdarzeń edycji AG Grid. Wartości domyślne nie chronią przed usunięciem; rzeczywisty wpis, także zero lub nieprawidłowa liczba, chroni pozycję. Wiersze ręcznie dodane i wcześniej zapisane nie podlegają temu mechanizmowi. Zachowane są identyfikatory pozostałych pozycji, czyszczenie stanu walidacji i naturalne przeniesienie fokusu bez ponownego dodawania w tym samym zdarzeniu.
+
+Jawna odmowa uprawnienia SalesInvoices.Read nie jest traktowana jako utrata członkostwa w tenancie; lista pokazuje wówczas tylko dostępne faktury importowane. Pozostałe odmowy 403 i wygaśnięcie sesji zachowują dotychczasową obsługę. Bez zmian zasad finansowych, numeracji, procesów wystawiania i roboczej bazy. Baseline formalny 5223/5223 pozostaje bez zmian; 4C nadal przed formalnym odbiorem i niezależnym audytem. Zachowano 4B-B Deferred, OPT1-AUD-R01, ustalenia JsonRequired oraz przyszłą ocenę wydajności i współbieżności BigInteger.
+Weryfikacja końcowa tej partii: React 762/762 (23 pliki testowe), Playwright 207/207 (7,3 min), zero błędów i pominięć. TypeScript/Vite poprawne; dist odświeżony. Zachowano znane ostrzeżenie o dużym pakiecie JavaScript. Testy integracji klienta obejmują wielostronicowy odczyt, ochronę przed powtarzającymi się stronami i uprawnienia; Playwright obejmuje wspólną listę, podsumowania, oba zapisy, zachowanie filtrów/sortowania oraz usuwanie pozycji i fokus. Backend i kontrakty HTTP nie zmieniły się w tej partii, dlatego nie powtarzano regresji .NET/GUS offline. GUS w testach przeglądarkowych korzystał wyłącznie z atrap. Bez migracji, operacji na roboczej bazie, commita i push. Wyników tych nie przeliczono na nowy formalny baseline.
+### Manifest trzeciej partii odbioru praktycznego 4C
+
+Ścieżki względem xKsef.Web:
+- src/app/App.tsx;
+- src/features/salesInvoices/SalesInvoiceForm.tsx, LineGrid.tsx, formState.ts, types.ts, nowy automaticRows.test.ts; usunięto widok SalesDrafts.tsx;
+- src/modules/invoices/Invoice.ts, InvoiceApiClient.ts, InvoiceFilters.tsx, InvoiceTable.tsx, InvoicesPage.tsx, invoiceColumns.ts, useInvoices.ts, nowe salesDraftRows.ts i salesDraftRows.test.ts;
+- src/platform/api/ApiClient.ts, ApiError.ts, ApiClient.test.ts;
+- src/shared/table/DataTable.tsx;
+- tests/e2e/sales-form.spec.ts, browser-session.spec.ts, real-invoices.spec.ts;
+- tests/fixtures/sharedBrowserSession.ts;
+- odświeżona, ignorowana przez Git zawartość dist/.
+
+Dokumenty: docs/SalesInvoiceFunctionalSpecification.md, docs/SalesInvoiceImplementationPlan.md, docs/XKSEF_CONTEXT.md. Manifest dotyczy tej partii zmian względem wcześniejszej, niezakomitowanej implementacji 4C; nie stanowi listy całego istniejącego diff względem HEAD.
+## 4C — poprawki po audycie R01–R04 (2026-12-12)
+
+Wdrożono wszystkie cztery zlecone poprawki, bez zmiany założeń biznesowych i zaakceptowanego UX. Nie oznacza to formalnego odbioru 4C. Formalny baseline pozostaje 5223/5223; 4B-B pozostaje Deferred, etapu 5 nie rozpoczęto.
+
+- R01: synchroniczny valueSetter AG Grid przekazuje zmiany do istniejącego reducera bez mutowania wierszy przez grid. Zapis kończy edycję i aktualizacje React przez flushSync, czeka na rozpoczęte konwersje podstawy ceny, następnie waliduje aktualny stan i tworzy payload. Ref chroni przed ponownym zapisem. Nie dodano opóźnień ani timerów do zapisu; zachowano OperationId, RowVersion i ochronę nowszych rewizji.
+- R02: warunki kwalifikacji VAT w React obejmują wymaganą zgodność domesticRateCode, taxCode, kraju oraz brak foreignVatRate dla obsługiwanej arytmetyki. Sprzeczna kwalifikacja pozostaje nieobliczalna również przy HTTP 503. Backendowe reguły pozostały bez zmian.
+- R03: globalDiscount.value=null zgłasza RequiredForCalculation pod globalDiscount.value, bez pozycji, grup i sum oraz z resultsBeforeGlobalDiscount=false, zgodnie z backendem. Obiekt rabatu jest zachowany. Zero i dodatnie żądanie zachowują dotychczasowe zasady, w tym GlobalDiscountPending4B; brak alokacji i nowych elementów UI.
+- R04: nawigacja po błędach wyszukuje biznesowy RowNode przez stabilny GUID, następnie przewija i ustawia fokus przez API AG Grid. Nie wylicza przesunięć od paneli. Zachowano Full Width Rows, wysokość do 520 px i wirtualizację.
+
+Trwała regresja: 45 nowych scenariuszy Playwright, wspólne 375 zamrożonych wektorów w docs/analysis/sales-invoice-4c-vectors.json sprawdzanych w 18 grupach przez .NET i React oraz 64 kontrole konwersji i dwie odmowy w testach .NET. Oczekiwane wyniki pochodzą z niezmienionego backendu sales-v4 i nie są generowane podczas testów; niezależne zaakceptowane wektory 4B-A/4B-C zachowano. Dane testowe nie zależą od plików tymczasowych audytu. Kontrola czułości: poprzedni kalkulator nie zgadza się z 22 z 375 nowych wektorów. Zgrupowanie ogranicza koszt utrzymania i liczbę rejestrowanych przypadków bez pomijania wejść.
+
+Celowane: Playwright 45/45, .NET 22/22, React 355/355 (w tym dotychczasowe wektory). Powtórzenie diagnostyki: 2079/2079 zgodnych wyników React/.NET, 66/66 kontroli konwersji, 13/13 prób przeglądarkowych. Nie dodaje się ich ponownie do liczby regresji.
+
+Pełna regresja: .NET 4673/4679 (6 błędów, 0 pominiętych), GUS offline 13/13, React 784/784, Playwright 269/269. Łącznie 5745 wykonanych przypadków: 5739 zaliczonych, 6 niezaliczonych, 0 pominiętych. Przyrost liczby przypadków: +85 względem 5660 i +522 względem formalnego baseline. Jest to liczba uruchomionych testów, nie nowy zaakceptowany baseline.
+
+Sześć błędów dotyczy niezmienionych testów schowka WPF: po dwa warianty TrimmedInvoiceCellsKeepTheirFullTooltipAndNativeClipboardValues, InvoiceGridNativeCopyKeepsLocalDatePolishNumbersNullsAndZeros i InvoiceGridNativeCopyPreservesCellLayoutWithoutHeadersOrExtraPdfRequests. OpenClipboard/OleGetClipboard zgłasza CLIPBRD_E_CANT_OPEN (0x800401D0); samodzielna diagnostyka potwierdziła odmowę dostępu Win32 5. Po wznowieniu schowek był dostępny i izolowane powtórzenie przeszło 6/6 bez zmian kodu/asercji, jednak blokada powróciła pod koniec ponownego pełnego .NET. Oba pełne przebiegi miały 4673/4679. Nie utożsamiamy izolowanego 6/6 z czystym wynikiem całego zestawu. Wymagany jest stabilny dostęp do schowka przez cały przebieg i ponowienie pełnego .NET; nie poprawiano ani nie osłabiano testów WPF.
+
+Czasy końcowych zestawów: .NET 17 min 56 s, GUS offline 2,34 s, React 4,24 s, Playwright 9 min 39 s. Build rozwiązania poprawny (10,56 s, dwa znane NU1510), build frontendu poprawny (5,67 s, znane ostrzeżenie o pakiecie >500 kB), TypeScript poprawny (5,64 s). Node zgłasza znane ostrzeżenie eksperymentalnego strip-types. git diff --check poprawne. Manifest 1095 plików nie zmienił się podczas weryfikacji; po niej dopisano wyłącznie ten raport i aktualizację kontekstu.
+
+Artefakty: %TEMP%/xksef-4c-fixes-20261211/summary.json, dotnet.trx, dotnet-final.trx, clipboard-retry.trx, playwright-report.json, logi buildów i TypeScript oraz podkatalog diagnostics. Pierwsze błędne wywołanie reporterów Playwright zakończyło się przed uruchomieniem testów; poprawiono cytowanie parametru PowerShell. Zachowano również wcześniejsze artefakty audytu. Pliki projektu zmienione względem stanu przed poprawkami: LineGrid.tsx, SalesInvoiceForm.tsx, calculator.ts, sales-form.spec.ts; nowe calculatorCompatibility.test.ts, SalesInvoice4CCompatibilityTests.cs i sales-invoice-4c-vectors.json; aktualizacje SalesInvoiceImplementationPlan.md i XKSEF_CONTEXT.md. To manifest tej poprawki, nie całego wcześniejszego diff 4C.
+
+Nie zmieniano WPF ani backendu produkcyjnego, schematu SQL, poświadczeń i mechanizmów C1/OPT1. Nie wykonywano migracji roboczej bazy, wywołań live GUS/KSeF, commita ani push. HEAD/master/origin/master pozostają 450b675a775e8ad0c95f79e16b63e281d406ca62. Zachowano wcześniejsze niezacommitowane zmiany. Poprawki są zaimplementowane i celowanie zweryfikowane; pełna regresja pozostaje niezaliczona z powodu niestabilnego schowka Windows. 4C pozostaje bez formalnego odbioru. OPT1-AUD-R01 i przyszła ocena wydajności BigInteger pozostają bez zmian.
+
+## Formalny odbiór 4C i zamknięcie etapu 4 — 2026-12-12
+
+Decyzją właściciela pakiet 4C oraz etap 4 są formalnie zaakceptowane i zamknięte z poniższymi wyjątkami i odłożonym zakresem. Ten wpis zastępuje wcześniejsze wskazania oczekiwania na odbiór 4C, baseline 5223/5223 i wymogu ponawiania regresji wyłącznie z powodu wskazanych błędów schowka; starsze wpisy zachowano jako historię. Etap 4 zakończono w przyjętym zakresie bez rabatów globalnych: 4B-B pozostaje Deferred, nie jest uznany za zaimplementowany ani odebrany.
+
+### Rozstrzygnięcia audytowe
+
+- 4C-AUD-R01 — rozwiązane, zaakceptowane i zamknięte: synchroniczny valueSetter przekazuje edycję do reducera, flushSync kończy aktualizację przed walidacją i utworzeniem payloadu. Zapis czeka na konwersje ceny; zachowuje blokadę wielokrotnego zapisu, OperationId, RowVersion i nowsze rewizje. Bez timerów i mutowania wierszy przez grid.
+- 4C-AUD-R02 — rozwiązane, zaakceptowane i zamknięte: zgodne warunki kind/taxCode/domesticRateCode/kraju/foreignVatRate; sprzeczna kwalifikacja pozostaje nieobliczalna przy HTTP 503. Bez zmiany reguł backendu.
+- 4C-AUD-R03 — rozwiązane, zaakceptowane i zamknięte w zakresie pierwotnego pustego value: RequiredForCalculation pod globalDiscount.value, puste wyniki, resultsBeforeGlobalDiscount=false i zachowany obiekt. Nowa różnica dla niepoprawnych wartości ma odrębny identyfikator poniżej.
+- 4C-AUD-R04 — rozwiązane, zaakceptowane i zamknięte: RowNode wyszukiwany przez GUID, prawidłowy fokus i przewijanie niezależnie od paneli i wirtualizacji; brak celu obsługiwany bez błędu.
+- **4C-REAUD-R01 — OTWARTE, Low, nieblokujące; odłożone do wznowienia 4B-B.** Lokalizacja: calculator.ts, warunek niezerowego globalDiscount; backend: SalesInvoiceCalculationIssues.Discount. Reprodukcja: istniejący Draft z Percent 100.0001, 101 lub -1, albo Amount -1; powtórzyć dla czterech metod VAT. React zwraca GlobalDiscountPending4B, backend InvalidDiscount. Przy HTTP 200 formularz przejmuje poprawną diagnozę backendu, przy HTTP 503 zachowuje błędny kod lokalny. Potwierdzono 16 rozbieżności diagnostycznych; 20/20 prób granicznych ma zgodne wyniki finansowe. Końcowe sumy są puste, obliczenia niekompletne, zatwierdzenie zablokowane; wpływ dotyczy komunikatu i możliwego mylnego wskazania przyczyny. To zachowanie istniało przed poprawkami (zgodność starej i obecnej diagnozy 20/20), nie jest ich nową regresją. Zalecenie na czas wznowienia 4B-B: przed Pending4B odwzorować istniejącą walidację ujemnej wartości i Percent >100; nie zmieniać danych wejściowych, flag ani blokad. Przyszłe testy: Percent/Amount, ujemne wartości, zero, 100%, 100%+0.0001, 101%, null i brak obiektu, wszystkie cztery metody VAT; porównywać ścieżki i kody, nie tylko sygnatury finansowe; sprawdzić HTTP 200/503, zachowanie żądania i odmowę zatwierdzenia. W odbiorze nie implementowano tej poprawki ani rabatów globalnych.
+
+### Akceptacja późniejszych zmian UX
+
+Właściciel zaakceptował aktualny wygląd i zachowanie formularza. Odebrano również późniejsze zmiany: wspólną listę sprzedaży z etykietą Projekt bez numerowania i bez wliczania do wystawionej sprzedaży; dwuklik projektu do edycji i importowanej faktury do PDF; powrót obu zapisów do listy z zachowaniem filtrów dat, wyszukiwania i stanu tabeli oraz pozostawienie formularza przy nowszej lokalnej rewizji. Odebrano kompaktowy snapshot sprzedawcy, pełną szerokość nabywcy, aktywny selektor kartoteki (mysz/klawiatura), nabywcę jednorazowego, GUS i automatyczny wybór dodanego kontrahenta bez niejawnej zmiany kartoteki. Jawna odmowa SalesInvoices.Read pozostawia dostępną sprzedaż importowaną i kontekst tenanta.
+
+Szczegóły siedmiu pól (indeks, GTIN, PKWiU, CN, PKOB, GTU, procedura) są Full Width Rows bezpośrednio pod właściwymi pozycjami, z niezależnym otwieraniem wielu paneli, zachowaniem danych i stabilnych GUID. Ikona wspólnie z dwuklikiem otwiera szczegóły; ponowny dwuklik ich nie zamyka, kontrolki i operacje zachowują własne działanie. Panele mają graficzne wyróżnienie i responsywną liczbę kolumn, bez osobnego nagłówka i wewnętrznego przycisku zamykania; zamknięcie ikoną w operacjach. Rozwijanie nie wymusza przewijania całego formularza. Odebrano ikony/tooltipy operacji, przycisk Dodaj pozycję obok nagłówka, dynamiczną wysokość tabeli do 520 px, zachowaną wirtualizację, dostępne przewijanie poziome i informację tylko przy rzeczywistym overflow. Data pozycji używa natywnego edytora daty. Sześć wariantów daty sprzedaży znajduje się w osobnym wierszu, bez przesuwania pozostałych pól. Automatyczna pusta pozycja po Tab jest usuwana przy opuszczeniu komórki; rzeczywisty wpis, także zero lub niepoprawny, ją zachowuje; pozycji ręcznych i zapisanych nie usuwa się automatycznie. Zachowano uzgodnioną stylistykę, odstępy, formatowanie i responsywność.
+
+### Baseline odbiorowy i dowody
+
+**Nowy formalny baseline odbiorowy: 5739/5745 — 6 błędów objętych wyłącznie zaakceptowanym wyjątkiem WPF, 0 pominiętych. To nie jest całkowicie zielona regresja.**
+
+| Zestaw | Wszystkie | Zaliczone | Błędy | Pominięte |
+|---|---:|---:|---:|---:|
+| .NET, profil quota SQL | 4679 | 4673 | 6 | 0 |
+| GUS offline | 13 | 13 | 0 | 0 |
+| React | 784 | 784 | 0 | 0 |
+| Playwright | 269 | 269 | 0 | 0 |
+| Razem | 5745 | 5739 | 6 | 0 |
+
+Poprzedni formalny baseline: 5223/5223. Przyrost wszystkich przypadków: 522. Zachowano wcześniejszą pełną regresję 5660/5660 przed poprawkami audytu (.NET 4657, GUS offline 13, React 766, Playwright 224); po poprawkach przybyło 85 przypadków. Quota SQL jest zawarte w .NET; odrębne 13 GUS offline nie jest powtórzeniem tych testów. Dodatkowych prób i powtórzeń nie dolicza się do baseline.
+
+Pierwszy audyt wykrył dwa Medium i dwa Low; wszystkie R01–R04 poprawiono i poddano ponownej ocenie. Ponowny audyt rekomendował odbiór z nowym nieblokującym Low i wyjątkiem WPF. Dowody: zgodność finansowa React/.NET 2079/2079, konwersje netto/brutto 66/66, 375 wspólnych zamrożonych wektorów w 18 grupach obu platform, zachowane niezależne wektory 4B-A/4B-C, 45 nowych scenariuszy Playwright, celowane .NET 22/22 i React 355/355. Stary kalkulator nie zgadza się z 22 z 375 nowych wektorów. W ponownym audycie: Playwright 64/64 (45 trwałych, 13 pierwotnych, 6 dodatkowych), developerski StrictMode 19/19 bez wykrytych kontrolowanych ostrzeżeń flushSync, dodatkowe próby stanu/idempotencji/sesji 6/6, blokady zatwierdzania 219/219, cztery próby UI potwierdzające Low. Wszystkie buildy i TypeScript poprawne; git diff --check poprawne. Znane ostrzeżenia: NU1510, duży chunk Vite i eksperymentalny strip-types Node.
+
+Ograniczenia ponownego audytu: ten sam agent/sesja co implementacja, co ogranicza niezależność personalną; przeglądarkowe API kontrolowane, bez nowej pełnej próby React–API–SQL i testu obciążenia. Sygnatury 2079 prób porównują finanse, nie pełen kontrakt diagnostyczny, dlatego nie wykrywały Low. Wektory 375 mają zamrożone wyniki backendu, nie są nowym niezależnym modelem matematycznym; wcześniejsze niezależne wzorce zachowano. Systemowego okna kalendarza poza DOM nie zweryfikowano automatycznie. Ograniczenia są przyjęte w odbiorze. Artefakty referencyjne: %TEMP%/xksef-4c-acceptance-20261211/, xksef-4c-audit-20261211/, xksef-4c-fixes-20261211/ i xksef-4c-reaudit-20261212/; nie wchodzą do commita ani zależności trwałych testów.
+
+### Wyjątek WPF i priorytet projektu
+
+Właściciel tymczasowo wstrzymał rozwój WPF. Priorytet: React i backend. Kod i testy WPF pozostają zachowane; bez usuwania, automatycznego pomijania i modyfikowania. Wyjątek odbiorowy obejmuje wyłącznie dwa warianty purchase=True/False każdego z trzech testów InvoiceContextIsolationTests: TrimmedInvoiceCellsKeepTheirFullTooltipAndNativeClipboardValues, InvoiceGridNativeCopyKeepsLocalDatePolishNumbersNullsAndZeros oraz InvoiceGridNativeCopyPreservesCellLayoutWithoutHeadersOrExtraPdfRequests. Ich błąd to CLIPBRD_E_CANT_OPEN (0x800401D0). Izolowane ponowienie przeszło 6/6, lecz problem powrócił podczas pełnego .NET; dokładnej przyczyny blokady schowka nie ustalono ostatecznie. Formalny odbiór akceptuje ten konkretny stan. Wyjątek nie obejmuje przyszłych regresji WPF ani błędów współdzielonego backendu; nie zmienia rzeczywistych liczników testów.
+
+### Otwarte zagadnienia i punkt wznowienia
+
+4B-B Deferred; 4C-REAUD-R01 otwarte Low do jego wznowienia. OPT1-AUD-R01 pozostaje otwarte, nieblokujące Low. Przyszła ocena wydajności i współbieżności BigInteger pozostaje otwarta, bez deklaracji SLA. Ustalenia dotyczące pustego Value/JsonRequired i częściowych grup 4BC-AUD-R02 przyjęto jako zrealizowane w 4C; historycznych snapshotów i sales-v4 nie zmieniono. Dalsze słowniki, produkty, kursy, raty, autosave, rozbudowa formularza, XML/PDF i wystawianie zachowują przypisanie do późniejszych etapów, nie są brakami odebranego 4C.
+
+**Dokładny punkt wznowienia: analiza nierozpoczętego etapu 5 — Centralne słowniki VAT i walut**, zgodnie z §2.5 planu. Zakres istniejącego planu: VAT z kodami FA(3), okresami i snapshotami; podstawy zwolnień, tekst własny i wiele podstaw; centralne Currencies z ISO 4217 i minor units; dostępność/kolejność VAT i domyślność według specyfikacji, bez własnych stawek i tenantowej dostępności/kolejności walut. Analizy, szczegółowego projektowania ani implementacji etapu 5 nie rozpoczęto w zamknięciu etapu 4. Nie wykonano migracji roboczej bazy ani wywołań live GUS/KSeF.
+
+Kontrola przed commitem: master/HEAD/lokalny i zdalny origin/master wskazywały 450b675a775e8ad0c95f79e16b63e281d406ca62, 34 M / 34 N, staging pusty, brak usunięć. Wszystkie 1095 plików były zgodne z manifestem ponownego audytu. W formalnym odbiorze zmienia się wyłącznie dokumentacja; zaakceptowany kod i testy pozostają niezmienione. Komplet zmian 4C, poprawek, testów i odbioru przeznaczono do jednego commita oraz zwykłego push do origin/master, zgodnie ze zleceniem właściciela. Pełnej regresji nie powtarza się dla tych zmian dokumentacyjnych.

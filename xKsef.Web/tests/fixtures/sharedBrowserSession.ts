@@ -79,6 +79,11 @@ async function mockSharedSession(context: BrowserContext): Promise<SharedSession
     }
     if (!owner) return reply({}, 401);
     if (path === '/api/tenants') return reply(access.get(owner) ?? []);
+    if (path === '/api/sales-invoices/form-options') {
+      if (!access.get(owner)?.some(tenant => tenant.id === headers['x-tenant-id'])) return reply({}, 403);
+      return reply({ seller: { name: 'Sprzedawca', identifierKind: 'Nip', identifier: '8567346215' }, series: [], currencies: ['PLN'], taxCodes: ['23'], allowedActions: [{ action: 'create', allowed: true, reasons: [] }] });
+    }
+    if (path === '/api/sales-invoices') return reply({ items: [], totalCount: 0, allowedActions: [] });
     expect(path).toBe('/api/invoices/query');
     if (!access.get(owner)?.some(tenant => tenant.id === headers['x-tenant-id'])) return reply({}, 403);
     const pending = nextQuery; nextQuery = null;

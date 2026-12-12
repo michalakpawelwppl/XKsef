@@ -1,11 +1,11 @@
 import type { ApiClient } from '../../platform/api/ApiClient';
 import type { Invoice } from './Invoice';
 import { invoiceDateFilterError, readInvoiceQueryResult } from './InvoiceApiContracts';
-import type { ApiInvoiceDirection, InvoiceDto, InvoiceQuery, InvoiceQueryResultDto } from './InvoiceApiContracts';
+import type { ApiInvoiceDirection, InvoiceDto, InvoiceQuery, InvoiceCurrencySummaryDto } from './InvoiceApiContracts';
 
 // Adds table identity/direction while preserving every API field, including VAT in PLN.
-export interface ApiInvoiceRow extends Invoice, InvoiceDto {}
-export interface InvoiceTableQueryResult extends InvoiceQueryResultDto { readonly items: readonly ApiInvoiceRow[] }
+export interface ApiInvoiceRow extends Invoice { readonly vatAmountPln: number | null; readonly vatAmountPlnExact: string | null }
+export interface InvoiceTableQueryResult { readonly items: readonly ApiInvoiceRow[]; readonly summaries: readonly InvoiceCurrencySummaryDto[] }
 
 export function mapInvoiceToTable(invoice: InvoiceDto, tenantId: string, direction: ApiInvoiceDirection): ApiInvoiceRow {
   if (!tenantId || direction !== 'Sales' && direction !== 'Purchase') throw new Error('Nieprawidłowy kontekst faktur.');

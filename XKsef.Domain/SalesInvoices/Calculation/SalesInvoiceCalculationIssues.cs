@@ -10,8 +10,9 @@ public static class SalesInvoiceCalculationIssues
         void Discount(InvoiceDiscount? discount, FinancialMath.ExactValue? amount, string path)
         {
             if (discount is null) return;
+            if (discount.Value is null) { Add(path + ".value", "RequiredForCalculation", "Podaj wartość rabatu."); return; }
             if (discount.Value < 0 || discount.Kind == DiscountKind.Percent && discount.Value > 100) Add(path, "InvalidDiscount", "Nieprawidłowa wartość rabatu.");
-            else if (discount.Kind == DiscountKind.Amount && amount is { } basis && FinancialMath.ExactValue.From(discount.Value).GreaterThan(basis)) Add(path, "ExceedsBase", "Rabat przekracza podstawę.");
+            else if (discount.Kind == DiscountKind.Amount && amount is { } basis && FinancialMath.ExactValue.From(discount.Value.Value).GreaterThan(basis)) Add(path, "ExceedsBase", "Rabat przekracza podstawę.");
         }
         foreach (var line in draft.Lines)
         {

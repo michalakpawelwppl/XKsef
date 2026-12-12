@@ -28,6 +28,6 @@ Rozwiązanie zawiera aplikację WPF, ASP.NET Core Web API, warstwę Infrastructu
 19. Nie wykonuj automatycznie commitów ani push do Git.
 
 ## Aktualny etap
-Porządkowanie aplikacji WPF przed dodaniem filtrowania i sumowania faktur.
+Etap 4 i pakiet 4C formalnie zaakceptowane 2026-12-12 z udokumentowanymi wyjątkami. Następny punkt: analiza nierozpoczętego etapu 5 — Centralne słowniki VAT i walut, według docs/SalesInvoiceImplementationPlan.md. Priorytet: React i backend; rozwój WPF tymczasowo wstrzymany, istniejący kod i testy zachowane. Nie rozpoczynać etapu 5 bez osobnego zlecenia.
 ## Kontekst projektu
 Przed analizą lub modyfikacją projektu przeczytaj docs/XKSEF_CONTEXT.md.

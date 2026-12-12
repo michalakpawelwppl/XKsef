@@ -48,7 +48,7 @@ public static class SalesInvoicePriceConversion
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var price = (decimal)coefficient / PriceScale;
-                if (discount is { Kind: DiscountKind.Amount } amount && FinancialMath.ExactValue.From(amount.Value).GreaterThan(FinancialMath.ExactValue.From(price).Multiply(FinancialMath.ExactValue.From(line.Quantity!.Value)))
+                if (discount is { Kind: DiscountKind.Amount } amount && FinancialMath.ExactValue.From(amount.Value!.Value).GreaterThan(FinancialMath.ExactValue.From(price).Multiply(FinancialMath.ExactValue.From(line.Quantity!.Value)))
                     || discount is { Kind: DiscountKind.UnitAmount } unit && unit.Value > price) return -1;
                 try
                 {
@@ -89,7 +89,7 @@ public static class SalesInvoicePriceConversion
             // A required exact LineDiscount must also fit decimal. Enumerate its complete
             // decimal lattices, rather than assuming failed materialization is monotone.
             var factor = discount is { Kind: DiscountKind.Percent } percent
-                ? FinancialMath.ExactValue.From(line.Quantity!.Value).Ratio(percent.Value, 100m).Ratio(1m, PriceScale)
+                ? FinancialMath.ExactValue.From(line.Quantity!.Value).Ratio(percent.Value!.Value, 100m).Ratio(1m, PriceScale)
                 : FinancialMath.ExactValue.From(0m);
             foreach (var lattice in factor.DecimalLattices())
             {
@@ -119,7 +119,7 @@ public static class SalesInvoicePriceConversion
         var scale = discount.Kind == DiscountKind.Amount ? 2 : 8;
         // Preserve the discount's net economic amount at its contractual precision.
         // The inverse rounding interval contains at most two target-grid values (VAT <= 23%).
-        var net = FinancialMath.ExactValue.From(discount.Value).Ratio(100m, sourceFactor).Round(scale);
+        var net = FinancialMath.ExactValue.From(discount.Value!.Value).Ratio(100m, sourceFactor).Round(scale);
         var half = scale == 2 ? .005m : .000000005m;
         var first = FinancialMath.ExactValue.From(net - half).Ratio(targetFactor, 100m).CeilingScaled(scale);
         var end = FinancialMath.ExactValue.From(net + half).Ratio(targetFactor, 100m).CeilingScaled(scale);
@@ -134,8 +134,8 @@ public static class SalesInvoicePriceConversion
     private static FinancialMath.ExactValue NetBasis(SalesInvoiceLineInput line, decimal rate)
     {
         var amount = FinancialMath.ExactValue.From(line.Quantity!.Value).Multiply(FinancialMath.ExactValue.From(line.UnitPrice!.Value));
-        var discount = line.Discount is not { } d ? FinancialMath.ExactValue.From(0m) : d.Kind == DiscountKind.Percent ? amount.Ratio(d.Value, 100m)
-            : d.Kind == DiscountKind.Amount ? FinancialMath.ExactValue.From(d.Value) : FinancialMath.ExactValue.From(line.Quantity.Value).Multiply(FinancialMath.ExactValue.From(d.Value));
+        var discount = line.Discount is not { } d ? FinancialMath.ExactValue.From(0m) : d.Kind == DiscountKind.Percent ? amount.Ratio(d.Value!.Value, 100m)
+            : d.Kind == DiscountKind.Amount ? FinancialMath.ExactValue.From(d.Value!.Value) : FinancialMath.ExactValue.From(line.Quantity.Value).Multiply(FinancialMath.ExactValue.From(d.Value!.Value));
         var result = amount.Subtract(discount);
         return line.PriceBasis == PriceBasis.Net ? result : result.Ratio(100m, 100m + rate);
     }

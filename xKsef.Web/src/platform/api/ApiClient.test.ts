@@ -9,6 +9,15 @@ function setup(fetcher: Fetch) { const context = new RequestContext(); context.s
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; }
 
 describe('API transport and CSRF', () => {
+  it('distinguishes a denied sales read permission from lost tenant membership', async () => {
+    const { api } = setup(async () => json({ permission: 'SalesInvoices.Read' }, 403));
+    const lostTenant = vi.fn(); api.onTenantForbidden = lostTenant;
+    await expect(api.request('/api/sales-invoices', { scope: 'tenant' })).rejects.toMatchObject({ status: 403, details: { permission: 'SalesInvoices.Read' } });
+    expect(lostTenant).not.toHaveBeenCalled();
+    const { api: denied } = setup(async () => json({}, 403)); denied.onTenantForbidden = lostTenant;
+    await expect(denied.request('/api/sales-invoices', { scope: 'tenant' })).rejects.toMatchObject({ status: 403 });
+    expect(lostTenant).toHaveBeenCalledOnce();
+  });
   it.each([400, 409])('handles shared tenant ProblemDetails HTTP %s without retry or diagnostics disclosure', async status => {
     let calls = 0;
     const { api } = setup(async () => { calls++; return json({ status, title: 'Request failed', code: status === 400 ? 'InvalidTenantHeader' : 'ConcurrencyConflict', traceId: 'test', detail: 'SYNTHETIC_DETAIL' }, status, { 'Content-Type': 'application/problem+json' }); });

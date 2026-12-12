@@ -21,10 +21,10 @@ export function GusResultsDialog({ results, onSelect, onClose }: Props) {
     <h2 id="gus-results-title">{empty ? 'Nie znaleziono kontrahenta' : 'Wybierz podmiot z GUS'}</h2>
     {empty ? <p>W rejestrze GUS REGON nie znaleziono podmiotu dla podanego identyfikatora. Dane w formularzu nie zostały zmienione</p>
       : <div className="contractor-dialog-content"><table className="gus-results-table">
-        <thead><tr><th>Wybór</th><th>Nazwa pełna</th><th>NIP</th><th>REGON</th><th>Adres siedziby</th></tr></thead>
+        <thead><tr><th>Wybór</th><th>Nazwa pełna</th><th>NIP</th><th>REGON</th><th>KRS</th><th>Adres siedziby</th></tr></thead>
         <tbody>{results.map((item, index) => <tr key={index} onClick={() => setSelected(index)} onDoubleClick={() => onSelect(item)} aria-selected={selected === index}>
           <td><input type="radio" name="gus-result" aria-label={`Wybierz ${item.fullName}`} checked={selected === index} onChange={() => setSelected(index)} /></td>
-          <td>{item.fullName}</td><td>{item.nip || '—'}</td><td>{item.regon}</td>
+          <td>{item.fullName}</td><td>{item.nip || '—'}</td><td>{item.regon}</td><td>{item.krs || '—'}</td>
           <td>{[item.address.street, [item.address.buildingNumber, item.address.apartmentNumber].filter(Boolean).join('/'), item.address.postalCode, item.address.city].filter(Boolean).join(' ') || 'Brak adresu'}</td>
         </tr>)}</tbody>
       </table></div>}

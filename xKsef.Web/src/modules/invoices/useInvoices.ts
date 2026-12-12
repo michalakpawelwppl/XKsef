@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { errorMessage } from '../../platform/api/ApiError';
 import { useSession } from '../../platform/session/SessionProvider';
 import { StaleContextError } from '../../platform/session/RequestContext';
+import { loadDraftRows } from './salesDraftRows';
 import { InvoiceApiClient } from './InvoiceApiClient';
 import type { ApiInvoiceRow } from './InvoiceApiClient';
 import type { ApiInvoiceDirection, InvoiceQuery } from './InvoiceApiContracts';
@@ -38,8 +39,8 @@ export function useInvoices(filters: InvoiceQuery) {
     let current = true;
     setResult({ key, status: enabled ? 'loading' : 'idle', items: noItems, error: null });
     if (enabled) {
-      void client.queryInvoices(query, controller.signal).then(response => {
-        if (current && !controller.signal.aborted) setResult({ key, status: 'ready', items: response.items, error: null });
+      void Promise.all([client.queryInvoices(query, controller.signal), loadDraftRows(api, query, controller.signal)]).then(([response, drafts]) => {
+        if (current && !controller.signal.aborted) setResult({ key, status: 'ready', items: [...response.items, ...drafts], error: null });
       }).catch((error: unknown) => {
         if (!current || controller.signal.aborted || error instanceof StaleContextError || error instanceof Error && error.name === 'AbortError') return;
         setResult({ key, status: 'error', items: noItems, error: errorMessage(error) });

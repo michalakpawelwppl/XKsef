@@ -23,6 +23,8 @@ const empty = { user: null, tenants: [], activeTenantId: null, error: null, vali
 
 /** All cached identity/tenant data lives here, in memory. No persisted client session. */
 export class BrowserSessionStore {
+  #leaveGuard: (() => boolean) | null = null;
+  registerLeaveGuard(guard: () => boolean) { this.#leaveGuard = guard; return () => { if (this.#leaveGuard === guard) this.#leaveGuard = null; }; }
   #listeners = new Set<() => void>();
   #operation = 0;
   #tenantRead = 0;
@@ -160,6 +162,7 @@ export class BrowserSessionStore {
     finally { this.#finish(operation); }
   }
   async logout() {
+    if (this.#leaveGuard && !this.#leaveGuard()) return;
     if (this.#state.busy) return;
     const operation = this.#begin('loading'); let signedOut = false;
     try {
@@ -184,6 +187,7 @@ export class BrowserSessionStore {
   }
   cancelPending() { this.#cancelVerification(); ++this.#operation; ++this.#tenantRead; this.#cancelTenantRead(); this.context.newSession(); }
   selectTenant(id: string) {
+    if (id !== this.#state.activeTenantId && this.#leaveGuard && !this.#leaveGuard()) return;
     if (this.#state.status !== 'authenticated' || !this.#state.tenants.some(tenant => tenant.id === id)) return;
     this.context.selectTenant(id);
     this.#publish({ activeTenantId: id, error: null, ...this.#versions() });

@@ -3,16 +3,16 @@ import { createPortal } from 'react-dom';
 import { AgGridReact } from 'ag-grid-react';
 import { AG_GRID_LOCALE_PL_PL } from '@ag-grid-community/locale';
 import {
-  CellStyleModule, ClientSideRowModelModule, ClientSideRowModelApiModule, DateFilterModule, LocaleModule,
+  GridStateModule, CellStyleModule, ClientSideRowModelModule, ClientSideRowModelApiModule, DateFilterModule, LocaleModule,
   BigIntFilterModule, NumberFilterModule, QuickFilterModule, RenderApiModule, RowApiModule, RowSelectionModule,
   TextFilterModule, TooltipModule, ValidationModule, themeQuartz,
 } from 'ag-grid-community';
-import type { ColDef, GetRowIdParams, RowSelectionOptions } from 'ag-grid-community';
+import type { GridState, ColDef, GetRowIdParams, RowSelectionOptions } from 'ag-grid-community';
 import type { TableColumn } from './TableColumn';
 import { toGridColumns } from './gridColumns';
 
 // Only the Community modules used by this prototype. No export module is registered.
-const modules = [ClientSideRowModelModule, ClientSideRowModelApiModule, RenderApiModule, RowApiModule, RowSelectionModule, TextFilterModule,
+const modules = [GridStateModule, ClientSideRowModelModule, ClientSideRowModelApiModule, RenderApiModule, RowApiModule, RowSelectionModule, TextFilterModule,
   BigIntFilterModule, NumberFilterModule, DateFilterModule, QuickFilterModule, LocaleModule, CellStyleModule, TooltipModule,
   ...(import.meta.env.DEV ? [ValidationModule] : [])];
 const locale = { ...AG_GRID_LOCALE_PL_PL, noMatchingRows: 'Brak danych spełniających warunki', bigintFilter: 'Filtr kwot', invalidBigInt: 'Podaj poprawną kwotę z dokładnością do grosza.' };
@@ -37,10 +37,12 @@ export interface DataTableProps<T> {
   readonly onFilteredRowsChange?: (rows: readonly T[]) => void;
     readonly onResetFilters?: () => void;
     readonly onRowDoubleClick?: (row: T) => void;
-    readonly rowDoubleClickTitle?: string;
+    readonly rowDoubleClickTitle?: string | ((row: T) => string);
+    readonly initialState?: GridState;
+    readonly onStateChange?: (state: GridState) => void;
 }
 
-export function DataTable<T>({ rows, columns, getRowId, label, searchText = '', onSelectionChange, onVisibleCountChange, onFilteredRowsChange, onResetFilters, onRowDoubleClick, rowDoubleClickTitle = 'Kliknij dwukrotnie, aby wyświetlić podgląd faktury.' }: DataTableProps<T>) {
+export function DataTable<T>({ rows, columns, getRowId, label, searchText = '', onSelectionChange, onVisibleCountChange, onFilteredRowsChange, onResetFilters, onRowDoubleClick, initialState, onStateChange, rowDoubleClickTitle = 'Kliknij dwukrotnie, aby wyświetlić podgląd faktury.' }: DataTableProps<T>) {
   const resolveRowId = useCallback((params: GetRowIdParams<T>) => getRowId(params.data), [getRowId]);
   const rowData = useMemo(() => Array.from(rows), [rows]);
   const columnDefs = useMemo(() => toGridColumns(columns), [columns]);
@@ -85,7 +87,7 @@ useEffect(() => {
   event.preventDefault();
   void navigator.clipboard.writeText(activeCell.current);
 }}>
-      <AgGridReact<T>
+      <AgGridReact<T> initialState={initialState} onStateUpdated={e => onStateChange?.(e.state)}
         modules={modules}
         theme={theme}
         rowData={rowData}
@@ -107,7 +109,7 @@ useEffect(() => {
   const cell = event.event?.target;
   if (!(cell instanceof HTMLElement)) return;
   const cellElement = cell.closest<HTMLElement>('.ag-cell');
-  if (cellElement) cellElement.title = rowDoubleClickTitle;
+  if (cellElement && event.data) cellElement.title = typeof rowDoubleClickTitle === 'function' ? rowDoubleClickTitle(event.data) : rowDoubleClickTitle;
 }}
 
 onCellClicked={event => {

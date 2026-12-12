@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { invoiceDateFilterError } from './InvoiceApiContracts';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
+import { InvoiceFilters } from './InvoiceFilters';
+import { defaultInvoiceQuery } from './useInvoices';
+
+it.each([
+  ['Sales', true, true], ['Sales', false, false], ['Purchase', true, false], ['Purchase', false, false],
+] as const)('creation entry for %s with permission %s is %s', (direction, allowed, visible) => {
+  const markup = renderToStaticMarkup(createElement(MemoryRouter, {}, createElement(InvoiceFilters, { query: defaultInvoiceQuery(direction), onApply: () => {}, canCreateSalesInvoice: allowed })));
+  expect(markup.includes('href="/app/sales-drafts/new"')).toBe(visible);
+  expect(markup).toContain('Filtruj');
+  expect(markup).toContain('Przywróć domyślne');
+});
 
 describe('invoice date range validation', () => {
   it.each([

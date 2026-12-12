@@ -33,7 +33,12 @@ public sealed class ExactDecimalConverter : JsonConverter<ExactDecimal>
     public override void Write(Utf8JsonWriter writer, ExactDecimal value, JsonSerializerOptions options) => writer.WriteStringValue(value.Value.ToString(CultureInfo.InvariantCulture));
 }
 
-public sealed record DiscountDto([property: JsonConverter(typeof(DiscountKindWireConverter))] int Kind, [property: JsonRequired] ExactDecimal Value);
+public sealed record DiscountDto([property: JsonConverter(typeof(DiscountKindWireConverter))] int Kind, [property: JsonRequired] ExactDecimal? Value);
+public sealed record SalesInvoiceFormSeriesDto(Guid Id, string Name, bool IsDefault);
+public sealed record SalesInvoiceFormOptionsDto(InvoicePartyDto Seller, IReadOnlyList<SalesInvoiceFormSeriesDto> Series, IReadOnlyList<string> Currencies, IReadOnlyList<string> TaxCodes, IReadOnlyList<SalesInvoiceActionDto> AllowedActions);
+public sealed record PreviewSalesInvoiceRequest([property: JsonRequired] [param: System.ComponentModel.DataAnnotations.Required] SalesInvoiceDraftDto Draft);
+public sealed record PreviewSalesInvoiceGroupDto(string TaxCode, ExactDecimal Net, ExactDecimal Vat, ExactDecimal Gross, ExactDecimal? VatPln);
+public sealed record PreviewSalesInvoiceResponse(string CalculationVersion, bool IsComplete, bool ResultsBeforeGlobalDiscount, SalesInvoiceTotalsDto Totals, IReadOnlyList<SalesInvoiceLineResultDto> Lines, IReadOnlyList<PreviewSalesInvoiceGroupDto> TaxSummaries, IReadOnlyList<SalesInvoiceIssueDto> Issues);
 public sealed record InvoiceAddressDto(string CountryCode, string Line1, string? Line2 = null, string? Gln = null);
 public sealed record InvoiceContactDto(string? Email, string? Phone);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]

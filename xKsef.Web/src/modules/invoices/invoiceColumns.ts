@@ -15,6 +15,6 @@ export function invoiceColumns(direction: InvoiceDirection): readonly TableColum
     { id: 'currency', header: 'Waluta', kind: 'text', value: row => row.currency, width: 90 },
     { id: 'netAmount', header: 'Netto', kind: 'money', value: row => row.netAmountExact === null ? null : parseMoney(row.netAmountExact), format: formatMoneyCell, width: 125 },
     { id: 'vatAmount', header: 'VAT', kind: 'money', value: row => row.vatAmountExact === null ? null : parseMoney(row.vatAmountExact), format: formatMoneyCell, width: 115 },
-    { id: 'grossAmount', header: 'Brutto', kind: 'money', value: row => parseMoney(row.grossAmountExact), format: formatMoneyCell, width: 125 },
+    { id: 'grossAmount', header: 'Brutto', kind: 'money', value: row => row.grossAmountExact === null ? null : parseMoney(row.grossAmountExact), format: formatMoneyCell, width: 125 },
   ];
 }

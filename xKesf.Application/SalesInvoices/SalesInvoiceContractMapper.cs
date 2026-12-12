@@ -65,8 +65,8 @@ public static partial class SalesInvoiceContractMapper
     }
     private static BankAccountDto Account(InvoiceBankAccount x) => new(x.Number, x.Swift, x.BankName, x.Description, (int?)x.BankOwnAccountType);
     private static ExchangeRateDto Rate(ExchangeRateData x) => new() { Id = x.Id, FromCurrency = x.FromCurrency, ToCurrency = x.ToCurrency, Rate = x.Rate, QuotedUnits = x.QuotedUnits, OriginalRate = Exact(x.OriginalRate), Source = (int)x.Source, SourceReference = x.SourceReference, RateDate = x.RateDate, ReferenceDate = x.ReferenceDate, SelectionRule = x.SelectionRule, RetrievedAt = x.RetrievedAt, IsManualOverride = x.IsManualOverride, OverrideReason = x.OverrideReason, OriginalSnapshotId = x.OriginalSnapshotId };
-    private static InvoiceDiscount? Discount(DiscountDto? x) => x is null ? null : new((DiscountKind)x.Kind, x.Value.Value);
-    private static DiscountDto? Discount(InvoiceDiscount? x) => x is null ? null : new((int)x.Kind, x.Value);
+    private static InvoiceDiscount? Discount(DiscountDto? x) => x is null ? null : new((DiscountKind)x.Kind, x.Value?.Value);
+    private static DiscountDto? Discount(InvoiceDiscount? x) => x is null ? null : new((int)x.Kind, Exact(x.Value));
     private static SalesInvoicePartyData? Party(InvoicePartyDto? x)
     {
         if (x is null) return null;

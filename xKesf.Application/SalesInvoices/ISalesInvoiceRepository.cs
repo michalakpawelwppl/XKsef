@@ -20,6 +20,8 @@ public interface ISalesInvoiceRepository
 
 public interface ISalesInvoiceService
 {
+    Task<xKsef.Domain.SalesInvoices.Calculation.InvoiceCalculationResult> PreviewAsync(Guid tenantId, string userId, SalesInvoiceDraft draft, CancellationToken cancellationToken);
+    Task<xKsef.Contracts.SalesInvoices.SalesInvoiceFormOptionsDto> FormOptionsAsync(Guid tenantId, string userId, CancellationToken cancellationToken);
     Task<xKsef.Domain.SalesInvoices.Calculation.PriceConversionResult> ConvertPriceAsync(Guid tenantId, string userId, SalesInvoiceDraft draft, Guid lineId, PriceBasis target, CancellationToken cancellationToken = default);
     Task<SalesInvoiceListPage> ListAsync(Guid tenantId, string userId, SalesInvoiceListQuery query, CancellationToken cancellationToken = default);
     Task DeleteAsync(Guid tenantId, Guid id, string userId, byte[] expectedVersion, CancellationToken cancellationToken = default);

@@ -28,6 +28,11 @@ async function mockApi(page: Page, options: { emptyTenants?: boolean; loginRequi
     ] : [
       { id: A, name: 'Firma A', role: 'Admin' }, { id: B, name: 'Firma B', role: 'User' },
     ]);
+    if (url.pathname === '/api/sales-invoices/form-options') {
+      expect([A, B]).toContain(request.headers()['x-tenant-id']);
+      return send(route, { seller: { name: 'Sprzedawca', identifierKind: 'Nip', identifier: '8567346215' }, series: [], currencies: ['PLN'], taxCodes: ['23'], allowedActions: [{ action: 'create', allowed: true, reasons: [] }] }, authenticated ? 200 : 401);
+    }
+    if (url.pathname === '/api/sales-invoices') return send(route, { items: [], totalCount: 0, allowedActions: [] });
     expect(url.pathname).toBe('/api/invoices/query');
     const tenant = request.headers()['x-tenant-id']; expect([A, B]).toContain(tenant);
     queries.push({ url, tenant, method: request.method() });

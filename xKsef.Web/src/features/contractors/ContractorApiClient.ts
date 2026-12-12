@@ -49,11 +49,13 @@ export class ContractorApiClient {
   return readContractors(response);
 }
 
-async createContractor(request: ContractorRequest, signal?: AbortSignal): Promise<void> {
+async createContractor(request: ContractorRequest, signal?: AbortSignal): Promise<string> {
   signal?.throwIfAborted();
   const context = this.api.context.capture('tenant');
-  await this.api.request<unknown>('/api/contractors', { method: 'POST', body: request, scope: 'tenant', signal });
+  const result = await this.api.request<{ id?: unknown }>('/api/contractors', { method: 'POST', body: request, scope: 'tenant', signal });
   signal?.throwIfAborted();
   this.api.context.assertCurrent(context);
+  if (!result || typeof result.id !== 'string') throw new Error('Nieprawidłowy identyfikator kontrahenta.');
+  return result.id;
 }
 }

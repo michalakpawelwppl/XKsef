@@ -15,8 +15,11 @@ export interface Invoice {
   readonly currency: string;
   readonly netAmount: number | null;
   readonly vatAmount: number | null;
-  readonly grossAmount: number;
+  readonly grossAmount: number | null;
   readonly netAmountExact: string | null;
   readonly vatAmountExact: string | null;
-  readonly grossAmountExact: string;
+  readonly grossAmountExact: string | null;
+  readonly draftId?: string;
+  readonly draftCanRead?: boolean;
+  readonly calculationLabel?: string;
 }

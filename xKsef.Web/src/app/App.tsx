@@ -1,11 +1,12 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Link, Navigate, Outlet, Route, Routes } from 'react-router';
+import { lazy, Suspense, useState } from 'react';
+import { createBrowserRouter, createRoutesFromElements, RouterProvider, Link, Navigate, Outlet, Route, useParams } from 'react-router';
 import { SessionProvider, useSession } from '../platform/session/SessionProvider';
 import { AppShell } from './AppShell';
 const LoginPage = lazy(() => import('../modules/auth/AuthPage').then(module => ({ default: module.AuthPage })));
 const Prototype = lazy(() => import('../modules/invoices/InvoicePrototypePage').then(module => ({ default: module.InvoicePrototypePage })));
 const InvoicesPage = lazy(() => import('../modules/invoices/InvoicesPage').then(module => ({ default: module.InvoicesPage })));
 const ContractorsPage = lazy(() => import('../modules/contractors/ContractorsPage').then(module => ({ default: module.ContractorsPage })));
+const SalesForm = lazy(() => import('../features/salesInvoices/SalesInvoiceForm').then(module => ({ default: module.SalesInvoiceForm })));
 function Pending() { return <main className="status-page" role="status">Wczytywanie…</main>; }
 function SessionLayout() { return <SessionProvider><SessionGate /></SessionProvider>; }
 function SessionGate() {
@@ -20,8 +21,9 @@ function Anonymous({ register = false }: { register?: boolean }) {
   const { state } = useSession(); return state.status === 'authenticated' ? <Navigate to="/app/invoices" replace /> : <LoginPage key={register ? 'register' : 'login'} register={register} />;
 }
 function Home() { const { state } = useSession(); return <Navigate to={state.status === 'authenticated' ? '/app/invoices' : '/login'} replace />; }
+function SalesFormRoute() { const { id } = useParams(); const { state } = useSession(); return state.activeTenantId ? <SalesForm key={id ?? 'new'} /> : <main><p>Wybierz aktywnego tenanta, aby otworzyć formularz.</p></main>; }
 export function App() {
-  return <BrowserRouter><Suspense fallback={<Pending />}><Routes>
+  const [router] = useState(() => createBrowserRouter(createRoutesFromElements(<Route element={<Suspense fallback={<Pending />}><Outlet /></Suspense>}>
     <Route path="/prototype/invoices" element={<Prototype />} />
     <Route element={<SessionLayout />}>
       <Route index element={<Home />} />
@@ -33,8 +35,12 @@ export function App() {
         <Route path="invoices/sales" element={<InvoicesPage key="sales" direction="Sales" />} />
         <Route path="invoices/purchase" element={<InvoicesPage key="purchase" direction="Purchase" />} />
         <Route path="contractors" element={<ContractorsPage />} />
+        <Route path="sales-drafts" element={<Navigate to="/app/invoices/sales" replace />} />
+        <Route path="sales-drafts/new" element={<SalesFormRoute />} />
+        <Route path="sales-drafts/:id" element={<SalesFormRoute />} />
       </Route>
       <Route path="*" element={<main><h1>Nie znaleziono strony</h1><Link to="/">Strona główna</Link></main>} />
     </Route>
-  </Routes></Suspense></BrowserRouter>;
+  </Route>)));
+  return <RouterProvider router={router} />;
 }

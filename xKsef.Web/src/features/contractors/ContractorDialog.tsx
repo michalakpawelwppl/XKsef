@@ -16,7 +16,7 @@ import type { RequestSnapshot } from '../../platform/session/RequestContext';
 
 interface Props {
   readonly onClose: () => void;
-  readonly onSaved: () => void;
+  readonly onSaved: (id?: string) => void;
   readonly contractorId?: string;
   readonly openingContext: RequestSnapshot;
 }
@@ -219,11 +219,12 @@ export function ContractorDialog({ onClose, onSaved, contractorId, openingContex
       const request = toContractorRequest(form);
 
       api.context.assertCurrent(openingContext);
+      let savedId = contractorId;
       if (contractorId) await contractorClient.updateContractor(contractorId, request, controller.signal);
-      else await contractorClient.createContractor(request, controller.signal);
+      else savedId = await contractorClient.createContractor(request, controller.signal);
       api.context.assertCurrent(openingContext);
 
-      if (!controller.signal.aborted) onSaved();
+      if (!controller.signal.aborted) onSaved(savedId);
     } catch (error: unknown) {
       if (!controller.signal.aborted && api.context.isCurrent(openingContext) && !(error instanceof StaleContextError) && !(error instanceof Error && error.name === 'AbortError')) {
         setNotFound(error instanceof ApiError && error.status === 404);

@@ -9,6 +9,26 @@ namespace xKsef.Application.SalesInvoices;
 
 public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITenantService tenants, IContractorService contractors, SalesInvoiceCalculator calculator, TimeProvider clock, SalesInvoiceIssuanceValidator issuanceValidator, ITenantPermissionService permissions, IInvoiceNumberSeriesRepository numberSeries, ISalesInvoiceApprovalSnapshotWriter snapshots) : ISalesInvoiceService
 {
+    public async Task<InvoiceCalculationResult> PreviewAsync(Guid tenantId, string userId, SalesInvoiceDraft draft, CancellationToken cancellationToken)
+    {
+        await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        var result = calculator.Calculate(draft);
+        await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, cancellationToken);
+        return result;
+    }
+
+    public async Task<xKsef.Contracts.SalesInvoices.SalesInvoiceFormOptionsDto> FormOptionsAsync(Guid tenantId, string userId, CancellationToken ct)
+    {
+        await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesRead, ct);
+        var rights = await permissions.GetPermissionsAsync(userId, tenantId, ct);
+        var seller = await tenants.GetTaxEntityAsync(tenantId, ct) ?? throw new KeyNotFoundException();
+        var available = (await numberSeries.ListAsync(tenantId, ct)).Where(x => x.IsActive).Select(x => new xKsef.Contracts.SalesInvoices.SalesInvoiceFormSeriesDto(x.Id, x.Configuration.Name, x.Defaults.Any(d => d.InvoiceKind == SalesInvoiceKind.Vat))).ToArray();
+        await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesRead, ct);
+        return new(SalesInvoiceContractMapper.ToDataDto(new() { Seller = new() { Name = seller.Name, Identifier = seller.Nip } }).Seller!, available,
+            SalesInvoiceCurrencies.Supported.Order(StringComparer.Ordinal).ToArray(), SalesInvoiceCalculator.TaxRates.Keys.ToArray(),
+            [new("create", rights.GetValueOrDefault(TenantPermissions.SalesInvoicesEditDraft), [])]);
+    }
     public async Task<PriceConversionResult> ConvertPriceAsync(Guid tenantId, string userId, SalesInvoiceDraft draft, Guid lineId, PriceBasis target, CancellationToken cancellationToken = default)
     {
         await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, cancellationToken);
@@ -153,7 +173,8 @@ public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITen
             if (party?.SourceContractorId is { } contractorId)
             {
                 var contractor = await contractors.GetByIdAsync(tenantId, contractorId, cancellationToken) ?? throw Invalid(path + ".sourceContractorId", "Kontrahent nie istnieje w tenantcie.");
-                if (old?.SourceContractorId != contractorId)
+                // A supplied snapshot can contain intentional local edits. Resolve only an ID-only selection.
+                if (old?.SourceContractorId != contractorId && party.Name is null && party.Identifier is null && party.Address is null)
                 {
                     var data = contractor.ContractorData;
                     var address = contractor.Addresses.FirstOrDefault()?.AddressData;

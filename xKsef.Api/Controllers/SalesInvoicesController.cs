@@ -25,6 +25,28 @@ public sealed class SalesInvoicesController(ISalesInvoiceService service, ISales
 {
     private Guid TenantId => (Guid)HttpContext.Items["TenantId"]!;
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+    private static readonly SemaphoreSlim PreviewSlots = new(4);
+
+    [HttpGet("form-options")]
+    public async Task<IActionResult> FormOptions(CancellationToken cancellationToken)
+        => Ok(await service.FormOptionsAsync(TenantId, UserId, cancellationToken));
+
+    [HttpPost("preview")]
+    public async Task<IActionResult> Preview(PreviewSalesInvoiceRequest request, CancellationToken cancellationToken)
+    {
+        if (!await PreviewSlots.WaitAsync(0, cancellationToken)) { Response.Headers.RetryAfter = "1"; return StatusCode(429); }
+        try
+        {
+            var result = await service.PreviewAsync(TenantId, UserId, SalesInvoiceContractMapper.ToDomain(request.Draft), cancellationToken);
+            static ExactDecimal? E(decimal? value) => value is { } n ? new(n) : null;
+            return Ok(new PreviewSalesInvoiceResponse(xKsef.Domain.SalesInvoices.Calculation.InvoiceCalculationResult.AlgorithmVersion, result.IsComplete, result.ResultsBeforeGlobalDiscount,
+                new(E(result.Net), E(result.Vat), E(result.Gross), E(result.VatPln), result.GlobalDiscountAmount),
+                result.Lines.Select(x => new SalesInvoiceLineResultDto(x.Id, x.Net, x.Vat, x.Gross, E(x.VatPln), x.GlobalDiscountAllocation, x.VatRoundingAdjustment)).ToArray(),
+                result.TaxSummaries.Select(x => new PreviewSalesInvoiceGroupDto(x.TaxCode, x.Net, x.Vat, x.Gross, E(x.VatPln))).ToArray(),
+                result.MissingData.Select(x => new SalesInvoiceIssueDto(x.Path, x.Code, x.Message)).Distinct().ToArray()));
+        }
+        finally { PreviewSlots.Release(); }
+    }
 
     [HttpPost("convert-price")]
     [ProducesResponseType<ConvertSalesInvoicePriceResponse>(200)]
@@ -33,7 +55,7 @@ public sealed class SalesInvoicesController(ISalesInvoiceService service, ISales
         var result = await service.ConvertPriceAsync(TenantId, UserId, SalesInvoiceContractMapper.ToDomain(request.Draft), request.LineId, (PriceBasis)request.TargetBasis, cancellationToken);
         var original = request.Draft.Lines.SingleOrDefault(x => x.Id == request.LineId);
         var converted = result.Line is not { } line ? null : original! with { UnitPrice = line.UnitPrice is { } price ? new(price) : null, PriceBasis = (int)line.PriceBasis,
-            Discount = line.Discount is not { } discount ? null : new((int)discount.Kind, new(discount.Value)) };
+            Discount = line.Discount is not { } discount ? null : new((int)discount.Kind, discount.Value is { } value ? new ExactDecimal(value) : null) };
         return Ok(new ConvertSalesInvoicePriceResponse(result.Succeeded, result.Code, result.Message, converted));
     }
 

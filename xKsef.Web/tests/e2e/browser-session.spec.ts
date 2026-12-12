@@ -33,6 +33,11 @@ async function mockApi(page: Page, authenticated = false) {
         grossAmountExact: '123.00', netAmountExact: '100.00', vatAmountExact: '23.00', vatAmountPlnExact: '23.00' };
       return send(200, { items: [item], summaries: [{ currency: 'PLN', invoiceCount: 1, netTotal: 100, vatTotal: 23, grossTotal: 123, missingNetCount: 0, missingVatCount: 0 }] });
     }
+    if (path === '/api/sales-invoices/form-options') {
+      expect([A, B]).toContain(headers['x-tenant-id']);
+      return send(state.authenticated ? 200 : 401, { seller: { name: 'Sprzedawca', identifierKind: 'Nip', identifier: '8567346215' }, series: [], currencies: ['PLN'], taxCodes: ['23'], allowedActions: [{ action: 'create', allowed: true, reasons: [] }] });
+    }
+    if (path === '/api/sales-invoices') return send(200, { items: [], totalCount: 0, allowedActions: [] });
     throw new Error(`Unexpected API call: ${path}`);
   });
   return state;

@@ -112,7 +112,7 @@ async requestBlob(path: string, options: RequestOptions): Promise<Blob> {
     this.#assertCurrent(snapshot, signal);
     if (!response.ok) {
       if (response.status === 401 && snapshot.scope !== 'anonymous') this.onUnauthorized?.();
-      if (response.status === 403 && snapshot.scope === 'tenant') this.onTenantForbidden?.();
+      if (response.status === 403 && snapshot.scope === 'tenant' && !(data && typeof data === 'object' && 'permission' in data && data.permission === 'SalesInvoices.Read')) this.onTenantForbidden?.();
       const errors = response.status === 400 && data && typeof data === 'object' && 'errors' in data && data.errors && typeof data.errors === 'object'
         ? Object.values(data.errors).flat().filter((value): value is string => typeof value === 'string') : [];
       // Only validation messages are presented; SQL details, request bodies and credentials are never logged.
@@ -120,7 +120,17 @@ async requestBlob(path: string, options: RequestOptions): Promise<Blob> {
         && typeof data.title === 'string' && data.title.includes('CSRF');
       // Acquire a fresh token only on the next explicit attempt; never replay the failed mutation.
       if (csrfRejected) this.clearCsrf();
-      throw new ApiError(response.status, csrfRejected ? 'Nie udało się potwierdzić zabezpieczenia formularza. Spróbuj ponownie.' : statusMessage(response.status), errors, retryAfterSeconds(response.headers.get('Retry-After')));
+      const problem = data && typeof data === 'object' ? data as Record<string, unknown> : {};
+      const text = (value: unknown) => typeof value === 'string' && value.length <= 2048 ? value : undefined;
+      const operation = problem.operation && typeof problem.operation === 'object' ? problem.operation as Record<string, unknown> : null;
+      const original = operation?.original && typeof operation.original === 'object' ? operation.original as Record<string, unknown> : null;
+      const issues = Array.isArray(problem.issues) ? problem.issues.flatMap((issue: unknown) => {
+        if (!issue || typeof issue !== 'object') return [];
+        const x = issue as Record<string, unknown>;
+        return typeof x.path === 'string' && typeof x.code === 'string' && typeof x.message === 'string'
+          ? [{ path: x.path.slice(0, 512), code: x.code.slice(0, 128), message: x.message.slice(0, 2048) }] : [];
+      }) : [];
+      throw new ApiError(response.status, csrfRejected ? 'Nie udało się potwierdzić zabezpieczenia formularza. Spróbuj ponownie.' : statusMessage(response.status), errors, retryAfterSeconds(response.headers.get('Retry-After')), { permission: text(problem.permission), code: text(problem.code), operationId: text(problem.operationId), traceId: text(problem.traceId), issues, ...(operation ? { operation: { inProgress: operation.inProgress === true, status: text(original?.status), code: text(original?.code) } } : {}) });
     }
     return data;
   }

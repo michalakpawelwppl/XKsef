@@ -57,6 +57,7 @@ public sealed class SalesInvoiceCalculator
                 missing.Add(new($"lines[{line.Id}].taxTreatment", tax.Kind is InvoiceTaxTreatmentKind.Margin or InvoiceTaxTreatmentKind.UnionOss ? "TaxTreatmentCalculationNotImplemented" : "TaxTreatmentUnresolvedOrConflicting", "Kwalifikacja jest nieustalona, sprzeczna z kodem VAT albo wymaga niezaimplementowanego algorytmu."));
             if (line.Quantity is null) missing.Add(new($"lines[{line.Id}].quantity", "RequiredForCalculation", "Podaj ilość."));
             if (line.UnitPrice is null) missing.Add(new($"lines[{line.Id}].unitPrice", "RequiredForCalculation", "Podaj cenę jednostkową."));
+            if (line.Discount is { Value: null }) missing.Add(new($"lines[{line.Id}].discount.value", "RequiredForCalculation", "Podaj wartość rabatu."));
         }
         if (draft.Currency != "PLN" && draft.ExchangeRates.Count == 0) missing.Add(new("exchangeRates", "RequiredForCalculation", "Podaj kurs waluty do PLN."));
         return missing;
@@ -169,8 +170,8 @@ public sealed class SalesInvoiceCalculator
     private static decimal Sum(IEnumerable<decimal> values) => values.Aggregate(0m, (a, b) => checked(a + b));
     private static FinancialMath.ExactValue DiscountAmount(InvoiceDiscount? discount, FinancialMath.ExactValue amount, decimal quantity)
     {
-        var value = discount is null ? FinancialMath.ExactValue.From(0m) : discount.Kind == DiscountKind.Amount ? FinancialMath.ExactValue.From(discount.Value)
-            : discount.Kind == DiscountKind.UnitAmount ? FinancialMath.ExactValue.From(quantity).Multiply(FinancialMath.ExactValue.From(discount.Value)) : amount.Ratio(discount.Value, 100m);
+        var value = discount is null ? FinancialMath.ExactValue.From(0m) : discount.Kind == DiscountKind.Amount ? FinancialMath.ExactValue.From(discount.Value!.Value)
+            : discount.Kind == DiscountKind.UnitAmount ? FinancialMath.ExactValue.From(quantity).Multiply(FinancialMath.ExactValue.From(discount.Value!.Value)) : amount.Ratio(discount.Value!.Value, 100m);
         if (value.GreaterThan(amount)) throw new SalesInvoiceValidationException([new("discount", "ExceedsBase", "Rabat przekracza wartość podstawy.")]);
         return value;
     }

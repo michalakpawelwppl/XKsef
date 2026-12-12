@@ -10,7 +10,7 @@ public enum TaxIdentifierKind { Nip = 0, EuVat = 1, Other = 2, None = 3, Interna
 public enum ExchangeRateSource { Manual = 0, Nbp = 1, Ecb = 2 }
 public enum InvoiceReferenceKind { Correction = 0, Advance = 1 }
 
-public sealed record InvoiceDiscount(DiscountKind Kind, decimal Value);
+public sealed record InvoiceDiscount(DiscountKind Kind, decimal? Value);
 public sealed record InvoiceAddress(string CountryCode, string Line1, string? Line2 = null, string? Gln = null);
 public sealed record InvoiceContact(string? Email, string? Phone);
 public sealed record SalesInvoicePartyData
