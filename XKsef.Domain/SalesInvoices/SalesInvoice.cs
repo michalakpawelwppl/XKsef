@@ -5,6 +5,8 @@ namespace xKsef.Domain.SalesInvoices;
 
 public sealed partial class SalesInvoice
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public xKsef.Domain.ReferenceData.ReferenceValueSnapshot? CurrencyReference { get; private set; }
+
     private readonly List<SalesInvoiceLine> _lines = [];
     private readonly List<SalesInvoicePartySnapshot> _parties = [];
     private readonly List<SalesInvoiceTaxSummary> _taxSummaries = [];
@@ -122,7 +124,7 @@ public sealed partial class SalesInvoice
         NumberSeriesId = normalized.NumberSeriesId;
         ModelVersion = normalized.ModelVersion; IssuePlace = normalized.IssuePlace; SaleDateMode = normalized.SaleDateMode; SalePeriod = normalized.SalePeriod;
         Fa3 = normalized.Fa3.Freeze();
-        Currency = normalized.Currency; VatMethod = normalized.VatMethod; GlobalDiscount = normalized.GlobalDiscount;
+        CurrencyReference = normalized.CurrencyReference; Currency = normalized.Currency; VatMethod = normalized.VatMethod; GlobalDiscount = normalized.GlobalDiscount;
         GlobalDiscountBasis = normalized.GlobalDiscountBasis; PdfLanguage = normalized.PdfLanguage; Notes = normalized.Notes;
         UpdatedAt = now.ToUniversalTime(); UpdatedBy = actor; Revision = nextRevision;
         CalculationVersion = InvoiceCalculationResult.AlgorithmVersion; CalculationComplete = result.IsComplete;
@@ -179,7 +181,7 @@ public sealed partial class SalesInvoice
         NumberSeriesId = NumberSeriesId,
         ModelVersion = ModelVersion, IssuePlace = IssuePlace, SaleDateMode = SaleDateMode, SalePeriod = SalePeriod, Fa3 = Fa3.Freeze(),
         Participants = _participants.OrderBy(x => x.Ordinal).Select(x => x.Snapshot()).ToArray(),
-        Kind = Kind, PlannedIssueDate = PlannedIssueDate, SaleDate = SaleDate, Currency = Currency, VatMethod = VatMethod,
+        CurrencyReference = CurrencyReference, Kind = Kind, PlannedIssueDate = PlannedIssueDate, SaleDate = SaleDate, Currency = Currency, VatMethod = VatMethod,
         GlobalDiscount = GlobalDiscount, GlobalDiscountBasis = GlobalDiscountBasis, PdfLanguage = PdfLanguage, Notes = Notes,
         Seller = _parties.SingleOrDefault(x => x.Role == PartyRole.Seller)?.Snapshot(), Buyer = _parties.SingleOrDefault(x => x.Role == PartyRole.Buyer)?.Snapshot(),
         Lines = _lines.OrderBy(x => x.Ordinal).Select(x => x.ToInput()).ToArray(),
@@ -189,6 +191,12 @@ public sealed partial class SalesInvoice
 
 public sealed class SalesInvoiceLine
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public xKsef.Domain.ReferenceData.ReferenceValueSnapshot? VatReference { get; private set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public xKsef.Domain.ReferenceData.ReferenceValueSnapshot? ExemptionReference { get; private set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public string? TaxSelectionOrigin { get; private set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public string? ExemptionMode { get; private set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public string? ExemptionReferenceId { get; private set; }
+
     private SalesInvoiceLine() { }
     internal SalesInvoiceLine(Guid id, Guid tenantId, Guid invoiceId) { Id = id; TenantId = tenantId; SalesInvoiceId = invoiceId; }
     public Guid Id { get; private set; }
@@ -224,7 +232,7 @@ public sealed class SalesInvoiceLine
     public decimal? VatBaseRoundingAdjustment { get; private set; }
     internal void Apply(SalesInvoiceLineInput input, int ordinal, CalculatedInvoiceLine? result)
     {
-        Ordinal = ordinal; Description = input.Description; Unit = input.Unit; Quantity = input.Quantity; UnitPrice = input.UnitPrice;
+        VatReference = input.VatReference; ExemptionReference = input.ExemptionReference; TaxSelectionOrigin = input.TaxSelectionOrigin; ExemptionMode = input.ExemptionMode; ExemptionReferenceId = input.ExemptionReferenceId; Ordinal = ordinal; Description = input.Description; Unit = input.Unit; Quantity = input.Quantity; UnitPrice = input.UnitPrice;
         PriceBasis = input.PriceBasis; TaxCode = input.TaxCode; Discount = input.Discount; ProductCode = input.ProductCode;
         Gtin = input.Gtin; Pkwiu = input.Pkwiu; Cn = input.Cn; Gtu = input.Gtu;
         SaleDate = input.SaleDate; TaxTreatment = input.TaxTreatment; ExemptionBasis = input.ExemptionBasis;
@@ -233,7 +241,7 @@ public sealed class SalesInvoiceLine
         GlobalDiscountAllocation = result?.GlobalDiscountAllocation ?? 0m; VatRoundingAdjustment = result?.VatRoundingAdjustment ?? 0m;
         VatAmountOrigin = result?.VatAmountOrigin; VatBaseRoundingAdjustment = result?.VatBaseRoundingAdjustment;
     }
-    public SalesInvoiceLineInput ToInput() => new() { Id = Id, Description = Description, Unit = Unit, Quantity = Quantity, UnitPrice = UnitPrice, PriceBasis = PriceBasis, TaxCode = TaxCode, Discount = Discount, ProductCode = ProductCode, Gtin = Gtin, Pkwiu = Pkwiu, Cn = Cn, Gtu = Gtu, SaleDate = SaleDate, TaxTreatment = TaxTreatment, ExemptionBasis = ExemptionBasis, Procedure = Procedure, Pkob = Pkob, Annex15 = Annex15, ExciseAmount = ExciseAmount };
+    public SalesInvoiceLineInput ToInput() => new() { VatReference = VatReference, ExemptionReference = ExemptionReference, TaxSelectionOrigin = TaxSelectionOrigin, ExemptionMode = ExemptionMode, ExemptionReferenceId = ExemptionReferenceId, Id = Id, Description = Description, Unit = Unit, Quantity = Quantity, UnitPrice = UnitPrice, PriceBasis = PriceBasis, TaxCode = TaxCode, Discount = Discount, ProductCode = ProductCode, Gtin = Gtin, Pkwiu = Pkwiu, Cn = Cn, Gtu = Gtu, SaleDate = SaleDate, TaxTreatment = TaxTreatment, ExemptionBasis = ExemptionBasis, Procedure = Procedure, Pkob = Pkob, Annex15 = Annex15, ExciseAmount = ExciseAmount };
 }
 
 public sealed class SalesInvoicePartySnapshot

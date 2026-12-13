@@ -54,6 +54,53 @@ async function edit(page: Page, field: string, value: string) { const cell=page.
 async function complete(page: Page) { await edit(page,'quantity','1'); await edit(page,'unitPrice','10'); await page.getByLabel('Nazwa nabywcy',{exact:true}).fill('Nabywca lokalny'); }
 
 const detailFields = ['Indeks', 'GTIN', 'PKWiU', 'CN', 'PKOB', 'GTU', 'Procedura'];
+
+async function expectDetailsReachable(page: Page, ordinal: number) {
+  const panel = page.getByRole('region', { name: `Szczegóły pozycji ${ordinal}`, exact: true });
+  for (const name of detailFields) {
+    const field = panel.getByLabel(name, { exact: true });
+    await expect(field).toBeVisible();
+    await expect(field).toBeEditable();
+    // Do not scroll here: opening the panel must expose its controls itself.
+    await expect.poll(() => field.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el;
+    })).toBe(true);
+  }
+  return panel;
+}
+
+test('opening details at the bottom of a long invoice exposes the correct fields without extra scrolling', async ({ page, sales }) => {
+  await open(page);
+  await complete(page);
+  await page.getByRole('button', { name: 'Zapisz projekt', exact: true }).click();
+  await expect.poll(() => sales.creates.length).toBe(1);
+  const first = sales.saved!.draft.lines[0];
+  sales.saved!.draft.lines = Array.from({ length: 18 }, () => ({ ...structuredClone(first), id: crypto.randomUUID() }));
+  await savedAndReopen(page, sales);
+  const toggle = page.locator('.ag-row[row-index="16"] .sales-line-actions').getByRole('button', { name: 'Szczegóły', exact: true });
+  await page.locator('.sales-line-grid').evaluate(el => el.scrollIntoView({ block: 'start' }));
+  await page.locator('.sales-line-grid .ag-grid-viewport').evaluate(el => { el.scrollTop = el.scrollHeight; });
+  await expect(page.locator('.ag-row[row-index="17"] [col-id="ordinal"]')).toHaveText('18');
+  await toggle.click();
+  const panel = await expectDetailsReachable(page, 17);
+  await panel.getByLabel('Indeks', { exact: true }).fill('LAST');
+  await expect(page.locator('.sales-line-details')).toHaveCount(1);
+  expect(sales.creates).toHaveLength(1);
+});
+
+test('double-click inside an already active editor opens details without losing the edit', async ({ page, sales }) => {
+  await open(page);
+  await page.locator('.sales-line-grid').evaluate(el => el.scrollIntoView({ block: 'start' }));
+  const cell = page.locator('.ag-row[row-index="0"] [col-id="description"]');
+  await cell.click(); await cell.press('F2');
+  const input = cell.locator('input');
+  await input.fill('Edytowana pozycja'); await input.dblclick();
+  await expectDetailsReachable(page, 1);
+  await expect(input).toBeFocused(); await expect(input).toHaveValue('Edytowana pozycja');
+  await input.press('Enter'); await expect(cell).toHaveText('Edytowana pozycja');
+  expect(sales.creates).toHaveLength(0);
+});
 test('line grid fits content, grows with details and keeps the scrollbar next to rows', async ({ page, sales }) => {
   await open(page);
   const grid = page.locator('.sales-line-grid');
@@ -67,7 +114,7 @@ test('line grid fits content, grows with details and keeps the scrollbar next to
   expect(a.x).toBeGreaterThan(h.x + h.width); expect(Math.abs(a.y - h.y)).toBeLessThan(12);
   await page.getByRole('button', { name: 'Szczegóły', exact: true }).click();
   await expect.poll(height).toBeGreaterThan(small + 80);
-  await page.getByRole('button', { name: 'Zamknij szczegóły', exact: true }).click();
+  await page.locator('.sales-line-actions').getByRole('button', { name: 'Zamknij szczegóły', exact: true }).click();
   await expect.poll(height).toBe(small);
   await add.click(); await add.click();
   await expect.poll(height).toBe(small + 64);
@@ -110,7 +157,7 @@ test('per-line date uses the native date picker and supports commit cancel clear
   await cell.scrollIntoViewIfNeeded(); await cell.dblclick();
   const input = cell.locator('input[type="date"]');
   await expect(input).toBeVisible(); await expect(input).toBeFocused();
-  await expect(page.locator('.sales-line-details')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Szczegóły pozycji 1', exact: true })).toBeVisible();
   await input.fill('2026-12-01'); await input.press('Enter');
   await expect(cell).toHaveText('2026-12-01');
   await cell.dblclick(); await input.fill('2026-12-02'); await input.press('Escape');
@@ -127,7 +174,7 @@ async function expectAccessibleDetails(page: Page, ordinal = 1) {
   await page.locator('.sales-line-grid').evaluate(el => el.scrollIntoView({ block: 'center' }));
   const panel = page.getByRole('region', { name: `Szczegóły pozycji ${ordinal}`, exact: true });
   await expect(panel.getByRole('heading')).toHaveCount(0);
-  await expect(panel.getByRole('button')).toHaveCount(0);
+  await expect(panel.getByRole('button', { name: 'Zamknij szczegóły', exact: true })).toBeVisible();
   for (const name of detailFields) {
     const field = name === 'Procedura' ? panel.getByRole('combobox', { name, exact: true }) : panel.getByLabel(name, { exact: true });
     await expect(field).toBeVisible();
@@ -154,8 +201,9 @@ async function expectAccessibleDetails(page: Page, ordinal = 1) {
 for (const height of [768, 1000]) test(`line details icon reveals all seven usable fields at height ${height}`, async ({ page, sales }) => {
   await page.setViewportSize({ width: 1366, height });
   await open(page);
+  await page.locator('.sales-line-grid').evaluate(el => el.scrollIntoView({ block: 'start' }));
   await page.getByRole('button', { name: 'Szczegóły', exact: true }).click();
-  const panel = await expectAccessibleDetails(page);
+  const panel = await expectDetailsReachable(page, 1);
   for (const name of detailFields.slice(0, -1)) {
     await panel.getByLabel(name, { exact: true }).fill(name);
     await expect(panel.getByLabel(name, { exact: true })).toHaveValue(name);
@@ -164,9 +212,9 @@ for (const height of [768, 1000]) test(`line details icon reveals all seven usab
   await page.locator('.sales-line-actions').getByRole('button', { name: 'Zamknij szczegóły', exact: true }).click();
   await expect(panel).toHaveCount(0);
   await page.getByRole('button', { name: 'Szczegóły', exact: true }).click();
-  await expectAccessibleDetails(page);
+  await expectDetailsReachable(page, 1);
   await expect(panel.getByRole('combobox', { name: 'Procedura', exact: true })).toHaveValue('IED');
-  await page.locator('.sales-line-actions').getByRole('button', { name: 'Zamknij szczegóły', exact: true }).click();
+  await panel.getByRole('button', { name: 'Zamknij szczegóły', exact: true }).click();
   await expect(panel).toHaveCount(0);
   expect(sales.creates).toHaveLength(0);
 });
@@ -203,6 +251,7 @@ test('inline details leave workspace scroll unchanged and preserve typing focus 
   await field.press('Shift+Tab'); await expect(page.getByRole('button', { name: 'Usuń pozycję', exact: true })).toBeFocused();
   await page.keyboard.press('Tab'); await expect(field).toBeFocused();
   await panel.getByRole('combobox', { name: 'Procedura', exact: true }).focus();
+  await page.keyboard.press('Tab'); await expect(panel.getByRole('button', { name: 'Zamknij szczegóły', exact: true })).toBeFocused();
   await page.keyboard.press('Tab'); await expect(page.getByRole('button', { name: 'Dodaj pozycję', exact: true })).toBeFocused();
   expect(sales.creates).toHaveLength(0);
 });
@@ -622,6 +671,8 @@ test('inline line details expand independently between their own rows and preser
   await expect.poll(() => previews.at(-1)?.lines.map(l => l.id)).toEqual(ids);
   await panel(0).getByRole('combobox', { name: 'Procedura', exact: true }).focus();
   await page.keyboard.press('Tab');
+  await expect(panel(0).getByRole('button', { name: 'Zamknij szczegóły', exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.locator('.ag-row[row-id="' + ids[1] + '"] [col-id="description"]')).toBeFocused();
   await page.getByRole('button', { name: 'Zapisz projekt', exact: true }).click();
   await expect.poll(() => sales.creates.length).toBe(1);
@@ -660,7 +711,7 @@ test('inline validation messages resize the panel and keep the following line be
 test('line operations preserve detail edits and remove the selected row and its descriptions', async ({ page, sales }) => {
   await open(page); await complete(page); await page.getByRole('button', { name: 'Szczegóły', exact: true }).click();
   const panel = page.getByRole('region', { name: 'Szczegóły pozycji 1', exact: true });
-  await expect(panel.locator('label')).toHaveCount(7); await expect(panel.getByRole('button')).toHaveCount(0);
+  await expect(panel.locator('label')).toHaveCount(7); await expect(panel.getByRole('button', { name: 'Zamknij szczegóły', exact: true })).toBeVisible();
   await panel.getByLabel('Indeks', { exact: true }).fill('SKU-1');
   await page.getByRole('button', { name: 'Duplikuj pozycję', exact: true }).click();
   await page.getByRole('button', { name: 'Zapisz projekt', exact: true }).click(); await savedAndReopen(page, sales);
@@ -673,7 +724,7 @@ test('line operations preserve detail edits and remove the selected row and its 
   expect(sales.puts[0].draft.details.additionalDescriptions!.map(d => d.lineId)).toEqual([lines[1].id]);
 });
 
-test('inline detail columns and height follow container width without overlapping the next line', async ({ page, sales }) => {
+test('inline details keep two columns without overlapping the next line', async ({ page, sales }) => {
   await open(page); await complete(page);
   await page.getByRole('button', { name: 'Duplikuj pozycję', exact: true }).click();
   await page.getByRole('button', { name: 'Szczegóły', exact: true }).first().click();
@@ -683,8 +734,8 @@ test('inline detail columns and height follow container width without overlappin
     const top = labels[0].getBoundingClientRect().top;
     return labels.filter(label => Math.abs(label.getBoundingClientRect().top - top) < 1).length;
   });
-  const wideColumns = await columns(); const wideHeight = (await panel.boundingBox())!.height;
-  expect(wideColumns).toBeGreaterThan(2);
+  const wideColumns = await columns();
+  expect(wideColumns).toBe(2);
   const checkNoOverlap = async () => {
     await expect.poll(async () => {
       const p = await panel.boundingBox(), next = await page.locator('.ag-row[row-index="2"] [col-id="description"]').boundingBox();
@@ -695,8 +746,7 @@ test('inline detail columns and height follow container width without overlappin
   await page.locator('.sales-line-grid').evaluate(el => { el.style.width = '560px'; });
   await expect.poll(columns).toBe(2); await checkNoOverlap();
   await page.locator('.sales-line-grid').evaluate(el => { el.style.width = '300px'; });
-  await expect.poll(columns).toBe(1);
-  await expect.poll(async () => (await panel.boundingBox())!.height).toBeGreaterThan(wideHeight);
+  await expect.poll(columns).toBe(2);
   await checkNoOverlap(); await expectAccessibleDetails(page);
   await page.locator('.sales-line-grid').evaluate(el => { el.style.width = ''; });
   await expect.poll(columns).toBe(wideColumns); await checkNoOverlap();

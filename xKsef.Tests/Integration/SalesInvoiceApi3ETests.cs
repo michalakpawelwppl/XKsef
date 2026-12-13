@@ -252,7 +252,7 @@ public sealed partial class BrowserAuthenticationTests
         await using var worker = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(provider.GetRequiredService<AppDbContext>().Database.GetConnectionString()).AddInterceptors(new PermissionSaveGate(arrived, release.Task)).Options);
         var before = new ApprovalSaveGate(provider.GetRequiredService<ISalesInvoiceRepository>());
         var repository = afterSqlWrite ? new xKsef.Infrastructure.Persistence.Repositories.SalesInvoiceRepository(worker) : (ISalesInvoiceRepository)before;
-        var service = afterSqlWrite ? ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, repository, C1Permissions(worker)) : ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, repository);
+        var service = afterSqlWrite ? ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, repository, C1Permissions(worker), new xKsef.Infrastructure.ReferenceData.VatSettingsService(worker, C1Permissions(worker))) : ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, repository);
         var writing = service.UpdateAsync(tenant, original.Id, f.UserId, Convert.FromBase64String(original.Version), SalesInvoiceContractMapper.ToDomain(original.Draft with { Notes = "must roll back" }));
         await (afterSqlWrite ? arrived.Task : before.Arrived.Task).WaitAsync(TimeSpan.FromSeconds(15));
         Task revocation = Task.CompletedTask;

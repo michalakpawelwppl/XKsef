@@ -112,7 +112,7 @@ async requestBlob(path: string, options: RequestOptions): Promise<Blob> {
     this.#assertCurrent(snapshot, signal);
     if (!response.ok) {
       if (response.status === 401 && snapshot.scope !== 'anonymous') this.onUnauthorized?.();
-      if (response.status === 403 && snapshot.scope === 'tenant' && !(data && typeof data === 'object' && 'permission' in data && data.permission === 'SalesInvoices.Read')) this.onTenantForbidden?.();
+      if (response.status === 403 && snapshot.scope === 'tenant' && !(data && typeof data === 'object' && 'permission' in data && (data.permission === 'SalesInvoices.Read' || data.permission === 'Tenant.PermissionsManage'))) this.onTenantForbidden?.();
       const errors = response.status === 400 && data && typeof data === 'object' && 'errors' in data && data.errors && typeof data.errors === 'object'
         ? Object.values(data.errors).flat().filter((value): value is string => typeof value === 'string') : [];
       // Only validation messages are presented; SQL details, request bodies and credentials are never logged.

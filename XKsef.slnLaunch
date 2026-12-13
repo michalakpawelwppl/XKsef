@@ -11,10 +11,6 @@
         "Path": "xKsef.Api\\xKsef.Api.csproj",
         "Action": "Start",
         "DebugTarget": "TEST"
-      },
-      {
-        "Path": "xKsef.Wpf\\xKsef.Wpf.csproj",
-        "Action": "Start"
       }
     ]
   },

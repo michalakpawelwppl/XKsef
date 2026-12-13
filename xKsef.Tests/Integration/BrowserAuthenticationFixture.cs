@@ -70,6 +70,9 @@ public sealed partial class BrowserAuthenticationTests
                 await f.StartAsync(); using var scope = f.Scope(); var service = scope.ServiceProvider.GetRequiredService<IUserCreationService>();
                 var one = await service.CreateAsync(f.Login, f.Login + "@example.com", Password); var two = await service.CreateAsync(f.OtherLogin, f.OtherLogin + "@example.com", Password);
                 Assert.Empty(one.Errors); Assert.Empty(two.Errors); f.UserId = one.UserId!; f.OtherId = two.UserId!;
+                var referenceDb = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                if (await new xKsef.Infrastructure.ReferenceData.SqlReferenceCatalog(referenceDb).ReadAsync() is null)
+                    await new xKsef.Infrastructure.ReferenceData.ReferenceCatalogPublisher(referenceDb).PublishAsync(xKsef.Infrastructure.ReferenceData.BundledReferenceCatalog.Read());
                 return f;
             }
             catch { await f.DisposeAsync(); throw; }
@@ -151,6 +154,7 @@ public sealed partial class BrowserAuthenticationTests
                     await addresses.ExecuteDeleteAsync();
                     await contractorData.ExecuteDeleteAsync();
                     await contractors.ExecuteDeleteAsync();
+                    await db.Set<xKsef.Infrastructure.ReferenceData.VatPreferenceRow>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
                     await TestAuthorizationWrites.DeleteAsync(db, db.UserTenants.Where(row => _tenants.Contains(row.TenantId)));
                     await TestAuthorizationWrites.DeleteAsync(db, db.Tenants.Where(row => _tenants.Contains(row.Id)));
                     await db.TaxEntities.Where(row => _taxEntities.Contains(row.Id) && !db.Tenants.Any(tenant => tenant.TaxEntityId == row.Id)).ExecuteDeleteAsync();

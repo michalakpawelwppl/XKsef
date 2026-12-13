@@ -46,7 +46,7 @@ internal static class SalesInvoiceSnapshotCapture
             Array.AsReadOnly(invoice.ExchangeRates.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).Select(x => new ApprovedExchangeRateHistory(Copy<ApprovedExchangeRate>(x.Data), x.IsCurrent, x.CreatedAt, x.CreatedBy)).ToArray()),
             Array.AsReadOnly(Array.Empty<ApprovedSalesInvoiceIssue>()), invoice.InvoiceNumber, invoice.KsefNumber, invoice.FinalNumberReservationId, invoice.IsKsefRequired);
         return new(invoice.TenantId, invoice.Id, approvalId, invoice.Revision, actor, now, invoice.ModelVersion, invoice.CalculationVersion,
-            ProjectionVersion, RulesVersion, input, calculations, SalesInvoiceSnapshotDisclosure.Create(input, calculations), metadata);
+            invoice.CurrencyReference is not null || invoice.Lines.Any(l => l.VatReference is not null) ? "fa3-model-v2" : ProjectionVersion, RulesVersion, input, calculations, SalesInvoiceSnapshotDisclosure.Create(input, calculations), metadata);
     }
 
     private sealed class DecimalConverter : JsonConverter<decimal>

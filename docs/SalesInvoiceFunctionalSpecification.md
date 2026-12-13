@@ -1,5 +1,12 @@
 # xKsef — specyfikacja funkcjonalna faktur sprzedaży
 
+> Aktualny stan: decyzja właściciela 2026-12-13 i implementacja uproszczenia 5A. Poniższe starsze statusy i wymagania prawne są historią; nadrzędny zapis na końcu dokumentu. 5A nieodebrany, bez 5B–5D.
+
+> **5A po realizacji L1–L3 — 2026-12-12:** właściciel formalnie zaakceptował L1 (wariant C), L2 i L3; wymagania w §29 specyfikacji. Pełny zakres weryfikacji od 2026-01-01 + ogłoszone zmiany przyszłe i istotne wcześniejsze przepisy, bez pełnej rekonstrukcji historii od 2004. Zachowano wszystkie 14 kodów, dane historyczne i wcześniejsze decyzje A1–B4. Uzupełniono macierz, dane, cztery wyniki interpretacji oraz dowody powiązane z wydaniem. [Bieżący raport i kryteria](ReferenceData5A.md). **5A zaimplementowany i zweryfikowany, gotowy do niezależnego audytu; nie jest formalnie odebrany.** 5B–5D nierozpoczęte. Baseline 5739/5745, wyjątek WPF i odłożone ustalenia bez zmian. Poniższe wcześniejsze statusy są historią.
+
+
+> **Etap 5 — decyzje właściciela A1–A3 i B1–B4 zaakceptowane, 2026-12-12.** Obowiązuje §28 poniżej, nadrzędny w zmienionych kwestiach wobec wcześniejszych zapisów. Maksymalnie jedna opcjonalna podstawa zwolnienia na pozycji; różne pozycje mogą mieć różne podstawy. Plan 5A–5D jest propozycją techniczną do akceptacji, bez rozpoczęcia implementacji i bez odbioru etapu 5. Formalny baseline pozostaje 5739/5745 z sześcioma zaakceptowanymi błędami schowka WPF. Aktualny punkt wznowienia: akceptacja planu, następnie osobne zlecenie 5A. Poniższe wpisy odbioru etapu 4 opisują stan historyczny.
+
 > **Formalny odbiór 4C i zamknięcie etapu 4 — 2026-12-12.** Właściciel zaakceptował 4C, późniejsze UX oraz rozwiązane 4C-AUD-R01–R04. Baseline odbiorowy **5739/5745**, 6 błędów schowka WPF objętych wyłącznie zaakceptowanym wyjątkiem, 0 pominięć; nie jest to całkowicie zielona regresja. 4C-REAUD-R01 otwarte Low do wznowienia 4B-B (Deferred); OPT1-AUD-R01 otwarte nieblokujące. Rozwój WPF tymczasowo wstrzymany, priorytet React i backend. Następny krok: analiza nierozpoczętego etapu 5 „Centralne słowniki VAT i walut”; bez rozpoczynania go w odbiorze. Pełne rozstrzygnięcia w końcowym rozdziale SalesInvoiceImplementationPlan.md. Wcześniejsze sprzeczne statusy poniżej są historią.
 
 > **4C — zaimplementowany i zweryfikowany, 2026-12-05:** decyzja 4C.1 (wariant A) zrealizowana jako jeden pakiet kalkulatora React i ręcznego formularza podstawowego Draft przed etapami 5–6; uzupełnienia pozostają w etapie 7. Weryfikacja 5601/5601 (4657 .NET, 13 GUS offline, 743 React, 188 Playwright), bez błędów i pominięć. Gotowy do niezależnego audytu i odbioru wizualnego, bez formalnej akceptacji. Formalny baseline 5223/5223 bez zmian. 4B-B Deferred; etapy 5–7 nierozpoczęte. Szczegóły w końcowym rozdziale planu. Starsze wskazania nierozpoczętego 4C opisują historię.
@@ -147,7 +154,7 @@ Wersja 2.2 zachowuje wcześniejsze wymagania i 24 decyzje etapu 2 (§26), dodaj�
 - **Wymaganie przyszłościowe, odłożone poza odbiór 4B-C/4C:** rabat globalny rozdzielić po indywidualnych, proporcjonalnie w wybranej podstawie netto/brutto, metodą największych reszt; suma ma odpowiadać rabatowi docelowemu. Zachować wspólną metodę VAT dokumentu oraz niezależny typ ceny pozycji (B2). Dokładna wykonalność przy mieszanych typach cen i stawkach wymaga analizy i testów. Przy rzeczywistej niemożliwości proponować najbliższą osiągalną kwotę wyłącznie do świadomej akceptacji; do tego czasu brak końcowych sum, blokada zatwierdzania/wystawiania i możliwość zapisu Draft z oznaczonymi wynikami przed rabatem globalnym (2.6–2.7). Nie zmieniać rabatu automatycznie; różnica grosza nie usprawiedliwia błędu algorytmu.
 - Zmiana stawki zachowuje cenę wpisaną, jej typ, metodę VAT i parametry rabatu. Zmiana typu ceny przelicza cenę w celu zachowania wartości ekonomicznej; zmiana metody VAT zachowuje dane wejściowe i dopuszcza różnice groszowe. Rewalidować płatności, nie zmieniać wpłat.
 - Centralny słownik stawek VAT z kodem FA(3), wartością, opisem, okresem obowiązywania; tenant wybiera dostępne stawki, kolejność system/tenant/użytkownik, reset. Bez własnych stawek. Snapshot. Dokładne kody i okresy do sprawdzenia.
-- Centralny słownik podstaw zwolnienia plus tekst własny; domyślne tenant/produkt, pierwszeństwo jawnego wyboru, wiele podstaw, snapshot, wymagalność według prawa.
+- Centralny słownik podstaw zwolnienia plus tekst własny; maksymalnie jedna opcjonalna podstawa (rodzaj i treść) na pozycji, różne podstawy na różnych pozycjach. Wspólny model i trzy stany domyślności według §28 A2/A3; snapshot i wymagalność według B3. Nie implementujemy kolekcji podstaw na pozycji.
 - Po ponownym otwarciu projektu sygnalizować różnice snapshotu produktu, również dezaktywację. Ręczna aktualizacja wybranych pól, pojedynczo lub zbiorczo dla wielu pozycji, domyślnie nic niezaznaczone, przeliczenie i walidacja, bez zmiany kartoteki.
 
 ## 21. Waluty, kursy i płatności — ustalenia końcowe
@@ -2045,4 +2052,155 @@ Poprzedni formalny baseline 5223/5223; przyrost wszystkich przypadków 522. Prze
 
 2079/2079 zgodnych wyników finansowych, 66/66 konwersji, 375 zamrożonych wektorów w 18 grupach, 45 nowych scenariuszy Playwright; ponowny audyt potwierdził R01–R04, 16 rozbieżności diagnostycznych Low i nie wykazał nowych problemów blokujących. Buildy/TypeScript/git diff --check poprawne. Nie ustanawia się wyniku 5745/5745. Nie implementowano 4B-B ani Low, nie rozwijano WPF, nie zastosowano migracji roboczej bazy i nie wywoływano live GUS/KSeF.
 
-Zakres etapu 5 według aktualnego planu: VAT z kodami FA(3), okresami i snapshotami; podstawy zwolnień, tekst własny i wiele podstaw; centralne Currencies z ISO 4217 i minor units; zasady dostępności/kolejności VAT i domyślności według specyfikacji. Punkt wznowienia ogranicza się do nierozpoczętej analizy. Przyszłe testy wydajności/współbieżności BigInteger pozostają otwarte; OPT1-AUD-R01 bez zmian. Formalny odbiór etapu 4 nie rozpoczyna etapu 5.
+Historyczny punkt wznowienia przy odbiorze etapu 4: analiza etapu 5 — VAT z kodami FA(3), okresami i snapshotami, podstawy zwolnień i tekst własny, centralne Currencies z ISO 4217 i minor units, dostępność/kolejność VAT i domyślność. Późniejsze decyzje §28 zastępują wcześniejsze założenie wielu podstaw na pozycji i aktualizują punkt wznowienia. Przyszłe testy wydajności/współbieżności BigInteger i OPT1-AUD-R01 pozostają otwarte. Sam odbiór etapu 4 nie rozpoczynał etapu 5.
+
+## 28. Historia decyzji etapu 5 — częściowo zastąpione 2026-12-13 (2026-12-12)
+
+<a id="stage5-owner-decisions"></a>
+
+**Status:** wszystkie grupy A1, A2, A3, B1, B2, B3 i B4 zaakceptowane. To wymagania, nie deklaracja implementacji. Szczegóły techniczne i podział 5A–5D w [planie](SalesInvoiceImplementationPlan.md#stage5-detailed-plan) są propozycją wykonawcy oczekującą na akceptację. W kwestiach etapu 5 niniejsze późniejsze decyzje mają pierwszeństwo; pozostałe decyzje etapów 2–4, B2 i sales-v4 pozostają w mocy.
+
+### A1. Dostępność VAT i okresy
+
+- Centralny słownik VAT, bez własnych stawek firmowych. Nowy wybór zależy od obowiązywania stawki i konfiguracji firmy.
+- Wyłączenie stawki przez firmę jest preferencją, nie zmianą prawa. Istniejąca pozycja zachowuje stawkę i może być edytowana, zapisana i zatwierdzona, jeśli jej zastosowanie pozostaje prawnie poprawne. Po zmianie wartości niedostępnej stawki nie można wybrać ponownie jako nowego wyboru.
+- Zmiana daty nie zmienia automatycznie stawki. Potencjalna niezgodność prawna wymaga ostrzeżenia i rozstrzygnięcia przed zatwierdzeniem; nie rozstrzygamy automatycznie niejednoznacznych przypadków podatkowych.
+- Przygotować zweryfikowaną macierz okresów i reguł właściwej daty podatkowej, z oficjalnymi źródłami. Pełny zakres od 1.01.2026 i ogłoszone zmiany przyszłe według zaakceptowanych 5A-L1–L3 (§29); wcześniejsze reguły, jeśli wpływają na ten zakres. Bez pełnej rekonstrukcji od 2004 r. Nie utożsamiać daty wystawienia, daty sprzedaży i obowiązku podatkowego. Historia dokumentów bez zmian.
+
+### A2. Pojedyncza opcjonalna podstawa zwolnienia
+
+- Na pojedynczej pozycji najwyżej jedna opcjonalna podstawa: rodzaj odpowiadający P_19A/B/C i treść. Różne pozycje mogą mieć różne podstawy. Nie tworzymy kolekcji podstaw na pozycji.
+- Treść ze słownika centralnego lub ręczna. Rodzaj wymaga treści i odwrotnie. Słownik zawiera rodzaj, treść, opis, okres obowiązywania i informacje o dostępności.
+- Brak podstawy dopuszczalny w Draft, produktach i ustawieniach domyślnych. Wspólny model wartości dla tych miejsc; pełna kartoteka produktów dopiero w etapie 6.
+- Ustawienia domyślne rozróżniają: Dziedzicz, Świadomie bez podstawy, Konkretna podstawa. Świadomy brak zatrzymuje dziedziczenie. Faktura utrwala rozstrzygniętą wartość i pochodzenie, nie odczytuje ich ponownie z bieżących preferencji.
+- Zmiana zw na inną stawkę usuwa podstawę z pozycji. Ponowny wybór zw stosuje aktualne reguły domyślności. Duplikowanie pozycji zachowuje jej podstawę.
+- UX spójny z zaakceptowanym formularzem 4C: bez przebudowy układu, utraty stabilnych identyfikatorów, obsługi szczegółów, edycji i ochrony nowszych rewizji.
+
+### A3. Domyślność, kolejność i reset
+
+- Hierarchia wartości: jawny wybór na fakturze → produkt → użytkownik w firmie → firma → system. Dostępność i kolejność nie są źródłem domyślnego wyboru.
+- Niedostępna stawka produktu wymaga jawnego wyboru, bez automatycznego zastąpienia. Niedostępna ogólna preferencja użytkownika/firmy powoduje przejście do następnego poziomu. Brak dostępnej wartości domyślnej wymaga jawnego wyboru. Istniejące pozycje według A1.
+- Kolejność systemowa → firmowa → indywidualna wpływa wyłącznie na prezentację. Użytkownik nie włączy stawki wyłączonej przez firmę.
+- Reset usuwa nadpisanie i przywraca dziedziczenie, nie kopiuje bieżącej konfiguracji nadrzędnej.
+- Firma dziedzicząca zestaw systemowy dziedziczy nowe dostępne stawki. Własny zestaw wymaga jawnego włączenia nowej stawki. Nowe dostępne stawki dopisywane na końcu indywidualnej kolejności.
+- Nie zmieniamy automatycznie wartości domyślnych. Rozstrzygamy je przy tworzeniu nowych pozycji; nie aktualizujemy istniejących faktur. Przygotować wspólny model i punkt integracji produktów, bez kartoteki etapu 6.
+
+### B1. Waluty i precyzja
+
+- Jeden globalny słownik ISO 4217: kod, nazwa, symbol, minor units, aktywność, okres obowiązywania, jeśli znany, i zgodność z FA(3).
+- Aktywność, dopuszczalność przez FA(3) i obsługa przez konkretną wersję kalkulatora są odrębne. Flaga administracyjna nie zmienia możliwości kalkulatora.
+- Sales-v4 nadal tylko dla walut dwumiejscowych. Nowy wybór wyłącznie spośród aktywnych, dopuszczonych przez FA(3), wspieranych walut. PLN domyślnie i na początku listy; pozostałe według kodu ISO. Bez indywidualnej dostępności/kolejności firmy lub użytkownika.
+- Zachować waluty historyczne i ich odczyt. Skale bez zmian: kwoty 2, ceny do 8, ilości do 6, procent rabatu do 4, kursy do 12. Bez rozszerzenia minor units i bez zmiany zaakceptowanych algorytmów.
+
+### B2. Snapshoty i migracje
+
+- Faktura zawiera niezależny snapshot, nie tylko FK. VAT: kod, wartość, kwalifikacja podatkowa, opis, okres, identyfikator i wersja źródła. Podstawa: rodzaj, treść, identyfikator i wersja źródła, pochodzenie. Waluta: kod, nazwa, symbol, minor units, wersja źródła. Ręczna podstawa nie wymaga fikcyjnego identyfikatora słownika.
+- Snapshot powstaje już przy przypisaniu wartości w Draft. Zmienia się wyłącznie przy świadomej zmianie odpowiedniej wartości. Ilość, cena, rabat, niezwiązane pola, ponowne otwarcie lub aktualizacja słownika nie odświeżają metadanych ani dziedziczenia.
+- Snapshot nie zastępuje walidacji prawnej/technicznej. Migracje addytywne, zachowanie danych; bez domniemanego uzupełniania metadanych historycznych. Zachować stare wersje kalkulatora, snapshotów, idempotencję i replay.
+- Nie usuwać fizycznie opublikowanych wpisów podczas zwykłej aktualizacji, bez kaskad na dokumenty. Migracje roboczej bazy wymagają osobnej akceptacji.
+
+### B3. Reprezentacja FA(3) i gotowość dokumentu
+
+- Różne podstawy, także różnych rodzajów, łączymy w jednym polu P_19A/B/C. Deduplikacja identycznych podstaw; separator średnik. Priorytet pola A → B → C spośród rodzajów rzeczywiście obecnych na fakturze. Oryginalny rodzaj i treść każdej pozycji pozostają bez zmian.
+- Zbiorcza treść maksymalnie 256 znaków po normalizacji zgodnej z XSD. Kontrola podczas edycji, bez automatycznego skracania. Brak podstawy lub przekroczenie limitu zbiorczego nie blokuje zapisu Draft.
+- Zatwierdzenie dokumentu przeznaczonego do KSeF blokowane przy braku wymaganej podstawy lub poprawnej reprezentacji FA(3). P_19N nie służy do obchodzenia braku podstawy przy sprzedaży zwolnionej. DodatkowyOpis nie jest potwierdzonym obejściem pól ani limitów.
+- Obsługa szczególnych wyjątków prawnych wystawiania poza KSeF dopiero w etapie 12; teraz bez dodatkowego mechanizmu ich kwalifikacji. Nie dodajemy przez to nowego trybu wystawiania ani ogólnego obejścia obecnych bramek zatwierdzania.
+- Generator XML pozostaje w etapie 11; etap 5 dostarcza reguły gotowości i reprezentowalności, a nie generator.
+
+Podstawa wcześniejszej analizy: lokalny [XSD](analysis/fa3-sources/schemat.xsd) i [pochodzenie źródeł](analysis/fa3-sources/README.md), [broszura MF z sierpnia 2026, s. 57–58](https://ksef.podatki.gov.pl/media/nuclnu0w/broszura-informacyjna-dotyczaca-struktury-logicznej-fa-3.pdf#page=57), [podręcznik MF cz. II z sierpnia 2026, s. 44](https://ksef.podatki.gov.pl/media/rronoxyt/podrecznik-ksef-20-cz-ii-wystawianie-i-otrzymywanie-faktur-w-ksef-06082026.pdf#page=44). XSD wymaga P_19=1 i jednego niepustego P_19A/B/C albo P_19N=1; typ tekstu xsd:token, 1–256 znaków. MF dopuszcza łączny opis różnych rodzajów w jednym polu. Strukturalne przejście zw + P_19N nie oznacza poprawności semantycznej.
+
+Prawo analizowano oddzielnie: art. 106e ust. 1 pkt 19 i art. 106o [ustawy o VAT](https://eli.gov.pl/api/acts/DU/2026/1263/text/I/D20261263.pdf), §3 [rozporządzenia o wystawianiu faktur](https://eli.gov.pl/api/acts/DU/2021/1979/text.html) ze zmianami [1938/2024](https://eli.gov.pl/api/acts/DU/2024/1938/text.html) i [1742/2025](https://eli.gov.pl/api/acts/DU/2025/1742/text/I/D20251742.pdf). Wyjątki prawne nie są automatycznym zwolnieniem z wymogów struktury. Nie potwierdzono rzeczywistej walidacji KSeF wysyłką; publiczny [opis kontroli](https://raw.githubusercontent.com/CIRFMF/ksef-api/main/faktury/weryfikacja-faktury.md) nie dowodzi braku dodatkowych kontroli. Wyniki analizy nie są certyfikatem zgodności podatkowej. W 5A źródła i daty zostaną ponownie zweryfikowane dla publikowanego pakietu.
+
+### B4. Publikacja i administracja
+
+- Administracja systemowa oddzielona od tenantowej; prawa systemowe nie dają automatycznego dostępu do danych firm. Jeden wspólny katalog dla wszystkich firm; konfiguracje przechowują wyłącznie właściwe im ustawienia.
+- Aktualizacje w kontrolowanych pakietach z wersją aplikacji, wersjonowane, atomowe i idempotentne. Każdy pakiet ma oficjalne źródła i daty weryfikacji kodów VAT, okresów, podstaw, ISO 4217 i FA(3).
+- Bez panelu administratora globalnego i bez automatycznej synchronizacji zewnętrznej w etapie 5. Panel VAT firmy i preferencji użytkownika należy do etapu 5. Model umożliwia przyszły panel systemowy bez zasadniczej przebudowy.
+- Przyszłe okresy obowiązują według dat, bez cyklicznej aktywacji wpisów. Kalkulator otrzymuje spójny zestaw danych, bez zapytań SQL/HTTP per pozycja. Bez dodatkowej infrastruktury bez wykazanej potrzeby.
+
+### Granice i stan realizacji
+
+Etap 4 i 4C formalnie zamknięte 2026-12-12. Baseline 5739/5745: .NET 4673/4679, GUS offline 13/13, React 784/784, Playwright 269/269; 6 zaakceptowanych błędów schowka WPF, 0 pominiętych. Wyjątek nie obejmuje nowych regresji. WPF wstrzymany, kod/testy zachowane. 4B-B Deferred; OPT1-AUD-R01 i 4C-REAUD-R01 nadal otwarte nieblokujące. Bez implementacji etapu 5, migracji, regresji, commita/push i live KSeF/GUS w zadaniu dokumentacyjnym.
+
+## 29. Historyczne 5A-L1, 5A-L2 i 5A-L3 — wycofane 2026-12-13 (2026-12-12)
+
+Właściciel zaakceptował wszystkie trzy decyzje i zlecił uzupełnienie wyłącznie 5A. Ten zapis zastępuje wcześniejszą nieokreśloną szerokość pełnej historii, nie zmienia decyzji A1–B4 w pozostałym zakresie. Pakiety 5B–5D nie zostały rozpoczęte.
+
+**5A-L1, wariant C:** pełna weryfikacja od 1.01.2026 i ogłoszone zmiany przyszłe. Wcześniejsze przepisy uwzględnia się, jeżeli wpływają na transakcje tego okresu. Nie wymaga się odtworzenia całej historii od 2004 r. Wszystkie 14 kodów, poprawne informacje historyczne, import/odczyt/przegląd, snapshoty i wyniki obliczeń pozostają zachowane; bez domniemanego backfill. Granica jest granicą kompletności weryfikacji, nie datą ustanowienia stawek ani granicą przechowywania dokumentów. Historyczny Draft dopuszczalny; brak automatycznego potwierdzenia niezweryfikowanego okresu. Zakres może zostać później rozszerzony.
+
+**5A-L2:** standardowa sprzedaż krajowa — pełna weryfikacja katalogu i reguł w tym okresie. Eksport/WDT/usługi poza Polską — znaczenie kodów i warunki; odwrotne obciążenie — także okresy. Marża, OSS, VAT RR, import, WNT, system kaucyjny i skład VAT — udokumentowane ograniczenia, bez implementacji procedur. Zaliczki/korekty — uwzględnić wpływ prawa na katalog, bez obsługi dokumentów. Brak implementacji wyłączonej procedury nie blokuje odbioru 5A. Nie rozszerzać kalkulatorów ani możliwości dokumentów.
+
+**5A-L3:** automat sprawdza kod FA(3), zgodność wartości/kwalifikacji, zweryfikowane okresy, strukturalną kompletność podstawy i okres jej słownikowej wersji. Dostępność według firmy i integracja z dokumentem dopiero we właściwych 5B–5D. Bez pełnego klasyfikatora CN/PKWiU, automatycznej oceny prawa do zwolnienia i wszystkich dowodów WDT/eksportu. Jawny wybór jest decyzją podatkową użytkownika; brak klasyfikatora nie wymusza dodatkowego potwierdzenia każdej zwykłej faktury 23/8/5. Konkretna wykryta niejednoznaczność wymaga rozstrzygnięcia.
+
+| Wynik | Znaczenie i docelowe zachowanie |
+|---|---|
+| Dopuszczalna | Reguły i dane potwierdzają wynik w sprawdzanym zakresie; Draft i zatwierdzenie dozwolone przy spełnieniu innych bramek. Nie jest pełną certyfikacją podatkową. |
+| Niedopuszczalna | Zweryfikowana reguła wyklucza zastosowanie; Draft dozwolony, zatwierdzenie zablokowane. |
+| Wymaga rozstrzygnięcia | Reguła zweryfikowana, brak faktów konkretnej transakcji; Draft dozwolony, zatwierdzenie po rzeczywistym rozstrzygnięciu. |
+| Poza zakresem weryfikacji | Okres/procedura poza pełną weryfikacją; Draft dozwolony, zatwierdzenie po świadomym potwierdzeniu wyłącznie dla obsługiwanej procedury. |
+
+Potwierdzenie nie omija znanej niezgodności, możliwości kalkulatora, nieobsługiwanej procedury, FA(3) ani innych blokad. Niezweryfikowana obowiązkowa reguła jest błędem/bramką publikacji, nie pozorną niejednoznacznością użytkownika. W 5A tylko model i kontrakt interpretacji, bez integracji Draft/save/approve/React i praw 5B–5D.
+
+Publikowane podstawy: weryfikacja poprawności cytowania, wersji opisu i warunków w zaakceptowanym zakresie; nie wymagamy kompletnego wykazu wszystkich zwolnień ani gotowych propozycji B/C. Własny tekst A/B/C pozostaje przewidziany. Nie utożsamiać daty początku pełnej weryfikacji z datą ustanowienia podstawy.
+
+Publikacja wymaga dowodów związanych z wersją i treścią wydania: zakres, źródła i wersje prawa, data przeglądu, wiersze macierzy, raport 33 zagadnień, niezależne oczekiwania testowe oraz hashe powiązania. Sam bool lub hash nie dowodzi poprawności prawa. Zmiana treści ma unieważniać poprzednie potwierdzenie. Nadal obowiązuje LegalMatrixNotVerified; bramka spełniona dopiero po weryfikacji wszystkich obowiązkowych elementów zakresu.
+
+
+## 30. Nadrzędna zasada i uproszczenie etapu 5
+
+## Obowiązująca decyzja właściciela — 2026-12-13
+
+xKsef jest programem do wystawiania i obsługi faktur, nie systemem interpretacji prawa podatkowego. Użytkownik samodzielnie wybiera VAT i odpowiada za decyzje podatkowe. W całym projekcie, także w przyszłych etapach, aplikacja nie analizuje przepisów i nie wykorzystuje ich do ograniczania wyborów, blokowania dokumentów, ostrzegania, wymuszania potwierdzeń ani zmiany danych. Nadal obowiązują techniczna poprawność danych i obliczeń, obsługiwany format FA(3), rzeczywiste możliwości funkcji i autoryzacja. Ograniczeń technicznych nie przedstawiamy jako oceny podatkowej.
+
+Właściciel zaakceptował w całości punkty 1–10 planu uproszczenia 5A i zlecił implementację. Dotychczasowy wymóg naprawy R01–R08 przez rozwijanie macierzy prawnej anulowany. Nie obowiązuje macierz od 1.01.2026 ani jakiegokolwiek innego okresu. Wszystkie 14 kodów VAT, także 22/7/3/oo, jest dostępnych w katalogu niezależnie od dat; konfiguracja firmy jest preferencją użytkową.
+
+| Decyzja | Obowiązujący zakres | Zastąpione założenia |
+|---|---|---|
+| A1 | Centralny VAT, dostępność firmy, zachowanie starego wyboru | Prawne okresy, ostrzeżenia, rozstrzygnięcia i blokady datowe |
+| A2 | Jedna opcjonalna podstawa, rodzaj/treść, słownik lub tekst własny, trzy stany domyślności | Badanie prawnego okresu i uprawnienia podatnika |
+| A3 | Hierarchia, kolejność i reset, bez niejawnej podmiany | Dostępność wynikająca z interpretacji prawa |
+| B1 | ISO, minor units, historia, FA(3), możliwości sales-v4, dotychczasowe skale | Bez zmian |
+| B2 | Snapshoty, wersje, pochodzenie, brak refresh/backfill, zgodność replay | Prawna rewalidacja snapshotów i okresy VAT |
+| B3 | Techniczna projekcja A/B/C, normalizacja i limit, Draft bez pełnej podstawy | Ocena prawa do zwolnienia i kwalifikacja wyjątków podatkowych |
+| B4 | Wersjonowanie, atomowość, idempotencja, integralność, historia i autoryzacja | Prawne potwierdzenia publikacji i aktywacja VAT według dat |
+| L1–L3 | Zapis historyczny | Cała macierz, zakres prawny, interpreter i cztery wyniki wycofane |
+
+W B3 zachowano wcześniejszy techniczny kontrakt reprezentacji obsługiwanego FA(3), bez skracania lub obchodzenia limitów. Nie dodaje się kwalifikatora prawnych wyjątków. Zmiana dotyczy także późniejszych etapów produktów, XML i wystawiania: silnika prawnego nie przenosi się do innego pakietu ani nie pozostawia pod wyłączoną flagą. Techniczne wymagania dokumentów pozostają.
+
+| Pakiet | Aktualny zakres |
+|---|---|
+| 5A | Katalogi techniczne VAT/podstaw/walut, struktura, ISO/XSD, wersje, publikacja, niezmienność, autoryzowany odczyt i klient |
+| 5B | Snapshoty i serwerowy resolver wyboru, pochodzenie, persystencja/replay; bez oceny podatkowej |
+| 5C | Dostępność firmy, hierarchia wartości domyślnych, kolejność użytkownika, reset, uprawnienia i React; bez datowego filtrowania VAT |
+| 5D | Integracja z kalkulatorami, techniczna gotowość i projekcja FA(3), zgodność .NET/React, regresja i odbiór etapu |
+
+5B–5D pozostają nierozpoczęte. Algorytmy i skale bez zmian. R01/R02/R06/R07/R08 realizowane przez usunięcie funkcjonalności; R03 przez ochronę INSERT/UPDATE/DELETE; R04 przez poprawny kontrakt odmowy; R05 przez walidację uproszczonego DTO. Żadne ustalenie nie jest formalnie zamknięte przed ponownym audytem.
+## Etap 5 — zintegrowana konfiguracja VAT (2026-12-13)
+
+Na nowe zlecenie właściciela wykonano pełny użytkowy przepływ ustawień firmy/użytkownika i integracji formularza; wcześniejszy podział 5A–5D pozostaje wewnętrzny. Ekran VAT/Ustawienia VAT: `/app/settings/vat`. Zrealizowano trwałe ustawienia, kolejność i domyślność, dziedziczenie/reset, centralne katalogi, serwerowe snapshoty i zachowanie historii. Nie implementowano produktów ani mechanizmów interpretacji prawa.
+
+Do lokalnej roboczej xKsef po zweryfikowanej kopii zastosowano nową migrację `20261213100000_AddVatPreferencesAndReferenceSnapshots` (23 zgodne migracje) i opublikowano `central-technical-2026-12-13` (14 VAT, 7 podstaw, 307 walut). Danych biznesowych i dwóch zastosowanych migracji 5A nie zmieniano. Gotowy stan nie wymaga od właściciela SQL, EF ani publikacji.
+
+Celowane .NET 176/176, React 73/73, rzeczywiste Playwright React–API–SQL 4/4 i wcześniejsze szczegóły pozycji 17/17. TypeScript/build poprawne. Szczegóły, rozliczenie R01–R08, manifest, wyniki i instrukcja ręcznej weryfikacji w [VatConfigurationStage5.md](VatConfigurationStage5.md).
+
+Etap 5 nie jest formalnie odebrany; pełna regresja i niezależny audyt nadal wymagane. Baseline 5739/5745 bez zmian. Bez WPF, rabatu globalnego, live KSeF/GUS, commita/push i następnych pakietów.
+
+## Akceptacja funkcjonalna i UX etapu 5 — 2026-12-13
+
+Właściciel zaakceptował funkcjonalność i interfejs etapu 5, z jedną korektą nawigacji. Zrealizowano koło zębate **Ustawienia** z tooltipem, rozwijające listę kategorii; obecnie **VAT** kieruje do `/app/settings/vat`. Osobna pozycja VAT/Ustawienia VAT z menu głównego została usunięta. Zachowano uprawnienia, natywną obsługę klawiatury i dostępność; listę kategorii można prosto rozszerzyć.
+
+Raport pełnej regresji i dokładne rozliczenie testów: [Stage5Regression20261213.md](Stage5Regression20261213.md). Niezależnego audytu nie wykonano — zostanie zlecony osobno po wynikach. To akceptacja funkcjonalna i UX, bez formalnego zamknięcia etapu 5 ani rozpoczęcia etapu 6. Baseline 5739/5745 oraz wcześniej zaakceptowane ograniczenie sześciu testów WPF związanych ze schowkiem pozostają punktem odniesienia; pełna regresja nadal obejmuje WPF. Bez commita/push.
+
+Pełna regresja: .NET **4757/4763**, GUS offline **13/13**, React **813/813**, Playwright **276/276 + 4/4** (rzeczywiste React–API–SQL). Razem **5863/5869**, przyrost **+124** względem formalnego baseline **5739/5745**, który pozostaje bez zmian. Sześć niepowodzeń to dokładnie zaakceptowane przypadki schowka WPF; pozostałe **243/243** testów WPF przeszły. Brak pominiętych testów i nowych niepowodzeń poza tym ograniczeniem. Model EF zgodny, **23/23** migracje bez różnic, kompilacja .NET/TypeScript/Vite i `git diff --check` poprawne. [Pełny raport, zmienione pliki i inwentarz testów](Stage5Regression20261213.md). Własne API testowe i syntetyczna baza zostały posprzątane; istniejący preview 4173 pozostawiono bez zmian.
+
+## Formalny odbiór etapu 5 — decyzja właściciela 2026-12-13
+
+Właściciel formalnie zaakceptował i zamknął cały etap 5 (5A–5D), wszystkie poprawki audytowe i poprawki reaudytów, na podstawie pozytywnego Stage5FinalReaudit20261213.md oraz regresji 5760/5760. R01/R02/R06/R07/R08 zamknięte przez wycofanie zakresu interpretacyjnego; R03/R04/R05, S5-AUD-01–04 oraz S5-REAUD-01/02 zamknięte po potwierdzonych poprawkach. Końcowy reaudyt przyjęty. Wcześniejsze rekomendacje „do poprawek” i „nieodebrany” pozostają historią, zastąpioną tą decyzją; ich dowody i ograniczenia nie są usuwane.
+
+Nowy formalny baseline: **5760/5760**, .NET bez WPF 4539/4539, GUS offline 13/13, React 908/908, Playwright 296/296 oraz 4/4 rzeczywiste API/SQL. 0 błędów/pominięć. Poprzedni formalny 5739/5745 zawierał 249 WPF (243 zaliczone, 6 niezaliczonych); jego porównywalny zakres bez WPF to 5496/5496. Przyrost **+264**: .NET +109, React +124, Playwright +31, GUS 0. Wyłączenie WPF nie jest naprawą ani dodatkowym zaliczeniem; zachowano jego kod/testy i nierozwiązane problemy.
+
+Stan wdrożony lokalnie: **23 zgodne zastosowane migracje**, opublikowany **central-technical-2026-12-13**, sequence 2, **14 kodów VAT, 7 podstaw zwolnienia, 307 walut**. Odbiór nie wykonuje nowych operacji bazy ani migracji. Użytkownik odpowiada za wybór VAT; brak interpretera prawa pozostaje ostateczną zasadą projektu. Zabezpieczenia techniczne FA(3), autoryzacja i algorytmy finansowe bez zmian.
+
+4B-B pozostaje Deferred; OPT1-AUD-R01 oraz 4C-REAUD-R01 pozostają otwarte, nieblokujące, w dotychczasowych warunkach wznowienia. Zachowano późniejsze przypisanie kursów, rat, autosave/lease, rozbudowy formularza i wystawiania; bez rozszerzenia odbioru. Ograniczenia reaudytu (w tym brak trace/screenshot pierwszego timeoutu, celowany zakres i współdzielony fixture) pozostają opisane w Stage5FinalReaudit20261213.md.
+
+**Dokładny punkt wznowienia:** etap 6 „Kartoteka produktów i usług” — oczekiwanie na osobne zlecenie analizy zgodnie z istniejącym planem; potem plan i wymagane decyzje przed implementacją. Etap 6 pozostaje nierozpoczęty. W tej sesji odbioru nie powtarza się regresji/audytu i nie wykonuje jego analizy. Szczegółowy rejestr odbioru: Stage5Acceptance20261213.md.

@@ -9,6 +9,12 @@ function setup(fetcher: Fetch) { const context = new RequestContext(); context.s
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; }
 
 describe('API transport and CSRF', () => {
+  it('keeps tenant membership when company VAT administration is denied', async () => {
+    const { api } = setup(async () => json({ permission: 'Tenant.PermissionsManage', code: 'PermissionDenied' }, 403));
+    const lostTenant = vi.fn(); api.onTenantForbidden = lostTenant;
+    await expect(api.request('/api/vat-settings', { scope: 'tenant' })).rejects.toMatchObject({ status: 403, details: { permission: 'Tenant.PermissionsManage' } });
+    expect(lostTenant).not.toHaveBeenCalled();
+  });
   it('distinguishes a denied sales read permission from lost tenant membership', async () => {
     const { api } = setup(async () => json({ permission: 'SalesInvoices.Read' }, 403));
     const lostTenant = vi.fn(); api.onTenantForbidden = lostTenant;

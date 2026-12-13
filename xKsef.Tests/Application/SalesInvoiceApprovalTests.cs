@@ -28,7 +28,7 @@ public sealed class SalesInvoiceApprovalTests
         typeof(SalesInvoice).GetProperty(nameof(SalesInvoice.NumberSeriesId))!.SetValue(invoice, Guid.NewGuid());
         return invoice;
     }
-    private static SalesInvoiceService Service(Repository repository, bool allowed = true) => new(repository, null!, null!, new(), new Clock(), new(new()), new Permissions(allowed), new SeriesRepository(), new xKsef.Application.SalesInvoices.Snapshots.SalesInvoiceApprovalSnapshotWriter());
+    private static SalesInvoiceService Service(Repository repository, bool allowed = true) => new(repository, null!, null!, new(), new Clock(), new(new()), new Permissions(allowed), new SeriesRepository(), new xKsef.Application.SalesInvoices.Snapshots.SalesInvoiceApprovalSnapshotWriter(), null!);
 
     [Fact]
     public async Task ApprovePreservesValidatedSourceAndRecordsActorTimeAndBothRevisions()

@@ -1,5 +1,12 @@
 # xKsef — plan implementacji faktur sprzedaży
 
+> Aktualny stan (2026-12-13): Etap 5 (5A–5D) formalnie zaakceptowany i zamknięty przez właściciela 2026-12-13, wraz ze wszystkimi poprawkami i reaudytami. Formalny baseline **5760/5760** bez WPF: .NET 4539, GUS offline 13, React 908, Playwright 296 + 4 API/SQL; 0 błędów i pominięć. 23 zastosowane migracje; katalog central-technical-2026-12-13, sequence 2, 14 VAT / 7 podstaw / 307 walut. Interpretacja prawa podatkowego ostatecznie wycofana; WPF definitywnie poza rozwojem i obowiązkową regresją, kod/testy zachowane, problemy nienaprawione. 4B-B Deferred; OPT1-AUD-R01 i 4C-REAUD-R01 pozostają otwarte nieblokujące w dotychczasowym zakresie. Następny punkt wznowienia: osobno zlecona analiza etapu 6 „Kartoteka produktów i usług”, następnie plan/decyzje przed implementacją; ani analizy, ani implementacji etapu 6 nie rozpoczęto.
+
+> **5A po realizacji L1–L3 — 2026-12-12:** właściciel formalnie zaakceptował L1 (wariant C), L2 i L3; wymagania w §29 specyfikacji. Pełny zakres weryfikacji od 2026-01-01 + ogłoszone zmiany przyszłe i istotne wcześniejsze przepisy, bez pełnej rekonstrukcji historii od 2004. Zachowano wszystkie 14 kodów, dane historyczne i wcześniejsze decyzje A1–B4. Uzupełniono macierz, dane, cztery wyniki interpretacji oraz dowody powiązane z wydaniem. [Bieżący raport i kryteria](ReferenceData5A.md). **5A zaimplementowany i zweryfikowany, gotowy do niezależnego audytu; nie jest formalnie odebrany.** 5B–5D nierozpoczęte. Baseline 5739/5745, wyjątek WPF i odłożone ustalenia bez zmian. Poniższe wcześniejsze statusy są historią.
+
+
+> **Etap 5 — aktualizacja planistyczna 2026-12-12.** Właściciel zaakceptował A1–A3 i B1–B4 ([specyfikacja §28](SalesInvoiceFunctionalSpecification.md#stage5-owner-decisions)). Szczegółowy plan 5A–5D w [końcowym rozdziale](#stage5-detailed-plan) jest propozycją techniczną do akceptacji. Implementacji nie rozpoczęto, etapu 5 nie odebrano. Następny krok: akceptacja planu i osobne zlecenie 5A. Etap 4 zamknięty; baseline 5739/5745 i jego wyjątek WPF bez zmian. Historyczne punkty wznowienia poniżej nie opisują bieżącego zadania.
+
 > **Formalny odbiór 4C i zamknięcie etapu 4 — 2026-12-12.** Właściciel zaakceptował 4C, późniejsze UX oraz rozwiązane 4C-AUD-R01–R04. Baseline odbiorowy **5739/5745**, 6 błędów schowka WPF objętych wyłącznie zaakceptowanym wyjątkiem, 0 pominięć; nie jest to całkowicie zielona regresja. 4C-REAUD-R01 otwarte Low do wznowienia 4B-B (Deferred); OPT1-AUD-R01 otwarte nieblokujące. Rozwój WPF tymczasowo wstrzymany, priorytet React i backend. Następny krok: analiza nierozpoczętego etapu 5 „Centralne słowniki VAT i walut”; bez rozpoczynania go w odbiorze. Pełne rozstrzygnięcia w końcowym rozdziale SalesInvoiceImplementationPlan.md. Wcześniejsze sprzeczne statusy poniżej są historią.
 
 > **4C — zaimplementowany i zweryfikowany, 2026-12-05:** decyzja 4C.1 (wariant A) zrealizowana jako jeden pakiet kalkulatora React i ręcznego formularza podstawowego Draft przed etapami 5–6; uzupełnienia pozostają w etapie 7. Weryfikacja 5601/5601 (4657 .NET, 13 GUS offline, 743 React, 188 Playwright), bez błędów i pominięć. Gotowy do niezależnego audytu i odbioru wizualnego, bez formalnej akceptacji. Formalny baseline 5223/5223 bez zmian. 4B-B Deferred; etapy 5–7 nierozpoczęte. Szczegóły w końcowym rozdziale planu. Starsze wskazania nierozpoczętego 4C opisują historię.
@@ -82,10 +89,10 @@ Każdy etap dostarcza osobno weryfikowalny rezultat i testy odpowiednie do zmian
 
 ### 5. Centralne słowniki VAT i walut
 
-- **Zakres:** VAT z kodami FA(3), okresami i snapshotami; podstawy zwolnień, tekst własny i wiele podstaw; centralne Currencies z ISO 4217 i minor units. Dostępność/kolejność VAT i domyślność według specyfikacji, bez własnych stawek i tenantowej dostępności/kolejności walut.
-- **Zależności:** etapy 3–4; weryfikacja kodów, okresów i limitów eksportu.
-- **Kryteria zakończenia / testy:** kompletność danych, okresy, reset i dozwolone nadpisania, niezmienność snapshotów, integracja kalkulatora z metadanymi waluty. Testy DB/API bez zapytań zewnętrznych przy każdej operacji.
-- **Status:** następny — analiza nierozpoczęta po formalnym zamknięciu etapu 4 (2026-12-12); bez rozpoczęcia szczegółowego projektu i implementacji. Listy zaszyte w kodzie nie są docelowymi słownikami.
+- **Zakres:** techniczny VAT z kodami FA(3) i snapshotami; najwyżej jedna opcjonalna podstawa zwolnienia na pozycji (różne na różnych pozycjach), słownik i tekst własny; centralne Currencies z ISO 4217 i minor units, bez rozszerzenia sales-v4 poza waluty dwumiejscowe. Dostępność/kolejność VAT, domyślność, reset i panele ustawień według zaakceptowanych A1–A3/B1–B4. Bez własnych stawek i tenantowej dostępności/kolejności walut.
+- **Zależności:** etapy 3–4; weryfikacja technicznych kodów i limitów eksportu.
+- **Kryteria zakończenia / testy:** kompletność technicznych danych, reset i dozwolone nadpisania, niezmienność snapshotów, integracja kalkulatora z metadanymi waluty. Testy DB/API bez zapytań zewnętrznych przy każdej operacji.
+- **Status:** formalnie zaakceptowany i zamknięty przez właściciela 2026-12-13: 5A–5D, poprawki i reaudyt końcowy. Baseline 5760/5760 bez WPF. Zakres interpretacji prawa ostatecznie wycofany. Szczegóły w końcowym rejestrze odbioru.
 - **Decyzje etapu 2:** [2.10](SalesInvoiceFunctionalSpecification.md#decyzja-2-10), [2.11](SalesInvoiceFunctionalSpecification.md#decyzja-2-11).
 
 ### 6. Kartoteka produktów i usług
@@ -839,10 +846,10 @@ Niezależna weryfikacja wykonana w Node.js, bez wywołania produkcyjnego hashera
 
 ```js
 const crypto = require('node:crypto');
-const canonical = v => v === null ? 'null' : Array.isArray(v)
-  ? '[' + v.map(canonical).join(',') + ']'
+const canonical = v => v === null — 'null' : Array.isArray(v)
+  — '[' + v.map(canonical).join(',') + ']'
   : typeof v === 'object'
-    ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}'
+    — '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}'
     : JSON.stringify(v);
 const sha = s => crypto.createHash('sha256').update(s, 'utf8').digest('hex').toUpperCase();
 const draft = {ModelVersion:0,Kind:0,VatMethod:0,GlobalDiscountBasis:0,PdfLanguage:0,Currency:'PLN'};
@@ -850,9 +857,9 @@ for (const key of ['IssuePlace','SaleDateMode','SalePeriod','Participants','Fa3'
   'PlannedIssueDate','SaleDate','GlobalDiscount','Notes','Seller','Buyer','Lines','ExchangeRates','Details']) draft[key] = null;
 for (const [kind,revision,hex,empty] of [[4,0,null,false],[5,42,'0001020304050607',false],
   [5,43,'0001020304050607',false],[5,42,'0101020304050607',false],[4,0,null,true]]) {
-  const parameters = {...draft, Participants: empty ? [] : null};
+  const parameters = {...draft, Participants: empty — [] : null};
   const inner = {Version:'sales-invoice/v1',Kind:0,InvoiceId:'c8d7dc3f-60a1-4d26-a218-52fb72d0a0ed',
-    ExpectedVersion:hex === null ? null : Buffer.from(hex,'hex').toString('base64'),Parameters:parameters};
+    ExpectedVersion:hex === null — null : Buffer.from(hex,'hex').toString('base64'),Parameters:parameters};
   console.log(sha('sales-invoice/v2|' + kind + '|' + revision + '|' + sha(canonical(inner))));
 }
 ```
@@ -2095,6 +2102,243 @@ Właściciel tymczasowo wstrzymał rozwój WPF. Priorytet: React i backend. Kod 
 
 4B-B Deferred; 4C-REAUD-R01 otwarte Low do jego wznowienia. OPT1-AUD-R01 pozostaje otwarte, nieblokujące Low. Przyszła ocena wydajności i współbieżności BigInteger pozostaje otwarta, bez deklaracji SLA. Ustalenia dotyczące pustego Value/JsonRequired i częściowych grup 4BC-AUD-R02 przyjęto jako zrealizowane w 4C; historycznych snapshotów i sales-v4 nie zmieniono. Dalsze słowniki, produkty, kursy, raty, autosave, rozbudowa formularza, XML/PDF i wystawianie zachowują przypisanie do późniejszych etapów, nie są brakami odebranego 4C.
 
-**Dokładny punkt wznowienia: analiza nierozpoczętego etapu 5 — Centralne słowniki VAT i walut**, zgodnie z §2.5 planu. Zakres istniejącego planu: VAT z kodami FA(3), okresami i snapshotami; podstawy zwolnień, tekst własny i wiele podstaw; centralne Currencies z ISO 4217 i minor units; dostępność/kolejność VAT i domyślność według specyfikacji, bez własnych stawek i tenantowej dostępności/kolejności walut. Analizy, szczegółowego projektowania ani implementacji etapu 5 nie rozpoczęto w zamknięciu etapu 4. Nie wykonano migracji roboczej bazy ani wywołań live GUS/KSeF.
+**Historyczny punkt wznowienia przy zamknięciu etapu 4: analiza etapu 5 — Centralne słowniki VAT i walut**, zgodnie z §2.5 planu. VAT z kodami FA(3), okresami i snapshotami; podstawy zwolnień i tekst własny; centralne Currencies z ISO 4217 i minor units; dostępność/kolejność VAT i domyślność, bez własnych stawek i tenantowej dostępności/kolejności walut. Późniejsze A2 zastępuje wcześniejsze założenie wielu podstaw na pozycji. Analizy, szczegółowego projektowania ani implementacji etapu 5 nie rozpoczęto w samym zamknięciu etapu 4. Bieżący punkt wznowienia określa następny rozdział. Nie wykonano migracji roboczej bazy ani wywołań live GUS/KSeF.
 
-Kontrola przed commitem: master/HEAD/lokalny i zdalny origin/master wskazywały 450b675a775e8ad0c95f79e16b63e281d406ca62, 34 M / 34 N, staging pusty, brak usunięć. Wszystkie 1095 plików były zgodne z manifestem ponownego audytu. W formalnym odbiorze zmienia się wyłącznie dokumentacja; zaakceptowany kod i testy pozostają niezmienione. Komplet zmian 4C, poprawek, testów i odbioru przeznaczono do jednego commita oraz zwykłego push do origin/master, zgodnie ze zleceniem właściciela. Pełnej regresji nie powtarza się dla tych zmian dokumentacyjnych.
+Historyczna kontrola przed commitem odbioru 4C: master/HEAD/lokalny i zdalny origin/master wskazywały 450b675a775e8ad0c95f79e16b63e281d406ca62, 34 M / 34 N, staging pusty, brak usunięć. Wszystkie 1095 plików były zgodne z manifestem ponownego audytu. W formalnym odbiorze zmieniała się wyłącznie dokumentacja; zaakceptowany kod i testy pozostawały niezmienione. Komplet zmian 4C, poprawek, testów i odbioru przeznaczono do jednego commita oraz zwykłego push do origin/master, zgodnie ze zleceniem właściciela. Pełnej regresji nie powtarzano dla tych zmian dokumentacyjnych. Odbiór następnie utrwalono w 4aebe6bbb22bbd5c87a006d7cabf9ccdeecbd71d; niniejsze zlecenie etapu 5 nie obejmuje commita/push.
+
+## Historyczny plan etapu 5 — zakres zastąpiony decyzją 2026-12-13 (2026-12-12)
+
+<a id="stage5-detailed-plan"></a>
+
+### 5.0. Status, podstawa i granice
+
+Stan wejściowy zadania planistycznego: master, HEAD i lokalny origin/master `4aebe6bbb22bbd5c87a006d7cabf9ccdeecbd71d`, czysty katalog, pusty staging, brak usunięć. Nie wykonywano odświeżenia referencji ani weryfikacji zdalnego serwera w tym zadaniu. Etap 4/4C odebrany 2026-12-12; formalny baseline 5739/5745 z sześcioma zaakceptowanymi błędami CLIPBRD_E_CANT_OPEN WPF, 0 pominiętych. Historyczne 5660/5660 i 5223/5223 bez zmian. WPF wstrzymany, istniejące testy zachowane bez automatycznych pominięć. 4B-B Deferred; OPT1-AUD-R01 i 4C-REAUD-R01 otwarte nieblokujące w dotychczasowym zakresie.
+
+**Zaakceptowane wymagania:** wyłącznie decyzje właściciela [A1–A3/B1–B4 w §28 specyfikacji](SalesInvoiceFunctionalSpecification.md#stage5-owner-decisions). **Poniżej propozycje techniczne wykonawcy**, w tym nazwy struktur, kontraktów, wersji i mechanizmów synchronizacji; nie są nowymi decyzjami biznesowymi. Plan następnie zaakceptowany przez właściciela; zlecono implementację wyłącznie 5A. Poniższe wymagania i zakresy pozostają obowiązujące. Bieżące wykonanie, nieukończona bramka danych oraz wyniki testów opisane w rozdziale realizacji 5A. Pakiety 5B–5D nierozpoczęte.
+
+Kolejność: **5A → 5B → 5C → 5D**. Testy bezpieczeństwa i integracji powstają w każdym pakiecie, nie dopiero w 5D. 5A dostarcza tabele referencyjne i publikację; 5B trwałe dane dokumentów i serwerowy resolver; 5C konfiguracje, prawa i React; 5D pełne wpięcie walidacji i kalkulatorów oraz odbiór etapu. Częściowe pakiety nie mogą reklamować kompletnej funkcji ani pozostawiać niezabezpieczonych endpointów.
+
+Wyłączone: pełne produkty/UI etapu 6, pozostałe uzupełnienia formularza etapu 7, dostawcy kursów/raty/druga waluta etapu 8, ogólny autosave/lease/preferencje etapu 9, sekcje dodatkowe, generator XML/PDF, wystawianie i kwalifikacja wyjątków OutsideKsef z etapu 12, globalne rabaty, OSS/marża/korekty oraz zmiany WPF. Wyjątkiem od ogólnych preferencji etapu 9 są wymagane teraz trwałe ustawienia VAT firmy i użytkownika; nie budować przy tym uniwersalnego frameworka. B2, sales-v4 i wszystkie skale bez zmian.
+
+### 5.1. Wspólne reguły techniczne i bezpieczeństwo
+
+1. **Model danych.** Jeden globalny katalog VAT, podstaw i walut, bez TenantId. Stabilny identyfikator wpisu i niezmienne opublikowane wersje; odrębna wersja pakietu publikacyjnego, nie mylić z wersją kalkulatora. Okresy reprezentować jednoznacznie, proponowane granice od włącznie/do wyłącznie i null jako brak znanego końca; tłumaczenie dat ze źródła oraz zakaz nieuzasadnionych nakładek testować. Nie nadawać nieznanym datom fikcyjnych wartości. Upływ czasu nie wymaga joba aktywującego wpisy.
+2. **Dane wejściowe klienta.** Klient przesyła wybór wpisu/wersji, dane dokumentu i intencję zachowania albo zmiany wartości. Backend rozstrzyga wartość stawki, kwalifikację, okres i inne metadane. Ręczna podstawa dopuszcza tylko rodzaj i treść, nie samodzielnie nadany identyfikator/wersję źródła. Nie ufać przysłanym snapshotom ani wynikom obliczeń; odrzucać podmianę autorytatywnych pól. React używa zwróconych danych, a nie własnego administracyjnie zmienialnego cennika podatkowego.
+3. **Przypisanie w niezapisanym Draft.** Proponowany resolver/rozszerzenie istniejącego API podglądu zwraca kanoniczny snapshot przy wyborze, bez zapisu faktury, numerowania i skutków biznesowych. Zapis ponownie sprawdza pochodzenie. Istniejące snapshoty zachowuje na podstawie wersji dokumentu przechowywanego przez serwer; nowe przypisania rozwiązuje z niezmiennej wersji źródła. Nie pozwala klientowi sfabrykować starego wyboru w celu obejścia dostępności. Świadome ponowne przypisanie tej samej wartości wymaga jawnej intencji; brak takiej intencji zachowuje snapshot.
+4. **Spójność obliczeń.** Jeden niemutowalny zestaw danych na operację, z wersją katalogu i konfiguracji. Czysty kalkulator dostaje go jako dane, bez I/O per pozycja. Stawka nowa/prawna nie staje się automatycznie nową możliwością sales-v4. Wersja danych referencyjnych nie zmienia wzorów i nie uprawnia do zmiany nazwy sales-v4 przy niezmienionej semantyce; wykryta konieczność zmiany matematyki wstrzymuje zależny zakres do decyzji właściciela.
+5. **Konkurencja.** Proponowany mały rekord rewizji aktywnej publikacji w istniejącej bazie. Publikacja trzyma wyłączną blokadę tego zasobu do COMMIT; zapis/approve pobiera współdzieloną ochronę i sprawdza rewizję w transakcji. Konfiguracje VAT mają RowVersion; operacja faktury czyta właściwą konfigurację pod ochroną do COMMIT albo wykrywa jej zmianę przed skutkami biznesowymi i zwraca konflikt bez utraty Draft. Nie wystarczy rewalidacja wykonana przed rozpoczęciem transakcji.
+6. **Kolejność zasobów.** Wpiąć ochronę referencji w jeden jawny punkt istniejącej hierarchii C1/OPT1, przed końcową walidacją i biznesowym DML; bez odwracania porządku istniejących blokad i bez konwersji S→X. Wspólny porządek nowych zasobów: katalog → konfiguracje (stabilne klucze). Publikator nie pozyskuje zasobów faktur ani tenantów; writer ustawień nie pozyskuje dokumentów. W 5B/5C potwierdzić dokładne wpięcie do Create/PUT/approve/operacji połączonych i replay testami SQL. Nie utrzymywać blokad przez HTTP. To proponowana lokalna synchronizacja, nie nowa usługa lub zmiana ustawień izolacji bazy.
+7. **Cache.** Buforowane niezmienne wydania katalogu kluczowane wersją; w transakcji sprawdzana jest aktywna rewizja, nie sam cache procesu. Wieloinstancyjność nie może dać częściowo starego katalogu. Zmiana preferencji nie unieważnia snapshotów dokumentów.
+8. **Idempotencja.** Zamrożonych projekcji i hashy wcześniejszych wersji, w tym SalesInvoiceOperationV1, nie rozszerzać. Dla nowych intencji/modelu wprowadzić jawną kolejną wersję hasha po przeglądzie obecnych wersji. Hash obejmuje żądanie i wskazane wersje/intencje, nie wynik resolvera zależny od czasu. Rejestr zamraża rozstrzygnięte snapshoty i wynik przy pierwszym wykonaniu. Replay po publikacji/zmianie ustawień nie rozwiązuje źródeł ponownie; inne nowe pole z tym samym OperationId oznacza konflikt. Zachować aktualną autoryzację replay i ochronę do COMMIT.
+9. **Zaufanie i tenanty.** Globalny odczyt referencji nie daje dostępu do faktur. Odczyt i zapis ustawień tylko w autoryzowanej firmie, preferencje użytkownika przez tożsamość sesji, nie dowolne UserId klienta. Nowe prawa nie mogą wynikać z samego SalesInvoices.Read/EditDraft. Zmiana aktywnego tenanta, cofnięte prawa i spóźniona odpowiedź nie mogą odtworzyć niedostępnych ustawień.
+
+### 5A. Centralne słowniki, źródła i publikacja
+
+**Zakres i warstwy:** Domain — wartości referencyjne VAT, podstaw i walut oraz reguły integralności/okresów; Application — odczyt kompletnego wydania i kontrolowana publikacja; Infrastructure — globalne tabele, rekord publikacji, indeksy i transakcyjny importer pakietu dostarczanego z aplikacją. Contracts/API — odczyt wersjonowanych metadanych w istniejącym modelu autoryzacji; brak zdalnego endpointu zapisu katalogu. React — typy/klient odczytu, bez zmiany formularza przed 5B/5C. Nazwy tabel/serwisów dobrać do istniejących konwencji, bez osobnego mikroserwisu.
+
+**Dane referencyjne i bramka prawna:** przygotować macierz każdego kodu FA(3), kwalifikacji, wartości i okresu VAT oraz właściwej daty podatkowej. Pełny zakres zgodnie z formalnie zaakceptowanymi 5A-L1–L3: od 1.01.2026 i ogłoszone zmiany przyszłe; wcześniejsze reguły tylko w zakresie wpływu na te transakcje. Zachować poprawne dane historyczne, bez pełnej rekonstrukcji od 2004 r. Objąć okres sprzedaży przecinający zmianę, daty pozycji, brak daty i przypadki przejściowe; nie rozciągać jednej daty na wszystkie transakcje. Cztery wyniki: dopuszczalna, niedopuszczalna, wymaga rozstrzygnięcia, poza zakresem weryfikacji. Niezweryfikowana obowiązkowa reguła blokuje publikację. Oficjalny kod XSD nie dowodzi aktualnego prawa do jego użycia. Każdy wiersz macierzy ma przepis/wersję, URL, datę weryfikacji, warunki i przypadki testowe. Przygotować analogiczne źródła podstaw zwolnienia oraz walut (ISO SIX bieżące/historyczne, minor units, zamknięty słownik FA(3)); nazwy/symbole mają jawne pochodzenie, nie są domniemaną częścią standardu. Nie przedstawiać niepełnej listy podstaw jako kompletnego wykazu wszystkich zwolnień.
+
+**Weryfikacja źródeł jest zadaniem 5A przed publikacją danych**, nie wynikiem niniejszego zadania planistycznego. Przeprowadzona analiza podstaw/XSD stanowi materiał wejściowy w §28 B3; nie zastępuje pełnej macierzy okresów. Brak potwierdzenia źródła blokuje publikację zależnego wpisu, nie upoważnia do zgadywania. Źródła pobierać kontrolowanie podczas przygotowania wydania, bez live KSeF/GUS i bez sieci w zwykłych operacjach faktur.
+
+**Publikacja:** manifest wersji, zgodność ze schematem aplikacji, hashe treści i źródła. Cały pakiet zatwierdzany atomowo; konflikt tej samej wersji o innej treści jest błędem, powtórzenie identycznej publikacji jest no-op. Dwa publikatory nie mogą utworzyć dwóch aktywnych wydań. Awaria/anulowanie cofa wszystko; stary katalog pozostaje dostępny. Wpisy opublikowane i ich wersje pozostają do odczytu; brak fizycznego usuwania. Starsza instancja aplikacji nie nadpisuje nowszej publikacji. Brak automatycznej synchronizacji, panelu systemowego i cyklicznej aktywacji okresów.
+
+**Migracje/kompatybilność:** w implementacji utworzyć addytywną migrację wyłącznie struktur globalnych i manifestu. Bez zmian kwot, skali SQL i historycznych faktur. Publikacja oddzielona od wykonania migracji; zwykły start API nie migruje roboczej bazy ani nie publikuje danych bez kontrolowanego polecenia wdrożeniowego. Sprawdzić pustą bazę testową i bazę na aktualnym łańcuchu migracji.
+
+**Bezpieczeństwo/idempotencja:** publikator jako kontrolowana lokalna operacja wdrożeniowa o minimalnych prawach; bez dostępu systemowego do treści tenantów. Idempotencja przez manifest/wersję i transakcję; nie podszywa się pod tenantowy OperationId faktury. Odczyt nie zmienia danych i nie wykonuje zapytań per pozycja.
+
+**Testy:** jednostkowe kompletności, granic okresów, duplikatów, błędnych kodów i minor units; integracyjne API odczytu i odmowy zapisu; SQL publikacja/powtórzenie/inny hash/rollback/anulowanie/dwa publikatory/odczyt podczas publikacji/restart i stara instancja. Test zgodności opublikowanych wartości z zamrożonymi źródłami, niezależny od listy zaszytej w aplikacji. React — parsowanie wersji i metadanych; Playwright — celowany odczyt konfiguracji formularza bez zmiany zachowania, jeśli endpoint już podłączony. Jeśli w pakiecie nie ma zmiany UI, nie tworzyć sztucznych E2E.
+
+**Odbiór:** zweryfikowane źródła i macierze, brak częściowej publikacji, zgodna historia walut/VAT, brak podmiany możliwości sales-v4, poprawna migracja na izolowanym SQL. **Regresja:** domenowe VAT/waluty/FA(3), API form-options, model EF/migracje i istniejące wektory kalkulatora. **Audyt:** źródła i okresy, kompletność katalogu, uprawnienia publikatora, atomowość/idempotencja oraz cache. **Ryzyka:** błędna data prawna, ISO inne niż słownictwo FA(3), częściowy seed; ograniczenie przez macierze z dowodami, manifest i transakcyjne testy awarii.
+
+### 5B. Snapshoty, persystencja i zgodność
+
+**Zależności:** odebrany 5A i istniejące C1/OPT1, wersje operacji i snapshotów. **Zakres:** Domain — snapshot VAT/podstawy/waluty, pochodzenie oraz wspólny model jednej opcjonalnej podstawy i trzech stanów domyślności; bez kolekcji podstaw i bez encji produktu. Application — serwerowe przypisanie/zmiana/zachowanie wartości, resolver dla Draft i preview; Contracts/API — jawne intencje, wersje źródeł i bezpieczny odczyt; Infrastructure — zapis/odczyt snapshotów oraz migracja addytywna. React — klient resolvera i model stanu umożliwiający zachowanie metadanych, bez pełnego panelu ustawień z 5C.
+
+**Kompatybilność:** stare rekordy bez nowych metadanych zachowują jawny stan legacy/brak utrwalonych metadanych. Nie zgadywać opisu, okresu lub wersji. Zmiana wyłącznie ilości/ceny/rabatu oraz GET/ponowne otwarcie nie uzupełniają metadanych. Nowe przypisanie tworzy kompletny snapshot, w tym w niezapisanym Draft. Niezmienione stare kody nadal interpretowane zgodnie z zaakceptowanym sales-v4; przed zatwierdzeniem aktualne reguły prawne mogą zgłosić problem bez mutacji danych. Brak snapshotu historycznego nie może być automatycznie uznany za nowy, niedostępny wybór.
+
+**Snapshot zatwierdzenia i operacje:** wersjonować nowe struktury wejścia/snapshotu zatwierdzenia; zachować czytniki i porównania historycznych sales-v3, sales-v3-4a, sales-v3-4ba i sales-v4. Matematyka bez zmian. Przygotować nową wersję hash dla nowych pól, bez modyfikacji zamrożonych projekcji; przetestować create, PUT, approve, operacje połączone, oryginalny i bieżący wynik replay oraz restart. Nie sumować powtórzeń do baseline. Ręczne podstawy mają pochodzenie ręczne, bez fikcyjnego ID źródła. Klient nie może przepisać pochodzenia na słownikowe.
+
+**Bezpieczeństwo/współbieżność:** resolver autoryzuje firmę i operację, nie ujawnia cudzych dokumentów i nie ufa przysłanemu obrazowi starego dokumentu. Ochrona katalogu według 5.1 obejmuje walidację, przypisanie i rzeczywisty COMMIT, także przy zewnętrznym kontrolowanym rodzicu transakcji. Testy barierowe obejmują zmianę katalogu między preview a zapisem oraz w trakcie approve. Konflikt nie powoduje półzapisu, utraty wejścia, nowego numeru ani cichego odświeżenia snapshotu. Publikacja po rozpoczęciu operacji może nastąpić przed nią albo po niej, ale nie rozszczepia jej danych.
+
+**Migracje:** nowe nullable pola/struktury dla starych danych, bez zmian istniejących kwot, wersji i zatwierdzeń; sprawdzić FK bez kaskad, read/write/rollback na SQL i model EF bez pending changes. Zachować wcześniejszy niewdrożony na roboczej bazie łańcuch migracji; nie scalać, nie przepisywać i nie wykonywać go bez osobnej zgody.
+
+**Testy:** jednostkowe resolvera, intencji zachowania/ponownego wyboru, legacy i spoofingu; integracyjne pełny GET/PUT/preview/approve, tenanty, uprawnienia, CSRF, RowVersion i OperationId; SQL migracja danych legacy, dokładne kwoty, rollback, replay po publikacji/restart, snapshot po COMMIT rodzica i anulowanie. React — transport i zachowanie wszystkich nieedytowanych danych, identyfikacja rewizji; Playwright — nowy Draft z autorytatywnym snapshotem, zapis/odczyt, stara odpowiedź i błąd resolvera bez utraty edycji.
+
+**Odbiór:** niezmienne snapshoty/historia, bez domniemanego backfill, zachowane hashe i replay, niedopuszczalna podmiana stawki/kwalifikacji/source, brak wycieku tenanta. **Regresja:** snapshoty, kontrakty, 3E/API, 3F/C1/OPT1 objęte zmienioną ścieżką, idempotencja, finanse oraz formularz create/save. **Audyt:** kompatybilność bajtów/hash i wersji, zaufanie do danych, migracje i ochrona do COMMIT. **Ryzyka:** automatyczny refresh, zerwanie starego replay, deadlock nowego zasobu; ograniczenie przez jawne intencje, zamrożone fixture i testy rzeczywistej kolejności blokad.
+
+### 5C. Ustawienia VAT, domyślność, prawa i React
+
+**Zależności:** 5A/5B. **Zakres:** Domain — konfiguracja dostępności zestawu firmy, kolejności system/firma/użytkownik, preferencje wartości i reset do dziedziczenia. Application — resolver hierarchii A3 i walidacja dozwolonych nadpisań. Infrastructure — ustawienia tenantowe oraz użytkownik–tenant z RowVersion, indeksami i kontrolą unikalności. API — odczyt/zapis/reset ustawień; bez katalogowego CRUD i bez dowolnego UserId. React — panele VAT firmy i własnych preferencji, selektory metadanych oraz pojedyncza podstawa z katalogu/ręczna, widoczny stan brak/dziedzicz/wartość tam, gdzie dotyczy ustawienia. Pełna kartoteka produktów i ogólny system preferencji poza zakresem.
+
+**Prawa:** proponowane osobne uprawnienie zarządzania konfiguracją VAT firmy, wpięte w istniejące role i Inherit/Allow/Deny; domyślnie Admin, User bez tego prawa. Własne preferencje nie nadają zarządzania firmą i wymagają dostępu do tej firmy. Wykorzystać obecne mechanizmy autoryzacji bez zmiany wyjątków PermissionsManage. Dokładne nazwy dobrać implementacyjnie; nie nadawać nowych praw przez samo czytanie/edycję faktur. Globalny publikator nie uzyskuje tych praw ani dostępu do faktur.
+
+**Algorytm:** jawny wybór > produkt > użytkownik–firma > firma > system. Niedostępny VAT produktu kończy się żądaniem ręcznego wyboru, nie fallbackiem. Niedostępna ogólna preferencja przechodzi niżej; brak poprawnej wymaga ręcznego wyboru. Dla podstawy Świadomie bez zatrzymuje dziedziczenie. Własny zestaw firmy nie dziedziczy nowych stawek; zestaw dziedziczony je dziedziczy. Kolejność nie wybiera domyślności; nowo dostępne wpisy dopisywane na końcu indywidualnej kolejności, bez zmiany zapisanych preferencji wartości. Reset usuwa override. Stawki wyłączonej przez firmę użytkownik nie może włączyć.
+
+**Istniejące pozycje i UX:** wyłączony VAT pozostaje widoczny na pozycji, edytowalny i zatwierdzalny, jeśli prawnie poprawny. Po zmianie wartości nie oferować go jako nowego wyboru. Zmiana daty tylko ponownie ocenia poprawność, bez zmiany kodu/snapshotu. Zw→inna usuwa podstawę; inna→zw rozwiązuje aktualną domyślność i snapshot; duplikat zachowuje podstawę. Waluty: PLN pierwsze, pozostałe ISO, tylko aktywne/FA(3)/sales-v4 dla nowych wyborów; historyczna zapisana wartość nadal widoczna. Nie rozwijać listy walut konfiguracją tenanta. Zachować dwuklik/ikonę szczegółów, siedem istniejących pól, Tab/fokus, pełną szerokość wierszy, układ dat, zapis/retry i ochronę nowych rewizji.
+
+**Migracje/bezpieczeństwo/idempotencja:** addytywne tabele ustawień, brak automatycznego nadpisania preferencji istniejących użytkowników. Zapis pełnego ustawienia/reset przez kontrolę wersji, atomowo; powtórzenie stanu nie duplikuje rekordów. Preferencje nie są nowym systemem operacji biznesowych; zapisy faktur nadal przez wersjonowany OperationId z 5B. Writer ustawień ma aktualne prawa pod istniejącą bramką; konflikt konfiguracji z przypisaniem/approve rozstrzygany w transakcji według 5.1. Wyłączenie firmowe nie jest samo w sobie przyczyną odmowy approve istniejącej prawnie poprawnej pozycji.
+
+**Testy:** jednostkowe pełnej macierzy hierarchii i trzech stanów, resetu, nowej stawki i kolejności; integracyjne API odmowy dla obcej firmy/użytkownika, brak prawa, cofnięcie prawa, brak CSRF, nieaktualny RowVersion, pełna lista dozwolonych ustawień. SQL unikalność, brak kaskad, dwa zapisy preferencji oraz konfiguracja vs przypisanie/approve/publikacja. React — wszystkie przejścia zw, brak wartości, niedostępny produkt, legacy, waluty i resolver; Playwright — rzeczywista widoczność/dostępność pól, obsługa klawiaturą, panele/reset, brak obejścia wyłączenia, edycja starej pozycji, długość zbiorcza, tenant switch, spóźnione odpowiedzi i zachowanie UX 4C.
+
+**Odbiór:** A1–A3/B1 działają w rzeczywistym przepływie API/SQL/React, brak niejawnej podmiany stawek i brak wyboru przez kolejność, prawidłowe prawa i izolacja. **Regresja:** preferencje/uprawnienia, formularz, sesja/tenant, snapshoty i finanse. **Audyt:** kompletna macierz A1/A3, bezpieczeństwo endpointów, wyścigi konfiguracji, dostępność kontrolek i brak rozszerzenia etapów 6/9. **Ryzyka:** błędny fallback produktu, utożsamienie null z dziedziczeniem, utrata nowej edycji; ograniczenie przez rozłączne stany/intencje i E2E z opóźnionymi odpowiedziami.
+
+### 5D. Kalkulatory, gotowość dokumentu i końcowa weryfikacja
+
+**Zależności:** odebrane 5A–5C. **Zakres:** Domain/Application — integracja katalogu z kalkulatorem/konwersją/walidacją, macierzą okresów i kontrolą gotowości podstaw; Infrastructure/API — jeden spójny kontekst referencyjny dla preview/save/validate/approve bez I/O per pozycja; React/Worker — te same autorytatywne dane i reguły reprezentowalności. Nie tworzyć generatora XML, kwalifikatora wyjątków etapu 12, nowego algorytmu finansowego i obsługi innych minor units. W 5A–5C matematyczne listy możliwości pozostają kontrolowane; w 5D usuwa się rozbieżne źródła bieżących metadanych bez usuwania wymaganej historycznej interpretacji.
+
+**Reprezentacja podstaw:** wspólna czysta projekcja: wybierz podstawy pozycji zw, normalizuj jak xsd:token (XML whitespace, nie dowolne Unicode whitespace), deduplikuj parę rodzaj/treść bez zmiany znaczenia, zachowaj deterministyczną kolejność pierwszego wystąpienia według ordinali pozycji. Łącz średnikiem (proponowany zapis separatora `; `, liczony do limitu). Pole wybierz A→B→C z rzeczywiście występujących rodzajów. Licz znaki jak walidator XSD, nie bajty i nie ślepo długość UTF-16. Oryginały pozycji zachowane. Waliduj brak/niekompletność, limit po złożeniu i znaki, nie tylko obecność dowolnej podstawy w dokumencie. Brak lub zbiorcze >256 nie blokuje Draft; gotowość KSeF wymaga kompletności i reprezentowalności. Bez skracania, P_19N lub DodatkowyOpis jako obejścia. Obecnych bramek zatwierdzania nie osłabiać pod pretekstem przyszłych wyjątków OutsideKsef.
+
+**Walidacja VAT:** oddzielić znany kod i możliwość obliczenia od nowego wyboru firmy i prawnej poprawności w dacie. Wyłączenie przez firmę nie unieważnia starej pozycji; zmiana daty nie zmienia snapshotu, ale wymaga ponownej oceny według zweryfikowanej macierzy. Niejednoznaczność widoczna i do rozstrzygnięcia przed approve; nie proponować automatycznej kwalifikacji. Snapshot nie wyłącza aktualnej walidacji. Finansowe sales-v4/B2, VAT PLN i konwersje pozostają identyczne dla niezmienionych obsługiwanych wejść.
+
+**Migracje/kompatybilność/bezpieczeństwo:** docelowo bez nowej migracji poza ewentualną wykrytą luką 5B/5C, którą należy jawnie rozliczyć przed audytem. Stare odczyty i zatwierdzenia bez przeliczania, replay z utrwalonego wyniku. Backend ignoruje jako źródło prawdy/odrzuca podmienione wyniki React, kwalifikacje i wartości stawki. Konflikt wersji katalogu lub rewizji edycji nie jest rozbieżnością matematyczną i ma odrębną diagnozę. Rejestr operacji i snapshot zatwierdzenia commitują atomowo z dokumentem.
+
+**Testy:** jednostkowe macierzy dat i reprezentacji (A/B/C, powtórzenia, mieszane rodzaje, brak, częściowe pola, 255/256/257, XML whitespace, znaki spoza BMP, identyczny tekst różnego rodzaju); walidacja technicznej projekcji na lokalnym XSD w izolowanym harnessie testowym, bez implementacji generatora faktur. Integracyjne/SQL validate/approve/save/replay, zmiana źródła w każdym oknie, rollback/COMMIT rodzica, brak dodatkowego I/O per pozycja. React/Playwright — identyczne diagnozy i dostępność kontrolek, Draft z brakiem/zbyt długim zestawem, blokada gotowości, zachowane wartości i historia. Testy finansowe .NET/React obejmują zamrożone 375 wektorów i niezależne oczekiwania 4B-A/4B-C, cztery metody B2, mieszane ceny/stawki, konwersje i waluty; porównywać także kody/path issues, nie tylko kwoty. Nie naprawiać odłożonego 4C-REAUD-R01: jego znany wyjątek diagnostyczny pozostaje jawny, bez osłabiania pozostałych asercji.
+
+**Odbiór:** kompletna macierz zgodności decyzji→kod→test, niezmienione finanse i historia, poprawna gotowość KSeF bez generatora, pełna regresja i niezależny audyt całego etapu po zamrożeniu kodu. **Audyt:** finanse i granice możliwości, wejście klienta, dane prawne, długości/XSD, tenanty, publikacja/cache, konfiguracje, migracje, replay, rzeczywiste transakcje i UX. **Ryzyka:** testy porównujące wyłącznie dwa jednakowo błędne kalkulatory, brak diagnoz, wyścigi; ograniczenie przez niezależne fixture, negatywne scenariusze i bariery SQL.
+
+### 5.2. Strategia weryfikacji, migracji i formalnych odbiorów
+
+| Obszar | Bramka i dowód |
+|---|---|
+| A1 | 5A: macierz kod/okres/data/źródło; 5C/5D: stary wybór, data i brak automatycznej podmiany |
+| A2 | 5B/5C: pojedyncza podstawa, trzy stany, pochodzenie, zw→inna→zw i duplikat |
+| A3 | 5C: wszystkie poziomy hierarchii, wyjątek produktu, własny/dziedziczony zestaw, reset, nowe wpisy |
+| B1 | 5A/5D: aktywność ≠ FA(3) ≠ możliwości sales-v4, kolejność PLN/ISO, niezmienione skale |
+| B2 | 5B: snapshot przy wyborze, legacy, brak refresh/backfill, migracja i stare replay |
+| B3 | 5D, podgląd w 5C: deduplikacja, A/B/C, normalizacja/256, Draft i blokada gotowości |
+| B4 | 5A–5D: manifest, publikacja/awaria/powtórzenie, konfiguracje i wieloinstancyjne wyścigi |
+
+Każdy pakiet: celowane .NET (Domain/Application/API/SQL adekwatne do zakresu), React i Playwright dla zmienionych przepływów, TypeScript, build frontendu i rozwiązania, git diff --check; sprawdzenie zgodności modelu EF z migracjami, gdy zmieniony model. Testy SQL wyłącznie na izolowanych bazach, z istniejącymi opt-in/profilami MARS/RCSI dla zmienionych ścieżek C1/OPT1. Nie powtarzać pełnych kosztownych macierzy po zmianie wyłącznie dokumentacyjnej; nowe testy współbieżności mają mierzalną barierę, oczekiwany serialny wynik i timeout, nie same opóźnienia.
+
+Migracje tworzy się dopiero po zleceniu implementacji odpowiedniego pakietu. Najpierw nowe struktury katalogu (5A), potem rozszerzenia dokumentów (5B) i konfiguracje (5C), w istniejącym łańcuchu. Przed wdrożeniem kopia i kontrola zgodności schematu oraz wersji aplikacji. Żadne domniemane dane historyczne, zmiana skali, usuwanie i automatyczny rollback kasujący nowe snapshoty nie są planowane. Błąd publikacji pozostawia poprzednie wydanie; naprawa danych kolejną kontrolowaną wersją. Zastosowanie migracji roboczej bazy wyłącznie po osobnej akceptacji, bez łączenia go z odbiorem kodu.
+
+W 5D pełne cztery standardowe zestawy: .NET, GUS offline, React, Playwright, plus TypeScript, oba buildy i diff --check. Bez live GUS/KSeF; bez automatycznego skip WPF. Raport osobno wszystkie/zaliczone/błędy/pominięte, czasy, środowisko i przyrost przypadków względem **5745 wszystkich / 5739 zaliczonych**, nie względem fikcyjnego 5745/5745. Dokładnie sześć zaakceptowanych przypadków schowka WPF ma dotychczasowy wyjątek, nie ogólną zgodę na nowe regresje lub ich ukrycie. Przy nawrocie rozróżnić te same testy/ten sam błąd od nowych ustaleń. Nie ustanawiać baseline bez formalnej decyzji właściciela.
+
+Po każdym pakiecie: raport zmian/testów/ograniczeń → niezależny audyt odpowiedniego zakresu → poprawki i celowana weryfikacja → decyzja właściciela o odbiorze. Na końcu 5D audyt integracyjny całego etapu i formalny odbiór. Odbiór UX wymaga właściciela; automatyczne E2E nie zastępują tej decyzji. Commit/push tylko po osobnym zleceniu, nie jako automatyczny skutek zaliczenia testów. W aktualnym zadaniu nie uruchamia się audytu ani regresji.
+
+### 5.3. Ryzyka, kwestie do potwierdzenia i punkt wznowienia
+
+Nie wykryto sprzeczności wymagającej ponownego wyboru A1–B4. Nierozstrzygnięte merytorycznie szczegóły prawa nie stają się decyzjami programisty: pełna macierz okresów i dat musi zostać udowodniona w 5A przed publikacją. Rzeczywista niejednoznaczność lub brak źródeł zostaną zgłoszone z ograniczeniem zależnego zakresu. Nie deklarujemy dziś gotowej macierzy ani certyfikacji podatkowej.
+
+Największe ryzyka techniczne: podrobienie snapshotu przez klienta (resolver i porównanie ze stanem serwera), odświeżenie starego dokumentu (jawne intencje), zerwanie hash/replay (nowa wersja i fixture), TOCTOU katalogu/konfiguracji (transakcyjna ochrona do COMMIT), błędne dziedziczenie produktu (osobny wynik wymagający wyboru), utrata semantyki wielu podstaw faktury (oryginały pozycji i czysta projekcja), mylenie aktywności z obsługą waluty (trzy odrębne kontrole). Granice przyszłych etapów i otwarte Low nie są rozszerzane.
+
+**Rekomendowany pierwszy pakiet: 5A**, od weryfikacji źródeł i macierzy danych oraz projektu istniejącej lokalnej persystencji/publikacji. Dokładny punkt wznowienia po tym zadaniu: **akceptacja proponowanego planu 5A–5D przez właściciela, następnie osobne zlecenie implementacji 5A**. Decyzje A1–B4 są zaakceptowane; plan techniczny i implementacja nie są jeszcze odebrane. Nie rozpoczynać 5A ani etapów 6+ w ramach aktualizacji dokumentacji.
+
+## 5A — historia pierwszej realizacji, przed akceptacją L1–L3 (2026-12-12)
+
+Właściciel następnie formalnie zaakceptował powyższy plan 5A–5D i zlecił implementację wyłącznie 5A. Wskazania oczekiwania na akceptację i nierozpoczętego 5A w historycznej części planistycznej powyżej nie są aktualnym punktem wznowienia. Decyzje A1–B4 bez zmian. **Pakiet 5A nieukończony, nieodebrany; brak gotowości do końcowego audytu całego zakresu**, ponieważ pełna zweryfikowana macierz prawna jest niespełnioną bramką. Szczegółowy raport, macierze, źródła, instrukcja narzędzia i tabela kryteriów: [ReferenceData5A.md](ReferenceData5A.md).
+
+Zaimplementowano typowany pakiet z walidacją i kanonicznym hashem, globalne wersjonowane tabele VAT/podstaw/walut, manifest i wskaźnik publikacji, lokalny publikator bez rejestracji DI/HTTP, atomowość/idempotencję/rollback, kontrolę sekwencji i spójny odczyt pod transakcyjnym applock. Opublikowane wpisy chronią triggery przed zmianą/usunięciem; Down migracji odmawia usunięcia historii. GET /api/reference-data ma członkostwo i SalesInvoices.Read przed/po odczycie, brak katalogu 503, odmowa prawa 403. React: wyłącznie klient i typy, bez podłączenia do formularza. Zmiana firmowej konfiguracji i zapis/approve faktury nie zostały wpięte do nowej blokady: to pozostaje 5B–5D, których nie rozpoczęto.
+
+Migracja addytywna **20261212100132_AddCentralReferenceCatalog**, zgodny model EF, bez zmian tabel/skali/kwot faktur. Na izolowanym LocalDB sprawdzono przejście poprzedniej migracji, zachowanie starego dokumentu/RowVersion, brak automatycznego seeda, odmowę destrukcyjnego Down, niezmienność i rollback. Nie stosowano migracji roboczej bazy. Zaktualizowano istniejący test dokładnej listy migracji/tabel o pięć tabel i jeden pusty head; nie usunięto kontroli dokładności list.
+
+Roboczy pakiet: **23 wpisy VAT / 14 kodów, 7 podstaw rodzaju A, 307 kodów walut (178 aktywnych, 129 wyłącznie historycznych), 9 reguł dat**. ISO bieżące/historyczne i słownictwo FA(3) potwierdzono z oficjalnych XML/XSD; 135 dotychczasowych możliwości sales-v4 bez zmian. Nieznane symbole, początki okresów i historyczne minor units nie są zgadywane. Odczytane ustawowe ramy stawek i reguły dat nie stanowią pełnej weryfikacji wszystkich czasowych preferencji/przepisów przejściowych/historii podstaw. Manifest **LegalMatrixVerified=false**, publikator odmawia przed SQL (`LegalMatrixNotVerified`). Testy mechaniki SQL/API używają oznaczonego syntetycznego wydania testowego; nie zatwierdzają danych produkcyjnych.
+
+Końcowa weryfikacja powiązanego zakresu (nie pełna regresja projektu):
+
+| Zestaw | Wszystkie | Zaliczone | Błędy | Pominięte | Czas |
+|---|---:|---:|---:|---:|---|
+| .NET: Domain/Application/Infrastructure, 5A, odpowiednie API 4C, waluty/FA(3), migracje | 3355 | 3355 | 0 | 0 | ok. 40 s testów, 43 s według Times TRX |
+| React, pełny Vitest | 791 | 791 | 0 | 0 | 2,16 s |
+| Playwright: sales-form.spec.ts | 105 | 105 | 0 | 0 | 4,7 min |
+| Razem rozłączne końcowe zestawy | 4251 | 4251 | 0 | 0 | Nie jest nowym baseline |
+
+45 nowych przypadków .NET jest zawartych w 3355, 7 nowych React w 791. Odrębnych celowanych powtórzeń nie dolicza się do powyższej sumy. Dodatkowe końcowe API 1/1 sprawdza rozszerzone asercje 503 przed publikacją i anonimowe 401, w tym samym istniejącym przypadku 5A, bez powiększenia liczby przypadków. Testy Playwright używają kontrolowanego API; API/SQL weryfikowano osobno na izolowanym LocalDB. Nie ma nowego UI 5A, więc nie dodawano sztucznych E2E.
+
+Przebiegi pośrednie zachowano w `%TEMP%/xksef-5a-20261212/`: sandboxowe .NET 32/41 i 32/42 (9/10 błędów startu LocalDB), Vitest 0 uruchomionych i błąd spawn EPERM; ponowienie z uprawnieniami .NET 41/42 wykryło rzeczywisty błąd mapowania odmowy prawa (500 zamiast 403), poprawiony i potwierdzony 42/42. Szersze .NET 3353/3354 wykryło nieaktualną dokładną listę migracji/modelu; po aktualizacji 3354/3354. Zaostrzenie kluczy ujawniło błąd generatora (wielkie litery w ID), przebieg 3311/3355; poprawiono generator identyfikatorów, zachowując właściwe kody VAT, a końcowo 3355/3355. Każdy przebieg .NET miał 0 pominiętych; błędów nie ukryto przez skip ani zmianę wymaganych asercji. Wszystkie rzeczywiste wykryte błędy implementacyjne zostały poprawione; niespełniona bramka prawna pozostaje jawna.
+
+TypeScript i build frontendu poprawne; build rozwiązania poprawny; kontrola EF `has-pending-model-changes`: brak różnic; git diff --check poprawne. Znane ostrzeżenia: NU1510, CS8765/CS8602 w niezmienionych plikach przy przebudowie, xUnit2031 w manualnych GUS, duży chunk Vite i eksperymentalny strip-types Node. Diagnostyczny skan sekretów frontendu: 3 pliki / 0 ustaleń. Nie uruchamiano pełnego .NET/WPF, odrębnego GUS offline ani pełnego Playwright; brak zmian tych obszarów nie uzasadniał wyjścia poza regresję 5A. Wyjątku WPF nie użyto do pomijania testów. Baseline 5739/5745 pozostaje bez zmian.
+
+HEAD pozostaje `4aebe6bbb22bbd5c87a006d7cabf9ccdeecbd71d`, master. Zmiany niezacommitowane i niezastage'owane, bez usunięć i bez push. Następny punkt: **uzupełnienie obowiązkowej pełnej macierzy prawnej w 5A i przegląd raportu**, bez oznaczania pakietu jako kompletnego, bez odblokowania roboczych danych samą zmianą flagi i bez rozpoczynania 5B–5D. Niezależnego audytu nie zlecano ani nie wykonywano.
+
+Końcowy przegląd wszystkich plików nieśledzonych wykazał konieczność zachowania oryginalnych bajtów oficjalnych XML/XSD. Wąskie reguły `.gitattributes` wyłączają normalizację źródeł; oryginalne końcowe tabulatory ISO List Three mają udokumentowany wyjątek whitespace tylko dla tego pliku. Dla wszystkich czterech źródeł porównano wynik filtra Git przy `core.autocrlf=true/false` z surowymi bajtami — identyczny. Ponowienie generatora offline dało ten sam pakiet, a narzędzie verify z DLL zwróciło oczekiwane 2 (`LegalMatrixVerified=False`), bez SQL. Dodatkowe 32/32 testów Domain katalogu (0 błędów/pominięć, 266 ms) potwierdziło źródła i strukturę; powtórzenie nie zwiększa sumy 4251. Komunikat test SDK o braku VSTEST_ARTIFACTS_DIRECTORY wskazał użycie prywatnego katalogu tymczasowego, bez wpływu na wynik.
+
+Stan końcowy: **11 zmodyfikowanych, 24 nieśledzone pliki, 0 staged, 0 usunięć**, HEAD/lokalny origin/master bez zmian. Zachowano cztery wcześniejsze dokumenty i ich decyzje. Najważniejsze grupy zmian: `.gitattributes`; dokumenty AGENTS/specyfikacja/plan/kontekst i nowy ReferenceData5A; Domain/ReferenceData; Application/ReferenceData; Contracts/ReferenceData i kontroler API; Infrastructure/ReferenceData z pakietem, DI i migracją/snapshotem; DevelopmentTools z poleceniem; generator offline i zamrożone oficjalne źródła; trzy nowe pliki testów .NET, aktualizacja dokładnej listy schematu/testowego csproj, klient React i jego testy. Brak plików tymczasowych/logów w tym zakresie; prosty skan nowych plików tekstowych nie wykazał kluczy prywatnych ani literalnych sekretów. `git diff --check` i dodatkowa kontrola każdego nieśledzonego pliku poprawne zgodnie z opisanym wyjątkiem oryginalnego ISO.
+
+## 5A — realizacja zaakceptowanych L1–L3 (2026-12-12)
+
+Wejście zgodne ze zleceniem: master, HEAD/lokalny origin/master 4aebe6bbb22bbd5c87a006d7cabf9ccdeecbd71d, 11 M/24 N, 0 staged, brak usunięć. Zachowano wcześniejszą implementację, dokumentację i decyzje. Baseline 5739/5745 bez zmian, historyczna celowana regresja 4251/4251 zachowana w poprzednim rozdziale.
+
+Wszystkie 5A-L1 (wariant C), L2 i L3 formalnie zaakceptowane. Wiążący zapis w §29 specyfikacji. Bieżące uzupełnienie realizuje wyłącznie 5A: granice okresów, cztery wyniki, macierz i 33 rozliczenia, oficjalne źródła i wpływy, powiązanie dowodów z wydaniem, testy. Zakończono weryfikację w zaakceptowanym zakresie; szczegóły wszystkich 33 rozliczeń, 33 źródeł i kryteriów w ReferenceData5A.md. Nie jest to odbiór właściciela ani niezależny audyt.
+
+Zaakceptowana granica 2026 nie usuwa dawnych danych i nie ustanawia nowych dat prawnych. Procedury L2 wyłączone z implementacji pozostają jawnie poza zakresem. Zwykłe 23/8/5 nie wymagają dodatkowego potwierdzenia wyłącznie z powodu braku CN/PKWiU. Brak wiedzy o obowiązkowej regule nie może być zamieniony na decyzję użytkownika.
+
+**Końcowa weryfikacja 5A po L1–L3:** .NET 3448/3448 (43,36 s TRX), React 795/795 (2,20 s), Playwright formularza 105/105 (4,2 min, --trace=off z powodu ENOSPC), razem **4348/4348**, 0 błędów/pominięć w końcowych zestawach. To poprzedni zakres 4251 powiększony o 97 przypadków, nie pełna regresja ani nowy baseline. Build rozwiązania/frontendu, TypeScript, EF bez różnic, odtwarzalność pakietu i diff --check poprawne. Raport zachowuje pośrednie 3447/3448 (stare potwierdzenie, poprawione jawne źródło plikowe narzędzia), 3417/3448 (31 błędów CREATE DATABASE/OS112) i dwa 104/105 Playwright (ENOSPC zapisu trace). Po rozdzieleniu zestawów .NET i wyłączeniu wyłącznie nagrywania trace cały uzgodniony zakres przeszedł bez zmian asercji.
+
+21 rozliczeń rozwiązanych, 8 częściowo w zakresie L1, 4 poza L2/L3, 0 nadal blokujących. Dane: 23 wpisy VAT/14 kodów, 7 podstaw A, 307 walut (178 aktywnych/129 historycznych), 9 opisowych reguł dat i 32 reguły macierzy. 57 literalnych przypadków utrwalonych niezależnie od generatora. Schema 2, central-2026-12-12-l1-l3, sequence 1. Granice Known/Open/Unknown/NotUniversal, LegalRateValue odróżnia techniczne zero; wersja opisu podstawy nie jest początkiem przepisu.
+
+LegalMatrixVerified=True z dowodami związanymi z wersją, zakresem, źródłami, datą i hashami treści/macierz/pokrycie/fixture. LegalMatrixNotVerified oraz LegalVerificationStale zachowane; rzeczywiste wydanie opublikowane tylko w izolowanym teście, 14/14 SQL. Robocza baza bez migracji i publikacji. Bez nowej migracji względem pierwszej realizacji 5A, algorytmy i formularz bez zmian.
+
+**5A zaimplementowany i zweryfikowany, gotowy do niezależnego audytu, nieodebrany formalnie.** Kryteria implementacyjne spełnione w L1–L3; audyt i odbiór wymagają dalszych decyzji. Nie deklarujemy konsultacji podatkowej ani rzeczywistej walidacji KSeF. Stan końcowy: master/HEAD/lokalny origin/master 4aebe6bbb22bbd5c87a006d7cabf9ccdeecbd71d, 11 M/59 N, 0 staged, brak usunięć, bez commita/push; wszystkie wejściowe zmiany zachowane. Następny krok: przegląd raportu i decyzja właściciela o zleceniu audytu 5A; bez rozpoczynania 5B–5D.
+
+
+## Obowiązująca decyzja właściciela — 2026-12-13
+
+xKsef jest programem do wystawiania i obsługi faktur, nie systemem interpretacji prawa podatkowego. Użytkownik samodzielnie wybiera VAT i odpowiada za decyzje podatkowe. W całym projekcie, także w przyszłych etapach, aplikacja nie analizuje przepisów i nie wykorzystuje ich do ograniczania wyborów, blokowania dokumentów, ostrzegania, wymuszania potwierdzeń ani zmiany danych. Nadal obowiązują techniczna poprawność danych i obliczeń, obsługiwany format FA(3), rzeczywiste możliwości funkcji i autoryzacja. Ograniczeń technicznych nie przedstawiamy jako oceny podatkowej.
+
+Właściciel zaakceptował w całości punkty 1–10 planu uproszczenia 5A i zlecił implementację. Dotychczasowy wymóg naprawy R01–R08 przez rozwijanie macierzy prawnej anulowany. Nie obowiązuje macierz od 1.01.2026 ani jakiegokolwiek innego okresu. Wszystkie 14 kodów VAT, także 22/7/3/oo, jest dostępnych w katalogu niezależnie od dat; konfiguracja firmy jest preferencją użytkową.
+
+| Decyzja | Obowiązujący zakres | Zastąpione założenia |
+|---|---|---|
+| A1 | Centralny VAT, dostępność firmy, zachowanie starego wyboru | Prawne okresy, ostrzeżenia, rozstrzygnięcia i blokady datowe |
+| A2 | Jedna opcjonalna podstawa, rodzaj/treść, słownik lub tekst własny, trzy stany domyślności | Badanie prawnego okresu i uprawnienia podatnika |
+| A3 | Hierarchia, kolejność i reset, bez niejawnej podmiany | Dostępność wynikająca z interpretacji prawa |
+| B1 | ISO, minor units, historia, FA(3), możliwości sales-v4, dotychczasowe skale | Bez zmian |
+| B2 | Snapshoty, wersje, pochodzenie, brak refresh/backfill, zgodność replay | Prawna rewalidacja snapshotów i okresy VAT |
+| B3 | Techniczna projekcja A/B/C, normalizacja i limit, Draft bez pełnej podstawy | Ocena prawa do zwolnienia i kwalifikacja wyjątków podatkowych |
+| B4 | Wersjonowanie, atomowość, idempotencja, integralność, historia i autoryzacja | Prawne potwierdzenia publikacji i aktywacja VAT według dat |
+| L1–L3 | Zapis historyczny | Cała macierz, zakres prawny, interpreter i cztery wyniki wycofane |
+
+W B3 zachowano wcześniejszy techniczny kontrakt reprezentacji obsługiwanego FA(3), bez skracania lub obchodzenia limitów. Nie dodaje się kwalifikatora prawnych wyjątków. Zmiana dotyczy także późniejszych etapów produktów, XML i wystawiania: silnika prawnego nie przenosi się do innego pakietu ani nie pozostawia pod wyłączoną flagą. Techniczne wymagania dokumentów pozostają.
+
+| Pakiet | Aktualny zakres |
+|---|---|
+| 5A | Katalogi techniczne VAT/podstaw/walut, struktura, ISO/XSD, wersje, publikacja, niezmienność, autoryzowany odczyt i klient |
+| 5B | Snapshoty i serwerowy resolver wyboru, pochodzenie, persystencja/replay; bez oceny podatkowej |
+| 5C | Dostępność firmy, hierarchia wartości domyślnych, kolejność użytkownika, reset, uprawnienia i React; bez datowego filtrowania VAT |
+| 5D | Integracja z kalkulatorami, techniczna gotowość i projekcja FA(3), zgodność .NET/React, regresja i odbiór etapu |
+
+5B–5D pozostają nierozpoczęte. Algorytmy i skale bez zmian. R01/R02/R06/R07/R08 realizowane przez usunięcie funkcjonalności; R03 przez ochronę INSERT/UPDATE/DELETE; R04 przez poprawny kontrakt odmowy; R05 przez walidację uproszczonego DTO. Żadne ustalenie nie jest formalnie zamknięte przed ponownym audytem.
+## Etap 5 — zintegrowana konfiguracja VAT (2026-12-13)
+
+Na nowe zlecenie właściciela wykonano pełny użytkowy przepływ ustawień firmy/użytkownika i integracji formularza; wcześniejszy podział 5A–5D pozostaje wewnętrzny. Ekran VAT/Ustawienia VAT: `/app/settings/vat`. Zrealizowano trwałe ustawienia, kolejność i domyślność, dziedziczenie/reset, centralne katalogi, serwerowe snapshoty i zachowanie historii. Nie implementowano produktów ani mechanizmów interpretacji prawa.
+
+Do lokalnej roboczej xKsef po zweryfikowanej kopii zastosowano nową migrację `20261213100000_AddVatPreferencesAndReferenceSnapshots` (23 zgodne migracje) i opublikowano `central-technical-2026-12-13` (14 VAT, 7 podstaw, 307 walut). Danych biznesowych i dwóch zastosowanych migracji 5A nie zmieniano. Gotowy stan nie wymaga od właściciela SQL, EF ani publikacji.
+
+Celowane .NET 176/176, React 73/73, rzeczywiste Playwright React–API–SQL 4/4 i wcześniejsze szczegóły pozycji 17/17. TypeScript/build poprawne. Szczegóły, rozliczenie R01–R08, manifest, wyniki i instrukcja ręcznej weryfikacji w [VatConfigurationStage5.md](VatConfigurationStage5.md).
+
+Etap 5 nie jest formalnie odebrany; pełna regresja i niezależny audyt nadal wymagane. Baseline 5739/5745 bez zmian. Bez WPF, rabatu globalnego, live KSeF/GUS, commita/push i następnych pakietów.
+
+## Akceptacja funkcjonalna i UX etapu 5 — 2026-12-13
+
+Właściciel zaakceptował funkcjonalność i interfejs etapu 5, z jedną korektą nawigacji. Zrealizowano koło zębate **Ustawienia** z tooltipem, rozwijające listę kategorii; obecnie **VAT** kieruje do `/app/settings/vat`. Osobna pozycja VAT/Ustawienia VAT z menu głównego została usunięta. Zachowano uprawnienia, natywną obsługę klawiatury i dostępność; listę kategorii można prosto rozszerzyć.
+
+Raport pełnej regresji i dokładne rozliczenie testów: [Stage5Regression20261213.md](Stage5Regression20261213.md). Niezależnego audytu nie wykonano — zostanie zlecony osobno po wynikach. To akceptacja funkcjonalna i UX, bez formalnego zamknięcia etapu 5 ani rozpoczęcia etapu 6. Baseline 5739/5745 oraz wcześniej zaakceptowane ograniczenie sześciu testów WPF związanych ze schowkiem pozostają punktem odniesienia; pełna regresja nadal obejmuje WPF. Bez commita/push.
+
+Pełna regresja: .NET **4757/4763**, GUS offline **13/13**, React **813/813**, Playwright **276/276 + 4/4** (rzeczywiste React–API–SQL). Razem **5863/5869**, przyrost **+124** względem formalnego baseline **5739/5745**, który pozostaje bez zmian. Sześć niepowodzeń to dokładnie zaakceptowane przypadki schowka WPF; pozostałe **243/243** testów WPF przeszły. Brak pominiętych testów i nowych niepowodzeń poza tym ograniczeniem. Model EF zgodny, **23/23** migracje bez różnic, kompilacja .NET/TypeScript/Vite i `git diff --check` poprawne. [Pełny raport, zmienione pliki i inwentarz testów](Stage5Regression20261213.md). Własne API testowe i syntetyczna baza zostały posprzątane; istniejący preview 4173 pozostawiono bez zmian.
+
+## Decyzja właściciela 2026-12-13 — zakończenie rozwoju WPF
+
+Rozwój klienta WPF został definitywnie zakończony. React jest docelowym klientem. Nie rozwijamy, nie naprawiamy ani nie dostosowujemy WPF; jego kod i testy pozostają w repozytorium. Nierozwiązane problemy schowka oraz fokusu z audytu są pozostawione poza dalszym zakresem decyzją właściciela, nie zostały naprawione. Testy specyficzne dla WPF nie są obowiązkową częścią dalszej regresji i nie warunkują odbioru. Obowiązkowe pozostają wszystkie testy współdzielone Domain/Application/Infrastructure/API/SQL/bezpieczeństwa, także historycznie używane przez WPF. Wyłączenie dotyczy dokładnie namespace `xKsef.Tests.Wpf.` (249 przypadków w dotychczasowym zestawie), a nie całego projektu testowego ani jego targetu Windows.
+
+Trwa jeden pakiet naprawczy S5-AUD-01–04, bez reaudytu i formalnego odbioru, bez etapu 6. Migracje i historyczne dokumenty nie są modyfikowane. Raport pakietu: docs/Stage5AuditFixes20261213.md.
+
+## Pakiet poprawek audytu etapu 5 — zakończenie implementacji
+
+S5-AUD-01–04 oraz R05 poprawione implementacyjnie. Pełna regresja poza definitywnie wycofanym WPF: .NET 4525/4525, GUS offline 13/13, React 835/835, Playwright 286/286 + 4/4 rzeczywiste API/SQL; **5663/5663**, 0 błędów/pominięć. +43 nowe przypadki względem 5620/5620 przed pakietem bez WPF. 249 testów WPF zachowano, lecz wyłączono z dalszej obowiązkowej regresji decyzją właściciela; nierozwiązane problemy nie są naprawione. Historyczny baseline 5739/5745 ma porównywalny odpowiednik 5496/5496 bez WPF. Bez migracji/backfill/danych roboczych, zmiany algorytmów, reaudytu, commita/push i etapu 6. Gotowe do niezależnego reaudytu, bez formalnego odbioru. Szczegóły: Stage5AuditFixes20261213.md.
+
+## Drugi pakiet poprawek po reaudycie etapu 5 — 2026-12-13
+
+S5-REAUD-01 i S5-REAUD-02 poprawione implementacyjnie: historyczna preferencja po zmianie/usunięciu ID zachowuje treść i pochodzenie, nowe nieznane ID są odrzucane; walidacja DTO wymaga rzeczywistych typów enumów i pochodzenia form-options. Pełna regresja bez WPF: .NET 4539/4539, GUS offline 13/13, React 908/908, Playwright 296/296 + 4/4 API/SQL, razem **5760/5760** (+97 względem 5663/5663), 0 błędów/pominięć. Nowe: 14 .NET, 73 React, 10 Playwright; 0 zmodyfikowanych istniejących i 0 usuniętych testów. Zgodny model EF, 23/23 migracje, build .NET/TypeScript i git diff --check poprawne. 249 testów WPF zachowano poza obowiązkowym zakresem; ich nierozwiązanych problemów nie uznano za naprawione. Bez migracji/backfill/danych roboczych, live KSeF/GUS, zmian algorytmów, commita/push. Bez niezależnego reaudytu w tej sesji i bez formalnego odbioru etapu 5; etap 6 nierozpoczęty. Raport: [Stage5ReauditFixes20261213.md](Stage5ReauditFixes20261213.md).
+
+## Formalny odbiór etapu 5 — decyzja właściciela 2026-12-13
+
+Właściciel formalnie zaakceptował i zamknął cały etap 5 (5A–5D), wszystkie poprawki audytowe i poprawki reaudytów, na podstawie pozytywnego Stage5FinalReaudit20261213.md oraz regresji 5760/5760. R01/R02/R06/R07/R08 zamknięte przez wycofanie zakresu interpretacyjnego; R03/R04/R05, S5-AUD-01–04 oraz S5-REAUD-01/02 zamknięte po potwierdzonych poprawkach. Końcowy reaudyt przyjęty. Wcześniejsze rekomendacje „do poprawek” i „nieodebrany” pozostają historią, zastąpioną tą decyzją; ich dowody i ograniczenia nie są usuwane.
+
+Nowy formalny baseline: **5760/5760**, .NET bez WPF 4539/4539, GUS offline 13/13, React 908/908, Playwright 296/296 oraz 4/4 rzeczywiste API/SQL. 0 błędów/pominięć. Poprzedni formalny 5739/5745 zawierał 249 WPF (243 zaliczone, 6 niezaliczonych); jego porównywalny zakres bez WPF to 5496/5496. Przyrost **+264**: .NET +109, React +124, Playwright +31, GUS 0. Wyłączenie WPF nie jest naprawą ani dodatkowym zaliczeniem; zachowano jego kod/testy i nierozwiązane problemy.
+
+Stan wdrożony lokalnie: **23 zgodne zastosowane migracje**, opublikowany **central-technical-2026-12-13**, sequence 2, **14 kodów VAT, 7 podstaw zwolnienia, 307 walut**. Odbiór nie wykonuje nowych operacji bazy ani migracji. Użytkownik odpowiada za wybór VAT; brak interpretera prawa pozostaje ostateczną zasadą projektu. Zabezpieczenia techniczne FA(3), autoryzacja i algorytmy finansowe bez zmian.
+
+4B-B pozostaje Deferred; OPT1-AUD-R01 oraz 4C-REAUD-R01 pozostają otwarte, nieblokujące, w dotychczasowych warunkach wznowienia. Zachowano późniejsze przypisanie kursów, rat, autosave/lease, rozbudowy formularza i wystawiania; bez rozszerzenia odbioru. Ograniczenia reaudytu (w tym brak trace/screenshot pierwszego timeoutu, celowany zakres i współdzielony fixture) pozostają opisane w Stage5FinalReaudit20261213.md.
+
+**Dokładny punkt wznowienia:** etap 6 „Kartoteka produktów i usług” — oczekiwanie na osobne zlecenie analizy zgodnie z istniejącym planem; potem plan i wymagane decyzje przed implementacją. Etap 6 pozostaje nierozpoczęty. W tej sesji odbioru nie powtarza się regresji/audytu i nie wykonuje jego analizy. Szczegółowy rejestr odbioru: Stage5Acceptance20261213.md.

@@ -34,6 +34,12 @@ public sealed record SalesInvoicePartyData
 
 public sealed record SalesInvoiceLineInput
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public xKsef.Domain.ReferenceData.ReferenceValueSnapshot? VatReference { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public xKsef.Domain.ReferenceData.ReferenceValueSnapshot? ExemptionReference { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public string? TaxSelectionOrigin { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public string? ExemptionMode { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public string? ExemptionReferenceId { get; init; }
+
     public Guid Id { get; init; }
     public string? Description { get; init; }
     public string? Unit { get; init; }
@@ -100,6 +106,8 @@ public sealed record SalesInvoiceDetailsData
 
 public sealed record SalesInvoiceDraft
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public xKsef.Domain.ReferenceData.ReferenceValueSnapshot? CurrencyReference { get; init; }
+
     public int ModelVersion { get; init; } = 1;
     public string? IssuePlace { get; init; }
     public SaleDateMode? SaleDateMode { get; init; }

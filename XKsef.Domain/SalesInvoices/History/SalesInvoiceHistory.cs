@@ -46,6 +46,8 @@ public static class SalesInvoiceHistoryJson
         using var document = JsonDocument.Parse(json);
         if (!document.RootElement.TryGetProperty("Data", out var data) || data.ValueKind != JsonValueKind.Object) throw new JsonException("Brak danych snapshotu.");
         foreach (var property in typeof(SalesInvoiceDraft).GetProperties())
+            // Version 1 predates reference metadata; null references are omitted when writing.
+            if (property.Name != nameof(SalesInvoiceDraft.CurrencyReference))
             if (!data.TryGetProperty(property.Name, out _)) throw new JsonException("Niekompletny format snapshotu: " + property.Name);
         var value = JsonSerializer.Deserialize<SalesInvoiceHistoryImage>(json, Options) ?? throw new JsonException("Brak snapshotu.");
         RequireCompleteShape(document.RootElement, JsonSerializer.SerializeToElement(value, Options));

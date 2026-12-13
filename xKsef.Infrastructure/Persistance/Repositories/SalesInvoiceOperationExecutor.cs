@@ -42,7 +42,7 @@ public sealed class SalesInvoiceOperationExecutor(AppDbContext db, ISalesInvoice
             await SalesInvoiceWriteLocks.AcquireAsync(db, command.TenantId, command.InvoiceId, cancellationToken);
             await authorize(cancellationToken);
             var name = await db.Users.AsNoTracking().Where(x => x.Id == command.InitiatorId).Select(x => x.UserName).SingleOrDefaultAsync(cancellationToken) ?? command.InitiatorId;
-            operation = new(command.TenantId, command.OperationId, command.InvoiceId, command.Kind, command.InitiatorId, name, SalesInvoiceOperationHash.Version, hash, clock.GetUtcNow());
+            operation = new(command.TenantId, command.OperationId, command.InvoiceId, command.Kind, command.InitiatorId, name, SalesInvoiceOperationHash.VersionFor(command), hash, clock.GetUtcNow());
             await transaction.CreateSavepointAsync("BeforeInvoiceOperation", cancellationToken);
             db.LocalSalesInvoiceOperation = (command.TenantId, command.InvoiceId, command.OperationId);
             SalesInvoiceOperationEffect effect; bool failed = false; IReadOnlyList<InvoiceValidationIssue>? validationIssues = null;

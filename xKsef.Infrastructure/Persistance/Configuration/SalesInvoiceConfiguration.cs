@@ -74,7 +74,7 @@ internal sealed class SalesInvoiceConfiguration : IEntityTypeConfiguration<Sales
         b.Property(x => x.NormalizedInvoiceNumber).HasMaxLength(100).UseCollation("Latin1_General_100_BIN2");
         b.HasIndex(x => new { x.TenantId, x.NormalizedInvoiceNumber }).IsUnique().HasFilter("[NormalizedInvoiceNumber] IS NOT NULL");
         b.HasIndex(x => new { x.TenantId, x.KsefNumber }).IsUnique().HasFilter("[KsefNumber] IS NOT NULL");
-        b.Property(x => x.Currency).HasMaxLength(3).IsRequired();
+        b.Property(x => x.Currency).HasMaxLength(3).IsRequired(); SalesInvoiceJson.Map(b.Property(x => x.CurrencyReference));
         b.Property(x => x.PlannedIssueDate).HasColumnType("date"); b.Property(x => x.SaleDate).HasColumnType("date");
         b.Property(x => x.ModelVersion).HasDefaultValue(1);
         b.Property(x => x.IssuePlace).HasMaxLength(256);
@@ -142,6 +142,8 @@ internal sealed class SalesInvoiceLineConfiguration : IEntityTypeConfiguration<S
 {
     public void Configure(EntityTypeBuilder<SalesInvoiceLine> b)
     {
+        SalesInvoiceJson.Map(b.Property(x => x.VatReference)); SalesInvoiceJson.Map(b.Property(x => x.ExemptionReference));
+        b.Property(x => x.TaxSelectionOrigin).HasMaxLength(20); b.Property(x => x.ExemptionMode).HasMaxLength(20); b.Property(x => x.ExemptionReferenceId).HasMaxLength(80);
         b.ToTable("SalesInvoiceLines", t =>
         {
             t.HasCheckConstraint("CK_SalesInvoiceLines_Ordinal", "[Ordinal] > 0");

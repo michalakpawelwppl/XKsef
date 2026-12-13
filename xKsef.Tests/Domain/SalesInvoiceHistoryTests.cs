@@ -48,6 +48,29 @@ public sealed class SalesInvoiceHistoryTests
         if (operation == "move") Assert.All(difference.Lines, x => Assert.False(x.DataChanged));
     }
 
+    [Fact]
+    public void VersionOneHistoryWithoutReferenceMetadataRemainsReadable()
+    {
+        var json = SalesInvoiceHistoryJson.Capture(Invoice());
+        Assert.False(JsonNode.Parse(json)!["Data"]!.AsObject().ContainsKey("CurrencyReference"));
+        var image = SalesInvoiceHistoryJson.Read(json);
+        Assert.Null(image.Data.CurrencyReference);
+        Assert.All(image.Data.Lines, line => { Assert.Null(line.VatReference); Assert.Null(line.ExemptionReference); });
+        var incomplete = JsonNode.Parse(json)!; incomplete["Data"]!.AsObject().Remove("Currency");
+        Assert.Throws<JsonException>(() => SalesInvoiceHistoryJson.Read(incomplete.ToJsonString()));
+    }
+
+    [Fact]
+    public void HistoryRetainsReferenceMetadataWhenPresent()
+    {
+        var invoice = Invoice(); var draft = invoice.ToDraft();
+        var currency = new xKsef.Domain.ReferenceData.ReferenceValueSnapshot(2, "catalog-v2", "PLN", "PLN", "System");
+        var vat = new xKsef.Domain.ReferenceData.ReferenceValueSnapshot(2, "catalog-v2", "vat-23", "23", "Explicit");
+        invoice.UpdateDraft(draft with { CurrencyReference = currency, Lines = draft.Lines.Select(x => x with { VatReference = vat }).ToArray() }, "actor", Now, new());
+        var image = SalesInvoiceHistoryJson.Read(SalesInvoiceHistoryJson.Capture(invoice));
+        Assert.Equal(currency, image.Data.CurrencyReference); Assert.All(image.Data.Lines, line => Assert.Equal(vat, line.VatReference));
+    }
+
     [Theory]
     [InlineData("version")]
     [InlineData("missing")]

@@ -8,6 +8,16 @@ namespace xKsef.Tests.Application;
 
 public sealed class SalesInvoiceOperationHashTests
 {
+    [Fact] public void ReferenceSelectionUsesV3AndCannotReplayUnderAFrozenOlderHash()
+    {
+        var plain = new SalesInvoiceDraft { Lines = [new() { Id = Guid.NewGuid() }] };
+        var selected = plain with { Lines = [plain.Lines[0] with { TaxSelectionOrigin = "Default", ExemptionMode = "Inherit" }] };
+        Assert.Equal("sales-invoice/v2", SalesInvoiceOperationHash.VersionFor(Command(plain)));
+        Assert.Equal("sales-invoice/v3", SalesInvoiceOperationHash.VersionFor(Command(selected)));
+        Assert.NotEqual(SalesInvoiceOperationHash.Compute(Command(selected)), SalesInvoiceOperationHash.Compute(Command(selected with { Lines = [selected.Lines[0] with { TaxSelectionOrigin = "Explicit" }] })));
+        Assert.Throws<SalesInvoiceOperationConflictException>(() => SalesInvoiceOperationHash.Compute(Command(selected), "sales-invoice/v2"));
+        Assert.Throws<SalesInvoiceOperationConflictException>(() => SalesInvoiceOperationHash.Compute(Command(selected), "sales-invoice/v1"));
+    }
     private static SalesInvoiceOperationCommand Command(object parameters) => new(Guid.Parse("448eb3ed-625d-47b5-a559-56c709a7292b"), Guid.Parse("20631d91-80da-4b86-839a-1f933351f77d"), Guid.Parse("c8d7dc3f-60a1-4d26-a218-52fb72d0a0ed"), "actor", SalesInvoiceOperationKind.Create, null, parameters is SalesInvoiceDraft or JsonElement or SalesInvoiceRevisionInput or SalesInvoiceOnlineInput ? parameters : JsonSerializer.SerializeToElement(parameters));
     [Theory]
     [InlineData("1", "1.00")]

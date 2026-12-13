@@ -51,7 +51,7 @@ public sealed partial class TenantAuthorizationTransactionTests
         return Convert.ToString(await command.ExecuteScalarAsync());
     }
 
-    private static SalesInvoiceService InvoiceService(AppDbContext db) => new(new SalesInvoiceRepository(db), null!, null!, new(), TimeProvider.System, new(new()), Permissions(db), new InvoiceNumberSeriesRepository(db), new xKsef.Application.SalesInvoices.Snapshots.SalesInvoiceApprovalSnapshotWriter());
+    private static SalesInvoiceService InvoiceService(AppDbContext db) => new(new SalesInvoiceRepository(db), null!, null!, new(), TimeProvider.System, new(new()), Permissions(db), new InvoiceNumberSeriesRepository(db), new xKsef.Application.SalesInvoices.Snapshots.SalesInvoiceApprovalSnapshotWriter(), new xKsef.Infrastructure.ReferenceData.VatSettingsService(db, Permissions(db)));
 
     private static async Task<SalesInvoice> SeedInvoice(Database f, Guid? tenant = null, bool withLine = true)
     {

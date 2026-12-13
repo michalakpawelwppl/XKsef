@@ -37,6 +37,11 @@ public sealed class SalesInvoiceExceptionHandler : IExceptionHandler
         {
             problem = new() { Status = 409, Title = series.Message }; problem.Extensions["code"] = series.Code;
         }
+        else if (exception is xKsef.Domain.ReferenceData.ReferenceCatalogException reference)
+        {
+            problem = new() { Status = reference.Code == "ReferenceCatalogNotPublished" ? 503 : 400, Title = reference.Code == "VatCodeUnavailable" ? "Wybrana stawka jest wyłączona dla nowych wyborów w tej firmie." : "Niepoprawne lub niedostępne dane katalogu." };
+            problem.Extensions["code"] = reference.Code;
+        }
         else if (exception is ArgumentException or FormatException) { problem = new() { Status = 400, Title = "Invalid request." }; problem.Extensions["code"] = "InvalidRequest"; }
         else if (exception is SalesInvoiceConflictException) problem = new() { Status = 409, Title = exception.Message };
         else if (exception is KeyNotFoundException) problem = new() { Status = 404, Title = "Nie znaleziono faktury w tenantcie." };

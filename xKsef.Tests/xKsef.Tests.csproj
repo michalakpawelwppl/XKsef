@@ -31,6 +31,9 @@
 	</ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
+    <None Include="..\tools\reference-data\exemptions.json" Link="ReferenceDataSources\exemptions.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\docs\analysis\reference-data-sources\*" Link="ReferenceDataSources\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\docs\analysis\fa3-sources\schemat.xsd" Link="ReferenceDataSources\schemat.xsd" CopyToOutputDirectory="PreserveNewest" />
     <Using Include="System.IO" />
     <Using Include="System.Net.Http" />
   </ItemGroup>

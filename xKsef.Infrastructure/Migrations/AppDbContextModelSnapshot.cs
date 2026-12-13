@@ -1045,6 +1045,9 @@ namespace xKsef.Infrastructure.Migrations
                         .HasMaxLength(3)
                         .HasColumnType("nvarchar(3)");
 
+                    b.Property<string>("CurrencyReference")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid?>("CurrentApprovalId")
                         .HasColumnType("uniqueidentifier");
 
@@ -1434,6 +1437,17 @@ namespace xKsef.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("ExemptionMode")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("ExemptionReference")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ExemptionReferenceId")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
                     b.Property<decimal>("GlobalDiscountAllocation")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -1490,6 +1504,10 @@ namespace xKsef.Infrastructure.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("nvarchar(16)");
 
+                    b.Property<string>("TaxSelectionOrigin")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uniqueidentifier");
 
@@ -1515,6 +1533,9 @@ namespace xKsef.Infrastructure.Migrations
                     b.Property<decimal?>("VatBaseRoundingAdjustment")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("VatReference")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("VatRoundingAdjustment")
                         .HasPrecision(18, 2)
@@ -1964,6 +1985,135 @@ namespace xKsef.Infrastructure.Migrations
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("xKsef.Infrastructure.ReferenceData.ReferenceCatalogHead", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("PublishedSequence")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PublishedSequence");
+
+                    b.ToTable("ReferenceCatalogHead", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1
+                        });
+                });
+
+            modelBuilder.Entity("xKsef.Infrastructure.ReferenceData.ReferenceCurrencyRow", b =>
+                {
+                    b.Property<long>("Publication")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Id")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("DefinitionJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Publication", "Id");
+
+                    b.ToTable("ReferenceCurrencies", (string)null);
+                });
+
+            modelBuilder.Entity("xKsef.Infrastructure.ReferenceData.ReferenceExemptionRow", b =>
+                {
+                    b.Property<long>("Publication")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Id")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("DefinitionJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Publication", "Id");
+
+                    b.ToTable("ReferenceExemptionBases", (string)null);
+                });
+
+            modelBuilder.Entity("xKsef.Infrastructure.ReferenceData.ReferencePublication", b =>
+                {
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ManifestJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Sequence");
+
+                    b.HasIndex("Version")
+                        .IsUnique();
+
+                    b.ToTable("ReferencePublications", (string)null);
+                });
+
+            modelBuilder.Entity("xKsef.Infrastructure.ReferenceData.ReferenceVatRow", b =>
+                {
+                    b.Property<long>("Publication")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Id")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("DefinitionJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Publication", "Id");
+
+                    b.ToTable("ReferenceVatRates", (string)null);
+                });
+
+            modelBuilder.Entity("xKsef.Infrastructure.ReferenceData.VatPreferenceRow", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SettingsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("TenantId", "UserId");
+
+                    b.ToTable("VatPreferences", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_VatPreferences_Json", "ISJSON([SettingsJson])=1");
+                        });
                 });
 
             modelBuilder.Entity("Address", b =>
@@ -2477,6 +2627,50 @@ namespace xKsef.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("xKsef.Infrastructure.ReferenceData.ReferenceCatalogHead", b =>
+                {
+                    b.HasOne("xKsef.Infrastructure.ReferenceData.ReferencePublication", null)
+                        .WithMany()
+                        .HasForeignKey("PublishedSequence")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("xKsef.Infrastructure.ReferenceData.ReferenceCurrencyRow", b =>
+                {
+                    b.HasOne("xKsef.Infrastructure.ReferenceData.ReferencePublication", null)
+                        .WithMany()
+                        .HasForeignKey("Publication")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("xKsef.Infrastructure.ReferenceData.ReferenceExemptionRow", b =>
+                {
+                    b.HasOne("xKsef.Infrastructure.ReferenceData.ReferencePublication", null)
+                        .WithMany()
+                        .HasForeignKey("Publication")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("xKsef.Infrastructure.ReferenceData.ReferenceVatRow", b =>
+                {
+                    b.HasOne("xKsef.Infrastructure.ReferenceData.ReferencePublication", null)
+                        .WithMany()
+                        .HasForeignKey("Publication")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("xKsef.Infrastructure.ReferenceData.VatPreferenceRow", b =>
+                {
+                    b.HasOne("xKsef.Domain.Tenants.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

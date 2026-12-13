@@ -13,19 +13,44 @@ import { lineGridRows, lineDetailId } from './lineGridRows';
 import type { LineGridRow } from './lineGridRows';
 const modules = [ClientSideRowModelModule, ClientSideRowModelApiModule, ScrollApiModule, EventApiModule, DateEditorModule, TextEditorModule, SelectEditorModule, RenderApiModule, RowApiModule, LocaleModule, CellStyleModule];
 const theme = themeQuartz.withParams({ accentColor: '#245ca0', backgroundColor: '#ffffff', foregroundColor: '#21334b', headerBackgroundColor: '#f4f7fb', borderColor: '#dce4ed', fontFamily: 'Segoe UI, system-ui, sans-serif', fontSize: 13, spacing: 5 });
-interface Props { state: FormState; dispatch: (action: FormAction) => void; disabled: boolean; results: LineResult[]; issues: Issue[]; taxCodes: string[]; convert: (id: string, basis: Basis) => void; duplicate: (line: Line) => void; remove: (line: Line) => void; add: () => void; grid: { current: GridApi<LineGridRow> | null } }
-export function LineGrid({ state, dispatch, disabled, results, issues, taxCodes, convert, duplicate, remove, grid }: Props) {
+interface Props { state: FormState; dispatch: (action: FormAction) => void; disabled: boolean; results: LineResult[]; issues: Issue[]; taxCodes: string[]; catalog?: import('../referenceData/ReferenceCatalogClient').ReferenceCatalog | null; defaultExemption?: import('../referenceData/VatSettingsClient').ExemptionBasis | null; convert: (id: string, basis: Basis) => void; duplicate: (line: Line) => void; remove: (line: Line) => void; add: () => void; grid: { current: GridApi<LineGridRow> | null } }
+export function LineGrid({ state, dispatch, disabled, results, issues, taxCodes, catalog, defaultExemption, convert, duplicate, remove, grid }: Props) {
   const { container, overflow, onReady } = useLineGridLayout(grid);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
+  const reveal = useRef<string | null>(null);
   const rows = useMemo(() => lineGridRows(state.draft.lines, expanded), [state.draft.lines, expanded, disabled, issues]);
   const positions = useMemo(() => new Map(rows.flatMap((r, index) => r.kind === 'line' ? [[r.line.id, index] as const] : [])), [rows]);
-  const context = useRef({ state, dispatch, disabled, issues });
-  context.current = { state, dispatch, disabled, issues };
+  const context = useRef({ state, dispatch, disabled, issues, closeDetails, revealDetails, catalog, defaultExemption });
+  context.current = { state, dispatch, disabled, issues, closeDetails, revealDetails, catalog, defaultExemption };
+  function revealDetails(id: string) {
+    const api = grid.current;
+    if (reveal.current !== id || !api || api.isDestroyed()) return;
+    const node = api.getRowNode(lineDetailId(id));
+    if (node) { api.ensureNodeVisible(node, 'bottom'); reveal.current = null; }
+  }
+  function closeDetails(id: string) {
+    setExpanded(previous => { const next = new Set(previous); next.delete(id); return next; });
+  }
+  useEffect(() => {
+    // Bring a virtualized details row into view so its renderer can measure it.
+    // LineDetails then reveals it again using the measured height.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        const id = reveal.current, api = grid.current;
+        if (!id || !api || api.isDestroyed()) return;
+        const node = api.getRowNode(lineDetailId(id));
+        if (node) api.ensureNodeVisible(node, 'bottom');
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [rows, grid]);
   useEffect(() => {
     const ids = new Set(state.draft.lines.map(l => l.id));
     setExpanded(previous => [...previous].some(id => !ids.has(id)) ? new Set([...previous].filter(id => ids.has(id))) : previous);
   }, [state.draft.lines]);
   function details(line: Line, toggle = false) {
+    if (!toggle && expanded.has(line.id)) return;
+    reveal.current = !toggle || !expanded.has(line.id) ? line.id : null;
     setExpanded(previous => {
       if (!toggle && previous.has(line.id)) return previous;
       const next = new Set(previous);
@@ -63,7 +88,7 @@ export function LineGrid({ state, dispatch, disabled, results, issues, taxCodes,
       { colId: 'ordinal', headerName: 'Lp.', width: 65, valueGetter: p => p.data?.kind === 'line' ? p.data.ordinal : '', pinned: 'left' },
       { ...text('description', 'Nazwa', 250), pinned: 'left' }, text('unit', 'Jednostka', 100), number('quantity', 'Ilość'), number('unitPrice', 'Cena'),
       { ...text('priceBasis', 'Typ ceny', 115), cellEditor: 'agSelectCellEditor', cellEditorParams: { values: ['Net', 'Gross'] }, valueFormatter: p => p.value === 'Gross' ? 'Brutto' : 'Netto' },
-      { ...text('taxCode', 'VAT', 110), cellEditor: 'agSelectCellEditor', cellEditorParams: { values: taxCodes } },
+      { ...text('taxCode', 'VAT', 110), cellEditor: 'agSelectCellEditor', cellEditorParams: (p: { data?: LineGridRow }) => ({ values: p.data && !taxCodes.includes(p.data.line.taxCode) ? [p.data.line.taxCode, ...taxCodes] : taxCodes }) },
       { ...text('discountKind', 'Rodzaj rabatu', 145), valueGetter: p => p.data?.line.discount?.kind ?? 'Percent', cellEditor: 'agSelectCellEditor', cellEditorParams: { values: ['Percent', 'Amount', 'UnitAmount'] }, valueFormatter: p => ({ Percent: '%', Amount: 'Kwota pozycji', UnitAmount: 'Kwota/jedn.' })[p.value as 'Percent'] },
       { ...number('discount', 'Rabat'), valueFormatter: p => displayInput(p.value) },
       ...(['net', 'vat', 'gross'] as const).map((field, i): ColDef<LineGridRow> => ({ colId: field, headerName: ['Netto', 'VAT kwota', 'Brutto'][i], width: 130, valueGetter: p => displayMoney(results.find(x => x.id === p.data?.line.id)?.[field]) })),
@@ -91,6 +116,10 @@ export function LineGrid({ state, dispatch, disabled, results, issues, taxCodes,
     dispatch({ type: 'touchField', id: line.id, field });
     if (value !== '') dispatch({ type: 'touchLine', id: line.id });
     if (field === 'priceBasis') { convert(line.id, value as Basis); return; }
+    if (field === 'taxCode' && value !== line.taxCode) {
+      if (!taxCodes.includes(value)) return;
+      dispatch({ type: 'draft', draft: { ...state.draft, lines: state.draft.lines.map(l => l.id === line.id ? { ...l, taxCode: value, taxSelectionOrigin: 'Explicit', vatReference: null, exemptionMode: 'Inherit', exemptionReferenceId: null, exemptionReference: null, exemptionBasis: value === 'zw' ? defaultExemption ?? null : null, taxTreatment: null } : l) } }); return;
+    }
     if (field === 'quantity' || field === 'unitPrice' || field === 'discount') {
       dispatch({ type: 'number', id: line.id, field, text: value, scale: field === 'quantity' ? 6 : field === 'unitPrice' || line.discount?.kind === 'UnitAmount' ? 8 : line.discount?.kind === 'Amount' ? 2 : 4 }); return;
     }
@@ -104,7 +133,7 @@ export function LineGrid({ state, dispatch, disabled, results, issues, taxCodes,
   }
   return <div className="sales-line-area"><div ref={container} className="sales-line-grid" aria-label="Pozycje faktury" onDoubleClickCapture={e => {
     const target = e.target;
-    if (!(target instanceof Element) || !target.closest('.ag-cell') || target.closest('input, button, select, textarea, a, [contenteditable], [role="button"], [role="combobox"], .sales-line-details, .ag-cell[col-id="saleDate"], .ag-cell[col-id="details"]')) return;
+    if (!(target instanceof Element) || !target.closest('.ag-cell') || target.closest('button, a, [role="button"], .sales-line-details, .ag-cell[col-id="details"]')) return;
     const line = state.draft.lines.find(l => l.id === target.closest('.ag-row')?.getAttribute('row-id'));
     if (line) details(line);
   }} onInputCapture={e => {
@@ -121,7 +150,7 @@ export function LineGrid({ state, dispatch, disabled, results, issues, taxCodes,
     if (!(target instanceof HTMLElement)) return;
     const panel = target.closest('.sales-line-details');
     if (panel && e.key === 'Tab') {
-      const controls = [...panel.querySelectorAll<HTMLElement>('input, select')];
+      const controls = [...panel.querySelectorAll<HTMLElement>('input, select, button')];
       if (e.shiftKey && target === controls[0] || !e.shiftKey && target === controls.at(-1)) {
         const index = positions.get(panel.getAttribute('data-line-id')!);
         if (index != null) {

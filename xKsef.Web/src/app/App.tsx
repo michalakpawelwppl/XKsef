@@ -7,6 +7,7 @@ const Prototype = lazy(() => import('../modules/invoices/InvoicePrototypePage').
 const InvoicesPage = lazy(() => import('../modules/invoices/InvoicesPage').then(module => ({ default: module.InvoicesPage })));
 const ContractorsPage = lazy(() => import('../modules/contractors/ContractorsPage').then(module => ({ default: module.ContractorsPage })));
 const SalesForm = lazy(() => import('../features/salesInvoices/SalesInvoiceForm').then(module => ({ default: module.SalesInvoiceForm })));
+const VatSettings = lazy(() => import('../features/referenceData/VatSettingsPage').then(module => ({ default: module.VatSettingsPage })));
 function Pending() { return <main className="status-page" role="status">Wczytywanie…</main>; }
 function SessionLayout() { return <SessionProvider><SessionGate /></SessionProvider>; }
 function SessionGate() {
@@ -35,6 +36,7 @@ export function App() {
         <Route path="invoices/sales" element={<InvoicesPage key="sales" direction="Sales" />} />
         <Route path="invoices/purchase" element={<InvoicesPage key="purchase" direction="Purchase" />} />
         <Route path="contractors" element={<ContractorsPage />} />
+        <Route path="settings/vat" element={<VatSettings />} />
         <Route path="sales-drafts" element={<Navigate to="/app/invoices/sales" replace />} />
         <Route path="sales-drafts/new" element={<SalesFormRoute />} />
         <Route path="sales-drafts/:id" element={<SalesFormRoute />} />

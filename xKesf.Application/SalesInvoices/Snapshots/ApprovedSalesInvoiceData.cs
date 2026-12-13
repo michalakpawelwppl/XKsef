@@ -54,8 +54,14 @@ public sealed record ApprovedInvoiceParty
     public Guid? SourceContractorId { get; init; }
     public string? Eori { get; init; }
 }
+public sealed record ApprovedReferenceValue(long Sequence, string Version, string EntryId, string Value, string Origin);
 public sealed record ApprovedSalesInvoiceLine
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public ApprovedReferenceValue? VatReference { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public ApprovedReferenceValue? ExemptionReference { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public string? TaxSelectionOrigin { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public string? ExemptionMode { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public string? ExemptionReferenceId { get; init; }
     public int? Ordinal { get; init; }
     public DateOnly? SaleDate { get; init; }
     public ApprovedTaxTreatment? TaxTreatment { get; init; }
@@ -127,6 +133,7 @@ public sealed record ApprovedInvoiceSettlement
 public sealed record ApprovedInvoiceSettlementAmounts(SnapshotDecimal? ChargesTotal, SnapshotDecimal? DeductionsTotal, SnapshotDecimal? AmountDue, SnapshotDecimal? Overpayment);
 public sealed record ApprovedSalesInvoiceDraft
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public ApprovedReferenceValue? CurrencyReference { get; init; }
     public int? ModelVersion { get; init; }
     public string? IssuePlace { get; init; }
     public int? SaleDateMode { get; init; }

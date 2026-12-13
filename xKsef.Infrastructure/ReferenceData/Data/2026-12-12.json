@@ -1,0 +1,4808 @@
+{
+  "schemaVersion": 3,
+  "sequence": 2,
+  "version": "central-technical-2026-12-13",
+  "verifiedThrough": "2026-12-13",
+  "sources": [
+    {
+      "id": "iso-current",
+      "url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml",
+      "edition": "SIX List One, publication 2026-09-17",
+      "verifiedOn": "2026-12-13",
+      "sha256": "33139B438657D1CEE116BA737807EA71D19D6DE4B90F799A09C56F0CC6A1B0FF"
+    },
+    {
+      "id": "iso-history",
+      "url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-three.xml",
+      "edition": "SIX List Three, publication 2026-01-01",
+      "verifiedOn": "2026-12-13",
+      "sha256": "98FDE2423CDB916DD59DCF5FE96222EDAD8FA198D865C1C83DBC464B9CC52387"
+    },
+    {
+      "id": "fa3",
+      "url": "https://crd.gov.pl/wzor/2025/06/25/13775/schemat.xsd",
+      "edition": "FA(3) 1-0E",
+      "verifiedOn": "2026-12-13",
+      "sha256": "B646B6B525F51ADF1BB2545F111FC8CA6E7AA6DD2F98948F1667D3695C06D958"
+    },
+    {
+      "id": "curated-exemptions",
+      "url": "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20040540535",
+      "edition": "Curated citation suggestions; user selects the basis",
+      "verifiedOn": "2026-12-13",
+      "sha256": "2AC5E082F9985F0F06CC7A65B0A88AF6129C033BEF1702C32E33EE25EA815592"
+    }
+  ],
+  "vatRates": [
+    {
+      "id": "vat-23",
+      "code": "23",
+      "value": 23,
+      "treatment": 0,
+      "description": "23%",
+      "sourceId": "fa3"
+    },
+    {
+      "id": "vat-22",
+      "code": "22",
+      "value": 22,
+      "treatment": 0,
+      "description": "22%",
+      "sourceId": "fa3"
+    },
+    {
+      "id": "vat-8",
+      "code": "8",
+      "value": 8,
+      "treatment": 0,
+      "description": "8%",
+      "sourceId": "fa3"
+    },
+    {
+      "id": "vat-7",
+      "code": "7",
+      "value": 7,
+      "treatment": 0,
+      "description": "7%",
+      "sourceId": "fa3"
+    },
+    {
+      "id": "vat-5",
+      "code": "5",
+      "value": 5,
+      "treatment": 0,
+      "description": "5%",
+      "sourceId": "fa3"
+    },
+    {
+      "id": "vat-4",
+      "code": "4",
+      "value": 4,
+      "treatment": 0,
+      "description": "4%",
+      "sourceId": "fa3"
+    },
+    {
+      "id": "vat-3",
+      "code": "3",
+      "value": 3,
+      "treatment": 0,
+      "description": "3%",
+      "sourceId": "fa3"
+    },
+    {
+      "id": "vat-0-kr",
+      "code": "0 KR",
+      "value": 0,
+      "treatment": 1,
+      "description": "0 KR",
+      "sourceId": "fa3"
+    },
+    {
+      "id": "vat-0-wdt",
+      "code": "0 WDT",
+      "value": 0,
+      "treatment": 2,
+      "description": "0 WDT",
+      "sourceId": "fa3"
+    },
+    {
+      "id": "vat-0-ex",
+      "code": "0 EX",
+      "value": 0,
+      "treatment": 3,
+      "description": "0 EX",
+      "sourceId": "fa3"
+    },
+    {
+      "id": "vat-zw",
+      "code": "zw",
+      "value": 0,
+      "treatment": 4,
+      "description": "zw",
+      "sourceId": "fa3"
+    },
+    {
+      "id": "vat-np-i",
+      "code": "np I",
+      "value": 0,
+      "treatment": 5,
+      "description": "np I",
+      "sourceId": "fa3"
+    },
+    {
+      "id": "vat-np-ii",
+      "code": "np II",
+      "value": 0,
+      "treatment": 6,
+      "description": "np II",
+      "sourceId": "fa3"
+    },
+    {
+      "id": "vat-oo",
+      "code": "oo",
+      "value": 0,
+      "treatment": 7,
+      "description": "oo",
+      "sourceId": "fa3"
+    }
+  ],
+  "exemptions": [
+    {
+      "id": "pl-113-1",
+      "kind": 0,
+      "text": "Art. 113 ust. 1 ustawy o podatku od towarów i usług",
+      "description": "Zwolnienie podmiotowe",
+      "sourceId": "curated-exemptions"
+    },
+    {
+      "id": "pl-113-9",
+      "kind": 0,
+      "text": "Art. 113 ust. 9 ustawy o podatku od towarów i usług",
+      "description": "Rozpoczęcie działalności",
+      "sourceId": "curated-exemptions"
+    },
+    {
+      "id": "pl-43-1-18",
+      "kind": 0,
+      "text": "Art. 43 ust. 1 pkt 18 ustawy o podatku od towarów i usług",
+      "description": "Opieka medyczna",
+      "sourceId": "curated-exemptions"
+    },
+    {
+      "id": "pl-43-1-19",
+      "kind": 0,
+      "text": "Art. 43 ust. 1 pkt 19 ustawy o podatku od towarów i usług",
+      "description": "Zawody medyczne",
+      "sourceId": "curated-exemptions"
+    },
+    {
+      "id": "pl-43-1-26",
+      "kind": 0,
+      "text": "Art. 43 ust. 1 pkt 26 ustawy o podatku od towarów i usług",
+      "description": "Kształcenie",
+      "sourceId": "curated-exemptions"
+    },
+    {
+      "id": "pl-43-1-37",
+      "kind": 0,
+      "text": "Art. 43 ust. 1 pkt 37 ustawy o podatku od towarów i usług",
+      "description": "Usługi ubezpieczeniowe",
+      "sourceId": "curated-exemptions"
+    },
+    {
+      "id": "pl-43-1-38",
+      "kind": 0,
+      "text": "Art. 43 ust. 1 pkt 38 ustawy o podatku od towarów i usług",
+      "description": "Kredyty i pożyczki",
+      "sourceId": "curated-exemptions"
+    }
+  ],
+  "currencies": [
+    {
+      "code": "ADP",
+      "name": "Andorran Peseta",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2003-07",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "AED",
+      "name": "UAE Dirham",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "AFA",
+      "name": "Afghani",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2003-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "AFN",
+      "name": "Afghani",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "ALK",
+      "name": "Old Lek",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1989-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ALL",
+      "name": "Lek",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "AMD",
+      "name": "Armenian Dram",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "ANG",
+      "name": "Netherlands Antillean Guilder",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2025-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "AOA",
+      "name": "Kwanza",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "AOK",
+      "name": "Kwanza",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1991-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "AON",
+      "name": "New Kwanza",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2000-02",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "AOR",
+      "name": "Kwanza Reajustado",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2000-02",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ARA",
+      "name": "Austral",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1992-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ARP",
+      "name": "Peso Argentino",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1985-07",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ARS",
+      "name": "Argentine Peso",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "ARY",
+      "name": "Peso",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1989 to 1990",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ATS",
+      "name": "Schilling",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2002-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "AUD",
+      "name": "Australian Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "AWG",
+      "name": "Aruban Florin",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "AYM",
+      "name": "Azerbaijan Manat",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2005-10",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "AZM",
+      "name": "Azerbaijanian Manat",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2005-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "AZN",
+      "name": "Azerbaijan Manat",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "BAD",
+      "name": "Dinar",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1998-07",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "BAM",
+      "name": "Convertible Mark",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "BBD",
+      "name": "Barbados Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "BDT",
+      "name": "Taka",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "BEC",
+      "name": "Convertible Franc",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1990-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "BEF",
+      "name": "Belgian Franc",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2002-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "BEL",
+      "name": "Financial Franc",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1990-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "BGJ",
+      "name": "Lev A/52",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1989 to 1990",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "BGK",
+      "name": "Lev A/62",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1989 to 1990",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "BGL",
+      "name": "Lev",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2003-11",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "BGN",
+      "name": "Bulgarian Lev",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2026-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "BHD",
+      "name": "Bahraini Dinar",
+      "symbol": null,
+      "minorUnits": 3,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "BIF",
+      "name": "Burundi Franc",
+      "symbol": null,
+      "minorUnits": 0,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "BMD",
+      "name": "Bermudian Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "BND",
+      "name": "Brunei Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "BOB",
+      "name": "Boliviano",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "BOP",
+      "name": "Peso boliviano",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1987-02",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "BOV",
+      "name": "Mvdol",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "BRB",
+      "name": "Cruzeiro",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1986-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "BRC",
+      "name": "Cruzado",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1989-02",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "BRE",
+      "name": "Cruzeiro",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1993-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "BRL",
+      "name": "Brazilian Real",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "BRN",
+      "name": "New Cruzado",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1990-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "BRR",
+      "name": "Cruzeiro Real",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1994-07",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "BSD",
+      "name": "Bahamian Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "BTN",
+      "name": "Ngultrum",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "BUK",
+      "name": "Kyat",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1990-02",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "BWP",
+      "name": "Pula",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "BYB",
+      "name": "Belarusian Ruble",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2001-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "BYN",
+      "name": "Belarusian Ruble",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "BYR",
+      "name": "Belarusian Ruble",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2017-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "BZD",
+      "name": "Belize Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "CAD",
+      "name": "Canadian Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "CDF",
+      "name": "Congolese Franc",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "CHC",
+      "name": "WIR Franc (for electronic)",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2004-11",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "CHE",
+      "name": "WIR Euro",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "CHF",
+      "name": "Swiss Franc",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "CHW",
+      "name": "WIR Franc",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "CLF",
+      "name": "Unidad de Fomento",
+      "symbol": null,
+      "minorUnits": 4,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "CLP",
+      "name": "Chilean Peso",
+      "symbol": null,
+      "minorUnits": 0,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "CNY",
+      "name": "Yuan Renminbi",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "COP",
+      "name": "Colombian Peso",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "COU",
+      "name": "Unidad de Valor Real",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "CRC",
+      "name": "Costa Rican Colon",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "CSD",
+      "name": "Serbian Dinar",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2006-10",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "CSJ",
+      "name": "Krona A/53",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1989 to 1990",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "CSK",
+      "name": "Koruna",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1993-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "CUC",
+      "name": "Peso Convertible",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2021-06",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "CUP",
+      "name": "Cuban Peso",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "CVE",
+      "name": "Cabo Verde Escudo",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "CYP",
+      "name": "Cyprus Pound",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2008-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "CZK",
+      "name": "Czech Koruna",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "DDM",
+      "name": "Mark der DDR",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1990-07 to 1990-09",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "DEM",
+      "name": "Deutsche Mark",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2002-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "DJF",
+      "name": "Djibouti Franc",
+      "symbol": null,
+      "minorUnits": 0,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "DKK",
+      "name": "Danish Krone",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "DOP",
+      "name": "Dominican Peso",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "DZD",
+      "name": "Algerian Dinar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "ECS",
+      "name": "Sucre",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2000-09",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ECV",
+      "name": "Unidad de Valor Constante (UVC)",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2000-09",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "EEK",
+      "name": "Kroon",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2011-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "EGP",
+      "name": "Egyptian Pound",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "ERN",
+      "name": "Nakfa",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "ESA",
+      "name": "Spanish Peseta",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1978 to 1981",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ESB",
+      "name": "\"A\" Account (convertible Peseta Account)",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1994-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ESP",
+      "name": "Spanish Peseta",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2002-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ETB",
+      "name": "Ethiopian Birr",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "EUR",
+      "name": "Euro",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "FIM",
+      "name": "Markka",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2002-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "FJD",
+      "name": "Fiji Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "FKP",
+      "name": "Falkland Islands Pound",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "FRF",
+      "name": "French Franc",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2002-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "GBP",
+      "name": "Pound Sterling",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "GEK",
+      "name": "Georgian Coupon",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1995-10",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "GEL",
+      "name": "Lari",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "GHC",
+      "name": "Cedi",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2008-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "GHP",
+      "name": "Ghana Cedi",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2007-06",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "GHS",
+      "name": "Ghana Cedi",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "GIP",
+      "name": "Gibraltar Pound",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "GMD",
+      "name": "Dalasi",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "GNE",
+      "name": "Syli",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1989-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "GNF",
+      "name": "Guinean Franc",
+      "symbol": null,
+      "minorUnits": 0,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "GNS",
+      "name": "Syli",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1986-02",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "GQE",
+      "name": "Ekwele",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1986-06",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "GRD",
+      "name": "Drachma",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2002-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "GTQ",
+      "name": "Quetzal",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "GWE",
+      "name": "Guinea Escudo",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1978 to 1981",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "GWP",
+      "name": "Guinea-Bissau Peso",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1997-05",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "GYD",
+      "name": "Guyana Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "HKD",
+      "name": "Hong Kong Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "HNL",
+      "name": "Lempira",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "HRD",
+      "name": "Croatian Dinar",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1995-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "HRK",
+      "name": "Kuna",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2023-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "HTG",
+      "name": "Gourde",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "HUF",
+      "name": "Forint",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "IDR",
+      "name": "Rupiah",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "IEP",
+      "name": "Irish Pound",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2002-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ILP",
+      "name": "Pound",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1978 to 1981",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ILR",
+      "name": "Old Shekel",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1989 to 1990",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ILS",
+      "name": "New Israeli Sheqel",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "INR",
+      "name": "Indian Rupee",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "IQD",
+      "name": "Iraqi Dinar",
+      "symbol": null,
+      "minorUnits": 3,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "IRR",
+      "name": "Iranian Rial",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "ISJ",
+      "name": "Old Krona",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1989 to 1990",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ISK",
+      "name": "Iceland Krona",
+      "symbol": null,
+      "minorUnits": 0,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "ITL",
+      "name": "Italian Lira",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2002-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "JMD",
+      "name": "Jamaican Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "JOD",
+      "name": "Jordanian Dinar",
+      "symbol": null,
+      "minorUnits": 3,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "JPY",
+      "name": "Yen",
+      "symbol": null,
+      "minorUnits": 0,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "KES",
+      "name": "Kenyan Shilling",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "KGS",
+      "name": "Som",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "KHR",
+      "name": "Riel",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "KMF",
+      "name": "Comorian Franc",
+      "symbol": null,
+      "minorUnits": 0,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "KPW",
+      "name": "North Korean Won",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "KRW",
+      "name": "Won",
+      "symbol": null,
+      "minorUnits": 0,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "KWD",
+      "name": "Kuwaiti Dinar",
+      "symbol": null,
+      "minorUnits": 3,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "KYD",
+      "name": "Cayman Islands Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "KZT",
+      "name": "Tenge",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "LAJ",
+      "name": "Pathet Lao Kip",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1979-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "LAK",
+      "name": "Lao Kip",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "LBP",
+      "name": "Lebanese Pound",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "LKR",
+      "name": "Sri Lanka Rupee",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "LRD",
+      "name": "Liberian Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "LSL",
+      "name": "Loti",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "LSM",
+      "name": "Loti",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1985-05",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "LTL",
+      "name": "Lithuanian Litas",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2014-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "LTT",
+      "name": "Talonas",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1993-07",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "LUC",
+      "name": "Luxembourg Convertible Franc",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1990-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "LUF",
+      "name": "Luxembourg Franc",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2002-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "LUL",
+      "name": "Luxembourg Financial Franc",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1990-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "LVL",
+      "name": "Latvian Lats",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2014-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "LVR",
+      "name": "Latvian Ruble",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1994-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "LYD",
+      "name": "Libyan Dinar",
+      "symbol": null,
+      "minorUnits": 3,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "MAD",
+      "name": "Moroccan Dirham",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "MDL",
+      "name": "Moldovan Leu",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "MGA",
+      "name": "Malagasy Ariary",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "MGF",
+      "name": "Malagasy Franc",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2004-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "MKD",
+      "name": "Denar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "MLF",
+      "name": "Mali Franc",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1984-11",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "MMK",
+      "name": "Kyat",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "MNT",
+      "name": "Tugrik",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "MOP",
+      "name": "Pataca",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "MRO",
+      "name": "Ouguiya",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2017-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "MRU",
+      "name": "Ouguiya",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "MTL",
+      "name": "Maltese Lira",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2008-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "MTP",
+      "name": "Maltese Pound",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1983-06",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "MUR",
+      "name": "Mauritius Rupee",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "MVQ",
+      "name": "Maldive Rupee",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1989-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "MVR",
+      "name": "Rufiyaa",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "MWK",
+      "name": "Malawi Kwacha",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "MXN",
+      "name": "Mexican Peso",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "MXP",
+      "name": "Mexican Peso",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1993-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "MXV",
+      "name": "Mexican Unidad de Inversion (UDI)",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "MYR",
+      "name": "Malaysian Ringgit",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "MZE",
+      "name": "Mozambique Escudo",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1978 to 1981",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "MZM",
+      "name": "Mozambique Metical",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2006-06",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "MZN",
+      "name": "Mozambique Metical",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "NAD",
+      "name": "Namibia Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "NGN",
+      "name": "Naira",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "NIC",
+      "name": "Cordoba",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1990-10",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "NIO",
+      "name": "Cordoba Oro",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "NLG",
+      "name": "Netherlands Guilder",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2002-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "NOK",
+      "name": "Norwegian Krone",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "NPR",
+      "name": "Nepalese Rupee",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "NZD",
+      "name": "New Zealand Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "OMR",
+      "name": "Rial Omani",
+      "symbol": null,
+      "minorUnits": 3,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "PAB",
+      "name": "Balboa",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "PEH",
+      "name": "Sol",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1989 to 1990",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "PEI",
+      "name": "Inti",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1991-07",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "PEN",
+      "name": "Sol",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "PES",
+      "name": "Sol",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1986-02",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "PGK",
+      "name": "Kina",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "PHP",
+      "name": "Philippine Peso",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "PKR",
+      "name": "Pakistan Rupee",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "PLN",
+      "name": "Zloty",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "PLZ",
+      "name": "Zloty",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1997-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "PTE",
+      "name": "Portuguese Escudo",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2002-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "PYG",
+      "name": "Guarani",
+      "symbol": null,
+      "minorUnits": 0,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "QAR",
+      "name": "Qatari Rial",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "RHD",
+      "name": "Rhodesian Dollar",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1978 to 1981",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ROK",
+      "name": "Leu A/52",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1989 to 1990",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ROL",
+      "name": "Old Leu",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2005-06",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "RON",
+      "name": "Romanian Leu",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "RSD",
+      "name": "Serbian Dinar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "RUB",
+      "name": "Russian Ruble",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "RUR",
+      "name": "Russian Ruble",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2004-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "RWF",
+      "name": "Rwanda Franc",
+      "symbol": null,
+      "minorUnits": 0,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "SAR",
+      "name": "Saudi Riyal",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "SBD",
+      "name": "Solomon Islands Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "SCR",
+      "name": "Seychelles Rupee",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "SDD",
+      "name": "Sudanese Dinar",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2007-07",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "SDG",
+      "name": "Sudanese Pound",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "SDP",
+      "name": "Sudanese Pound",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1998-06",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "SEK",
+      "name": "Swedish Krona",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "SGD",
+      "name": "Singapore Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "SHP",
+      "name": "Saint Helena Pound",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "SIT",
+      "name": "Tolar",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2007-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "SKK",
+      "name": "Slovak Koruna",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2009-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "SLE",
+      "name": "Leone",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "SLL",
+      "name": "Leone",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2023-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "SOS",
+      "name": "Somali Shilling",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "SRD",
+      "name": "Surinam Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "SRG",
+      "name": "Surinam Guilder",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2003-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "SSP",
+      "name": "South Sudanese Pound",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "STD",
+      "name": "Dobra",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2017-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "STN",
+      "name": "Dobra",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "SUR",
+      "name": "Rouble",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1990-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "SVC",
+      "name": "El Salvador Colon",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "SYP",
+      "name": "Syrian Pound",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "SZL",
+      "name": "Lilangeni",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "THB",
+      "name": "Baht",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "TJR",
+      "name": "Tajik Ruble",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2001-04",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "TJS",
+      "name": "Somoni",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "TMM",
+      "name": "Turkmenistan Manat",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2009-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "TMT",
+      "name": "Turkmenistan New Manat",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "TND",
+      "name": "Tunisian Dinar",
+      "symbol": null,
+      "minorUnits": 3,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "TOP",
+      "name": "Pa’anga",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "TPE",
+      "name": "Timor Escudo",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2002-11",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "TRL",
+      "name": "Old Turkish Lira",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2005-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "TRY",
+      "name": "Turkish Lira",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "TTD",
+      "name": "Trinidad and Tobago Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "TWD",
+      "name": "New Taiwan Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "TZS",
+      "name": "Tanzanian Shilling",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "UAH",
+      "name": "Hryvnia",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "UAK",
+      "name": "Karbovanet",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1996-09",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "UGS",
+      "name": "Uganda Shilling",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1987-05",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "UGW",
+      "name": "Old Shilling",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1989 to 1990",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "UGX",
+      "name": "Uganda Shilling",
+      "symbol": null,
+      "minorUnits": 0,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "USD",
+      "name": "US Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "USN",
+      "name": "US Dollar (Next day)",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "USS",
+      "name": "US Dollar (Same day)",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2014-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "UYI",
+      "name": "Uruguay Peso en Unidades Indexadas (UI)",
+      "symbol": null,
+      "minorUnits": 0,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "UYN",
+      "name": "Old Uruguay Peso",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1989-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "UYP",
+      "name": "Uruguayan Peso",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1993-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "UYU",
+      "name": "Peso Uruguayo",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "UYW",
+      "name": "Unidad Previsional",
+      "symbol": null,
+      "minorUnits": 4,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "UZS",
+      "name": "Uzbekistan Sum",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "VEB",
+      "name": "Bolivar",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2008-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "VED",
+      "name": "Bolívar Soberano",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "VEF",
+      "name": "Bolívar",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2018-08",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "VES",
+      "name": "Bolívar Soberano",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "VNC",
+      "name": "Old Dong",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1989-1990",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "VND",
+      "name": "Dong",
+      "symbol": null,
+      "minorUnits": 0,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "VUV",
+      "name": "Vatu",
+      "symbol": null,
+      "minorUnits": 0,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "WST",
+      "name": "Tala",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XAD",
+      "name": "Arab Accounting Dinar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XAF",
+      "name": "CFA Franc BEAC",
+      "symbol": null,
+      "minorUnits": 0,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XAG",
+      "name": "Silver",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XAU",
+      "name": "Gold",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XBA",
+      "name": "Bond Markets Unit European Composite Unit (EURCO)",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XBB",
+      "name": "Bond Markets Unit European Monetary Unit (E.M.U.-6)",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XBC",
+      "name": "Bond Markets Unit European Unit of Account 9 (E.U.A.-9)",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XBD",
+      "name": "Bond Markets Unit European Unit of Account 17 (E.U.A.-17)",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XCD",
+      "name": "East Caribbean Dollar",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XCG",
+      "name": "Caribbean Guilder",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XDR",
+      "name": "SDR (Special Drawing Right)",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XEU",
+      "name": "European Currency Unit (E.C.U)",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1999-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "XFO",
+      "name": "Gold-Franc",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2006-10",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "XFU",
+      "name": "UIC-Franc",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2013-11",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "XOF",
+      "name": "CFA Franc BCEAO",
+      "symbol": null,
+      "minorUnits": 0,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XPD",
+      "name": "Palladium",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XPF",
+      "name": "CFP Franc",
+      "symbol": null,
+      "minorUnits": 0,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XPT",
+      "name": "Platinum",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XRE",
+      "name": "RINET Funds Code",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1999-11",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "XSU",
+      "name": "Sucre",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XTS",
+      "name": "Codes specifically reserved for testing purposes",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XUA",
+      "name": "ADB Unit of Account",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "XXX",
+      "name": "The codes assigned for transactions where no currency is involved",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "YDD",
+      "name": "Yemeni Dinar",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1991-09",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "YER",
+      "name": "Yemeni Rial",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "YUD",
+      "name": "New Yugoslavian Dinar",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1990-01",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "YUM",
+      "name": "New Dinar",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2003-07",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "YUN",
+      "name": "Yugoslavian Dinar",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1995-11",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ZAL",
+      "name": "Financial Rand",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1995-03",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ZAR",
+      "name": "Rand",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "ZMK",
+      "name": "Zambian Kwacha",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2012-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ZMW",
+      "name": "Zambian Kwacha",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "ZRN",
+      "name": "New Zaire",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1999-06",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ZRZ",
+      "name": "Zaire",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1994-02",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ZWC",
+      "name": "Rhodesian Dollar",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "1989-12",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ZWD",
+      "name": "Zimbabwe Dollar",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2008-08",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ZWG",
+      "name": "Zimbabwe Gold",
+      "symbol": null,
+      "minorUnits": 2,
+      "isActive": true,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": null,
+      "sourceId": "iso-current"
+    },
+    {
+      "code": "ZWL",
+      "name": "Zimbabwe Dollar",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2024-09",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ZWN",
+      "name": "Zimbabwe Dollar (new)",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2006-09",
+      "sourceId": "iso-history"
+    },
+    {
+      "code": "ZWR",
+      "name": "Zimbabwe Dollar",
+      "symbol": null,
+      "minorUnits": null,
+      "isActive": false,
+      "period": {
+        "from": null,
+        "until": null,
+        "fromKind": 0,
+        "untilKind": 0
+      },
+      "withdrawalPeriod": "2009-06",
+      "sourceId": "iso-history"
+    }
+  ]
+}

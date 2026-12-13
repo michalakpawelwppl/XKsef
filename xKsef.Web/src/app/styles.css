@@ -67,6 +67,9 @@ h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -.7px; 
 .sidebar .nav-submenu { display: flex; flex-direction: column; gap: 4px; padding-left: 14px; }
 .sidebar .nav-submenu a { padding: 10px 14px; font-size: 13px; }
 .sidebar .nav-submenu a:hover { background: #f3f6fa; }
+.sidebar nav .settings-toggle { display: flex; align-items: center; gap: 10px; width: 100%; }
+.sidebar nav .settings-toggle:hover { background: #f3f6fa; }
+.settings-toggle svg { width: 20px; height: 20px; flex: none; }
 .sidebar small { display: block; font-size: 10px; margin-top: 4px; color: #8c98a7; }
 .workspace { min-width: 0; }
 .tenant-bar { padding: 16px 36px; display: flex; align-items: end; flex-wrap: wrap; gap: 16px; background: #fff; border-bottom: 1px solid #dce4ed; }
@@ -489,7 +492,16 @@ box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
 .sales-icon-button:focus-visible { outline: 2px solid #245ca0; outline-offset: 2px; }
 /* Full-width presentation rows stay inside the grid viewport, including pinned columns. */
 .sales-line-details { width: 100%; padding: 8px 14px; border-left: 3px solid #8eafd1; background: #f0f5fb; white-space: normal; }
-.sales-form .sales-line-detail-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 8px 18px; border: 0; border-radius: 0; padding: 0; margin: 0; background: transparent; }
+.sales-form .sales-line-detail-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; border: 0; border-radius: 0; padding: 0; margin: 0; background: transparent; }
 .sales-line-detail-fields label { min-width: 0; margin: 0; }
 .sales-line-detail-fields input, .sales-line-detail-fields select { width: 100%; min-width: 0; }
 .sales-line-detail-fields small { white-space: normal; overflow-wrap: anywhere; color: #a42c28; }
+.vat-settings-page { padding: 24px; }
+.vat-settings-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 20px; }
+.vat-settings-columns section { background: white; border: 1px solid #dce4ed; padding: 16px; border-radius: 6px; min-width: 0; }
+.vat-settings-columns fieldset { border: 0; padding: 0; min-width: 0; }
+.vat-settings-columns label { display: grid; gap: 6px; margin: 12px 0; }
+.vat-settings-columns select { max-width: 100%; padding: 8px; }
+.vat-settings-table { width: 100%; border-collapse: collapse; }
+.vat-settings-table th, .vat-settings-table td { text-align: left; padding: 5px; border-bottom: 1px solid #dce4ed; }
+.vat-settings-page button { padding: 5px 9px; margin: 3px; }

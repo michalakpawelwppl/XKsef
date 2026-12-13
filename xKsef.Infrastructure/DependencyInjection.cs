@@ -80,6 +80,9 @@ public static class DependencyInjection
     {
         var connectionString = configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Brak konfiguracji połączenia z bazą danych.");
         services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+        services.AddScoped<xKsef.Application.ReferenceData.IReferenceCatalogReader, xKsef.Infrastructure.ReferenceData.SqlReferenceCatalog>();
+        services.AddScoped<xKsef.Application.ReferenceData.ReferenceCatalogReadService>();
+        services.AddScoped<xKsef.Application.ReferenceData.IVatSettingsService, xKsef.Infrastructure.ReferenceData.VatSettingsService>();
         services.AddScoped<IGusQuotaStore, SqlGusQuotaStore>();
         services.AddScoped<IGusRateLimiter, GusRateLimiter>();
         services.TryAddSingleton<TimeProvider>(TimeProvider.System);

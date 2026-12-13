@@ -8,21 +8,34 @@ namespace xKsef.Application.SalesInvoices.Operations;
 public static class SalesInvoiceOperationHash
 {
     public const string Version = "sales-invoice/v2";
+    public static string VersionFor(SalesInvoiceOperationCommand command) => HasReferences(command) ? "sales-invoice/v3" : Version;
+    private static xKsef.Domain.SalesInvoices.SalesInvoiceDraft? Draft(SalesInvoiceOperationCommand c) => c.Parameters is SalesInvoiceSaveApproveInput input ? input.Data : c.Parameters as xKsef.Domain.SalesInvoices.SalesInvoiceDraft;
+    private static bool HasReferences(SalesInvoiceOperationCommand c) => Draft(c) is { } d && (d.CurrencyReference is not null || d.Lines?.Any(l => l is not null && (l.VatReference is not null || l.ExemptionReference is not null || l.ExemptionMode is not null || l.ExemptionReferenceId is not null || l.TaxSelectionOrigin is not null)) == true);
     public static void Validate(SalesInvoiceOperationCommand command)
     {
         if (command.TenantId == Guid.Empty || command.OperationId == Guid.Empty || command.InvoiceId == Guid.Empty || !Enum.IsDefined(command.Kind)
             || string.IsNullOrWhiteSpace(command.InitiatorId) || command.ExpectedVersion is { Length: not 8 }) throw new ArgumentException("Invalid operation or version.");
     }
-    public static byte[] Compute(SalesInvoiceOperationCommand command, string version = Version)
+    public static byte[] Compute(SalesInvoiceOperationCommand command, string? version = null)
     {
         Validate(command);
+        version ??= VersionFor(command);
+        if (version is "sales-invoice/v1" or "sales-invoice/v2" && HasReferences(command)) throw new SalesInvoiceOperationConflictException("UnsupportedHashVersion");
         // Dispatch by the persisted version on replay. Do not fall back to the current version.
         return version switch
         {
             "sales-invoice/v1" => ComputeV1(command),
             "sales-invoice/v2" => ComputeV2(command),
+            "sales-invoice/v3" => ComputeV3(command),
             _ => throw new SalesInvoiceOperationConflictException("UnsupportedHashVersion")
         };
+    }
+    private static byte[] ComputeV3(SalesInvoiceOperationCommand command)
+    {
+        var d = Draft(command);
+        var fields = JsonSerializer.SerializeToElement(new { Version = "sales-invoice/v3", Previous = Convert.ToHexString(ComputeV2(command)), d?.CurrencyReference,
+            Lines = d?.Lines?.Select(l => l is null ? null : new { l.Id, l.VatReference, l.ExemptionReference, l.ExemptionMode, l.ExemptionReferenceId, l.TaxSelectionOrigin }).ToArray() });
+        return ComputeCanonical(fields);
     }
     private static byte[] ComputeV2(SalesInvoiceOperationCommand command)
     {

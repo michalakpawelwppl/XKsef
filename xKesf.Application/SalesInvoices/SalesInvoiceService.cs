@@ -7,7 +7,7 @@ using xKsef.Application.InvoiceNumbering;
 
 namespace xKsef.Application.SalesInvoices;
 
-public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITenantService tenants, IContractorService contractors, SalesInvoiceCalculator calculator, TimeProvider clock, SalesInvoiceIssuanceValidator issuanceValidator, ITenantPermissionService permissions, IInvoiceNumberSeriesRepository numberSeries, ISalesInvoiceApprovalSnapshotWriter snapshots) : ISalesInvoiceService
+public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITenantService tenants, IContractorService contractors, SalesInvoiceCalculator calculator, TimeProvider clock, SalesInvoiceIssuanceValidator issuanceValidator, ITenantPermissionService permissions, IInvoiceNumberSeriesRepository numberSeries, ISalesInvoiceApprovalSnapshotWriter snapshots, xKsef.Application.ReferenceData.IVatSettingsService references) : ISalesInvoiceService
 {
     public async Task<InvoiceCalculationResult> PreviewAsync(Guid tenantId, string userId, SalesInvoiceDraft draft, CancellationToken cancellationToken)
     {
@@ -22,12 +22,13 @@ public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITen
     {
         await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesRead, ct);
         var rights = await permissions.GetPermissionsAsync(userId, tenantId, ct);
+        var settings = await references.ReadAsync(tenantId, userId, ct);
         var seller = await tenants.GetTaxEntityAsync(tenantId, ct) ?? throw new KeyNotFoundException();
         var available = (await numberSeries.ListAsync(tenantId, ct)).Where(x => x.IsActive).Select(x => new xKsef.Contracts.SalesInvoices.SalesInvoiceFormSeriesDto(x.Id, x.Configuration.Name, x.Defaults.Any(d => d.InvoiceKind == SalesInvoiceKind.Vat))).ToArray();
         await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesRead, ct);
         return new(SalesInvoiceContractMapper.ToDataDto(new() { Seller = new() { Name = seller.Name, Identifier = seller.Nip } }).Seller!, available,
-            SalesInvoiceCurrencies.Supported.Order(StringComparer.Ordinal).ToArray(), SalesInvoiceCalculator.TaxRates.Keys.ToArray(),
-            [new("create", rights.GetValueOrDefault(TenantPermissions.SalesInvoicesEditDraft), [])]);
+            settings.Catalog.Currencies.Where(c => c.IsActive && c.MinorUnits == 2 && c.Fa3Allowed && c.SalesV4Supported).OrderBy(c => c.Code == "PLN" ? 0 : 1).ThenBy(c => c.Code, StringComparer.Ordinal).Select(c => c.Code).ToArray(), settings.EffectiveCodes,
+            [new("create", rights.GetValueOrDefault(TenantPermissions.SalesInvoicesEditDraft), [])], settings.DefaultCode, settings.DefaultOrigin, settings.Catalog, settings.DefaultExemption);
     }
     public async Task<PriceConversionResult> ConvertPriceAsync(Guid tenantId, string userId, SalesInvoiceDraft draft, Guid lineId, PriceBasis target, CancellationToken cancellationToken = default)
     {
@@ -57,9 +58,10 @@ public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITen
     {
         await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, cancellationToken);
         var prepared = await PrepareAsync(tenantId, draft, null, cancellationToken);
+        prepared = await references.ResolveAsync(tenantId, userId, prepared, null, cancellationToken);
         var required = await tenants.GetDefaultIsKsefRequiredAsync(tenantId, cancellationToken);
         var invoice = SalesInvoice.Create(tenantId, prepared, userId, clock.GetUtcNow(), calculator, required, invoiceId);
-        await repository.AddAsync(invoice, cancellationToken, ct => AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, ct));
+        await repository.AddAsync(invoice, cancellationToken, async ct => { await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, ct); await references.VerifyWriteAsync(tenantId, userId, prepared, null, ct); });
         return invoice;
     }
 
@@ -104,9 +106,11 @@ public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITen
     {
         await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, cancellationToken);
         var invoice = await LoadAsync(tenantId, id, expectedVersion, cancellationToken);
+        var oldDraft = invoice.ToDraft();
         var prepared = await PrepareAsync(tenantId, draft, invoice, cancellationToken);
+        prepared = await references.ResolveAsync(tenantId, userId, prepared, oldDraft, cancellationToken);
         invoice.UpdateDraft(prepared, userId, clock.GetUtcNow(), calculator);
-        await repository.SaveAsync(invoice, expectedVersion, cancellationToken, ct => AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, ct));
+        await repository.SaveAsync(invoice, expectedVersion, cancellationToken, async ct => { await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, ct); await references.VerifyWriteAsync(tenantId, userId, prepared, oldDraft, ct); });
         return invoice;
     }
 

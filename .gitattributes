@@ -3,6 +3,12 @@
 ###############################################################################
 * text=auto
 
+# Frozen official 5A sources: preserve original bytes for SHA-256 verification.
+/docs/analysis/reference-data-sources/* -text whitespace=cr-at-eol
+/docs/analysis/fa3-sources/schemat.xsd -text
+# The official ISO history XML contains original trailing tabs; do not rewrite it.
+/docs/analysis/reference-data-sources/iso-list-three.xml -whitespace
+
 ###############################################################################
 # Set default behavior for command prompt diff.
 #
