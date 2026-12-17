@@ -48,6 +48,7 @@ const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
 </button>
 {kartotekiExpanded && !sidebarCollapsed && (
   <div id="kartoteki-submenu" className="nav-submenu">
+    <NavLink to="/app/products" onClick={() => { setKartotekiExpanded(false); setSidebarCollapsed(true); }}>Produkty i usługi</NavLink>
     <NavLink to="/app/contractors" onClick={() => { setKartotekiExpanded(false); setSidebarCollapsed(true); }}>Kontrahenci</NavLink>
   </div>
 )}

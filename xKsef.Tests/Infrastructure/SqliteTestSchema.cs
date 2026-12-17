@@ -15,6 +15,7 @@ internal static class SqliteTestSchema
             || new SqliteConnectionStringBuilder(connection.ConnectionString).DataSource != ":memory:" || connection.State != ConnectionState.Open)
             throw new InvalidOperationException("The SQLite fixture requires its own open in-memory connection.");
 
+        connection.CreateCollation("Latin1_General_100_CI_AS_SC", (left, right) => string.Compare(left, right, StringComparison.OrdinalIgnoreCase));
         connection.CreateCollation("Latin1_General_100_BIN2", (left, right) => string.Compare(left, right, StringComparison.Ordinal));
         connection.CreateFunction<byte[]?, int?>("DATALENGTH", value => value?.Length, isDeterministic: true);
         connection.CreateFunction<string?, int?>("LEN", value => value?.TrimEnd(' ').Length, isDeterministic: true);

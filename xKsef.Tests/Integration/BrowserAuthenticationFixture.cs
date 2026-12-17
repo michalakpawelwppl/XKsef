@@ -51,11 +51,12 @@ public sealed partial class BrowserAuthenticationTests
         public SecurityGusClient Gus { get; } = new();
         public IHost Host { get; private set; } = null!; public HttpClient Client { get; private set; } = null!;
         private IConfiguration Configuration { get; set; } = null!; private readonly List<Guid> _tenants = []; private readonly List<Guid> _taxEntities = [];
+        private IInterceptor[] AdditionalInterceptors { get; init; } = [];
         public IServiceScope Scope() => Host.Services.CreateScope();
         public Browser Browser() => new(this);
-        public static async Task<Fixture> CreateAsync()
+        public static async Task<Fixture> CreateAsync(params IInterceptor[] interceptors)
         {
-            var f = new Fixture();
+            var f = new Fixture { AdditionalInterceptors = interceptors };
             f.Configuration = new ConfigurationBuilder().SetBasePath(AppContext.BaseDirectory).AddJsonFile("appsettings.Test.json").UseIsolatedSqlServer()
                 .AddInMemoryCollection(new Dictionary<string, string?>
                 {
@@ -83,7 +84,7 @@ public sealed partial class BrowserAuthenticationTests
                 .ConfigureServices((context, services) =>
                 {
                     services.AddSingleton(Configuration); services.AddDatabaseInfrastructure(Configuration);
-                    services.AddDbContext<AppDbContext>(options => options.AddInterceptors(Failure, InvoiceSql, SalesSql));
+                    services.AddDbContext<AppDbContext>(options => options.AddInterceptors(new IInterceptor[] { Failure, InvoiceSql, SalesSql }.Concat(AdditionalInterceptors)));
                     // Query uses the real SQL query service; all legacy/KSeF invoice operations fail immediately.
                     services.AddScoped<IInvoiceService, UnexpectedInvoiceService>();
                     services.AddSingleton<IInvoicePdfGenerator>(Pdf);

@@ -2,6 +2,9 @@ namespace xKsef.Application.Tenants;
 
 public static class TenantPermissions
 {
+    public const string ProductsRead = "Products.Read";
+    public const string ProductsWrite = "Products.Write";
+    public const string ProductsChangeActiveStatus = "Products.ChangeActiveStatus";
     public const string SalesInvoicesRead = "SalesInvoices.Read";
     public const string SalesInvoicesEditDraft = "SalesInvoices.EditDraft";
     public const string SalesInvoicesDeleteDraft = "SalesInvoices.DeleteDraft";
@@ -11,7 +14,7 @@ public static class TenantPermissions
     public const string SalesInvoicesMarginSettlement = "SalesInvoices.MarginSettlement";
     public const string SalesInvoicesDiagnostics = "SalesInvoices.Diagnostics";
     public const string PermissionsManage = "Tenant.PermissionsManage";
-    public static readonly IReadOnlyList<string> Business = Array.AsReadOnly(new[] { SalesInvoicesRead, SalesInvoicesEditDraft, SalesInvoicesDeleteDraft, SalesInvoicesApprove, SalesInvoicesUnapprove,
+    public static readonly IReadOnlyList<string> Business = Array.AsReadOnly(new[] { ProductsRead, ProductsWrite, ProductsChangeActiveStatus, SalesInvoicesRead, SalesInvoicesEditDraft, SalesInvoicesDeleteDraft, SalesInvoicesApprove, SalesInvoicesUnapprove,
         SalesInvoicesIssue, SalesInvoicesEditOutsideKsef, SalesInvoicesCancel, SalesInvoicesMarginSettlement, SalesInvoicesDiagnostics, InvoiceNumberSeriesManage });
     public const string SalesInvoicesIssue = "SalesInvoices.Issue";
     public const string InvoiceNumberSeriesManage = "InvoiceNumberSeries.Manage";

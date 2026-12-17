@@ -8,30 +8,48 @@ namespace xKsef.Infrastructure.Persistence;
 internal sealed class AuthorizationWriteInterceptor : DbCommandInterceptor
 {
     public static readonly AuthorizationWriteInterceptor Instance = new();
-    private static readonly Regex Mutation = new(@"\b(?<verb>INSERT|UPDATE|DELETE|MERGE|TRUNCATE)\s+(?:(?:INTO|FROM|TABLE)\s+)?(?<target>(?:\[?\w+\]?\.)?\[?\w+\]?)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-    private static readonly Regex From = new(@"\bFROM\s+(?<target>(?:\[?\w+\]?\.)?\[?\w+\]?)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex Mutation = new(@"\b(?<verb>INSERT|UPDATE|DELETE|MERGE|TRUNCATE)\s+(?:(?:INTO|FROM|TABLE)\s+)?(?<target>(?:\[?\w+\]?\s*\.\s*){0,2}\[?\w+\]?)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex Source = new(@"\b(?:FROM|JOIN)\s+(?<table>(?:\[?\w+\]?\s*\.\s*){0,2}\[?\w+\]?)(?:\s+(?:AS\s+)?(?<alias>(?!(?:AS|FROM|JOIN|INNER|LEFT|RIGHT|FULL|CROSS|ON|WHERE|WITH|SET|OUTPUT|ORDER|GROUP|OPTION|UNION)\b)\[?\w+\]?))?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex SqlText = new(@"--[^\r\n]*|/\*[\s\S]*?\*/|N?'(?:''|[^'])*'", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static void Guard(DbCommand command, CommandEventData data)
     {
         if (data.Context is not AppDbContext db || data.CommandSource == CommandSource.Migrations) return;
-        foreach (Match mutation in Mutation.Matches(command.CommandText))
+        // Resolve FROM/JOIN aliases in the DML's own query scope. Scalar subqueries have their own bindings.
+        // Supported shapes are static table targets and UPDATE/DELETE aliases, not CTE/derived targets or dynamic SQL.
+        var sql = SqlText.Replace(command.CommandText, match => new string(' ', match.Length));
+        var depths = new int[sql.Length];
+        var depth = 0;
+        for (var i = 0; i < sql.Length; i++)
         {
-            string Table(string name) => name.Replace("[", "").Replace("]", "").Split('.').Last();
+            if (sql[i] == ')') depth--;
+            depths[i] = depth;
+            if (sql[i] == '(') depth++;
+        }
+        foreach (Match mutation in Mutation.Matches(sql))
+        {
+            string Table(string name) => name.Replace("[", "").Replace("]", "").Split('.').Last().Trim();
             var table = Table(mutation.Groups["target"].Value);
-            // ExecuteUpdate/Delete uses an alias as its target. Resolve the first FROM, not subqueries in predicates.
-            var from = From.Match(command.CommandText, mutation.Index);
-            if (from.Success && (mutation.Groups["verb"].Value.Equals("UPDATE", StringComparison.OrdinalIgnoreCase) || mutation.Groups["verb"].Value.Equals("DELETE", StringComparison.OrdinalIgnoreCase)))
+            // An unqualified target can be an alias even when it happens to be named Products/Tenants/etc.
+            // A schema-qualified target is a table name and cannot be rebound as an alias.
+            if (!mutation.Groups["target"].Value.Contains('.') && (mutation.Groups["verb"].Value.Equals("UPDATE", StringComparison.OrdinalIgnoreCase) || mutation.Groups["verb"].Value.Equals("DELETE", StringComparison.OrdinalIgnoreCase)))
             {
-                var source = Table(from.Groups["target"].Value);
-                if (source.Equals(table, StringComparison.OrdinalIgnoreCase) && table.Length <= 2)
+                var end = sql.IndexOf(';', mutation.Index);
+                var statement = sql[mutation.Index..(end < 0 ? sql.Length : end)].ToCharArray();
+                for (var i = 0; i < statement.Length; i++)
+                    if (depths[mutation.Index + i] != depths[mutation.Index]) statement[i] = ' ';
+                foreach (Match source in Source.Matches(new string(statement)))
                 {
-                    var actual = From.Match(command.CommandText, from.Index + from.Length);
-                    if (actual.Success) source = Table(actual.Groups["target"].Value);
+                    if (source.Groups["alias"].Success && Table(source.Groups["alias"].Value).Equals(table, StringComparison.OrdinalIgnoreCase))
+                    {
+                        table = Table(source.Groups["table"].Value);
+                        break;
+                    }
                 }
-                if (table.Length <= 2) table = source;
             }
             if (table.Equals("AspNetUsers", StringComparison.OrdinalIgnoreCase) && mutation.Groups["verb"].Value is var verb && (verb.Equals("DELETE", StringComparison.OrdinalIgnoreCase) || verb.Equals("TRUNCATE", StringComparison.OrdinalIgnoreCase)))
                 throw new NotSupportedException("User deletion with possible cross-tenant cascades requires the maintenance protocol.");
+            if (new[] { "Products", "ProductPrices" }.Contains(table, StringComparer.OrdinalIgnoreCase) && !(db.WritingProtectedAuthorization && data.CommandSource == CommandSource.SaveChanges)) throw new InvalidOperationException("Product DML must use tracked protected aggregate writes.");
             if (new[] { "UserTenants", "TenantPermissionOverrides", "Tenants" }.Contains(table, StringComparer.OrdinalIgnoreCase) && !(db.WritingProtectedAuthorization && data.CommandSource == CommandSource.SaveChanges))
                 throw new InvalidOperationException("Authorization DML must use tracked SaveChanges in a protected authorization transaction. ExecuteUpdate/Delete and raw authorization DML are not supported.");
         }

@@ -46,6 +46,7 @@ public sealed partial class AppDbContext : IdentityDbContext<ApplicationUser>
 
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
+        await ProductWriteGuard.ValidateAsync(this, cancellationToken);
         GuardBusinessHistory();
         GuardSalesInvoiceOperations();
         ChangeTracker.DetectChanges();

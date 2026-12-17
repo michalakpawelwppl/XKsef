@@ -38,7 +38,7 @@ public sealed class TenantPermissionPolicyTests
     {
         var overrides = TenantPermissions.Business.ToDictionary(x => x, _ => TenantPermissionOverrideValue.Allow);
         overrides[TenantPermissions.SalesInvoicesRead] = TenantPermissionOverrideValue.Deny;
-        foreach (var permission in TenantPermissions.Business.Where(x => x != TenantPermissions.InvoiceNumberSeriesManage))
+        foreach (var permission in TenantPermissions.Business.Where(x => x != TenantPermissions.InvoiceNumberSeriesManage && !x.StartsWith("Products.", StringComparison.Ordinal)))
             Assert.False(TenantPermissionPolicy.Allows([role], overrides, permission));
         Assert.True(TenantPermissionPolicy.Allows([role], overrides, TenantPermissions.InvoiceNumberSeriesManage));
     }

@@ -1,5 +1,5 @@
 export class ApiError extends Error {
-  constructor(readonly status: number, message: string, readonly validation: readonly string[] = [], readonly retryAfterSeconds: number | null = null, readonly details: { permission?: string; code?: string; issues?: readonly { path: string; code: string; message: string }[]; operationId?: string; traceId?: string; operation?: { inProgress: boolean; status?: string; code?: string } } = {}) {
+  constructor(readonly status: number, message: string, readonly validation: readonly string[] = [], readonly retryAfterSeconds: number | null = null, readonly details: { permission?: string; code?: string; issues?: readonly { path: string; code: string; message: string }[]; operationId?: string; traceId?: string; operation?: { inProgress: boolean; status?: string; code?: string } } = {}, readonly mutationOutcomeUnknown = false) {
     super(message); this.name = 'ApiError';
   }
 }

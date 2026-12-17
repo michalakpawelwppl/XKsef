@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -128,14 +128,14 @@ public sealed class StoredInvoiceModelAndMigrationTests
             "20261119181911_AddContractorsCatalog", "20261121100931_ExpandContractorsCatalog", "20261121120514_AddGusCallPermits",
             "20261127075952_AddSalesInvoiceDrafts", "20261127195022_AddSalesInvoiceApprovals", "20261127200653_AddInvoiceNumberSeries",
             "20261127203409_AddInvoiceNumberReservations", "20261128084146_AddBasicSalesInvoiceFa3Data", "20261128091012_AddFourVatCalculationMethods",
-            "20261128094943_EnableSalesInvoiceApprovalSnapshotV2", "20261128151346_SimplifySalesInvoiceApprovalSnapshots", "20261128162009_AddSalesInvoiceSettlement", "20261129194143_AlignSalesInvoiceState", "20261129194904_AddSalesInvoiceBusinessHistory", "20261130064905_AddSalesInvoiceOperations", "20261201063612_AddSalesInvoicePermissionsAndCommands", "20261203202341_AddSalesInvoiceDraftCalculationState", "20261212100132_AddCentralReferenceCatalog", "20261213090000_SealPublishedReferenceCatalogs", "20261213100000_AddVatPreferencesAndReferenceSnapshots"
+            "20261128094943_EnableSalesInvoiceApprovalSnapshotV2", "20261128151346_SimplifySalesInvoiceApprovalSnapshots", "20261128162009_AddSalesInvoiceSettlement", "20261129194143_AlignSalesInvoiceState", "20261129194904_AddSalesInvoiceBusinessHistory", "20261130064905_AddSalesInvoiceOperations", "20261201063612_AddSalesInvoicePermissionsAndCommands", "20261203202341_AddSalesInvoiceDraftCalculationState", "20261212100132_AddCentralReferenceCatalog", "20261213090000_SealPublishedReferenceCatalogs", "20261213100000_AddVatPreferencesAndReferenceSnapshots", "20261215190830_AddTenantProductCatalog"
         }, migrations);
         var current = context.GetService<IDesignTimeModel>().Model;
         var operations = context.GetService<IMigrationsModelDiffer>().GetDifferences(null, current.GetRelationalModel());
         Assert.Equal(new[]
         {
             "Addresses", "AddressesData", "AspNetRoleClaims", "AspNetRoles", "AspNetUserClaims", "AspNetUserLogins", "AspNetUserRoles", "AspNetUserTokens", "AspNetUsers",
-            "BrowserSessions", "Contractors", "ContractorsData", "GusCallPermits", "InvoiceNumberCounters", "InvoiceNumberReservations", "InvoiceNumberSeries",
+            "Products", "ProductPrices", "BrowserSessions", "Contractors", "ContractorsData", "GusCallPermits", "InvoiceNumberCounters", "InvoiceNumberReservations", "InvoiceNumberSeries",
             "ReferenceCatalogHead", "ReferenceCurrencies", "ReferenceExemptionBases", "ReferencePublications", "ReferenceVatRates",
             "InvoiceNumberSeriesDefaults", "InvoiceNumberSeriesHistory", "KsefAuthenticationContexts", "KsefCredentials", "SalesInvoiceApprovals", "SalesInvoiceDetails",
             "SalesInvoiceExchangeRates", "SalesInvoiceLines", "SalesInvoiceParticipants", "SalesInvoiceParties", "SalesInvoiceReferences", "SalesInvoiceTaxSummaries",
