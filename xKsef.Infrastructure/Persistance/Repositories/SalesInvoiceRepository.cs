@@ -8,6 +8,17 @@ namespace xKsef.Infrastructure.Persistence.Repositories;
 
 public sealed class SalesInvoiceRepository(AppDbContext context) : ISalesInvoiceRepository
 {
+    public Task<SalesInvoice> WriteDraftAsync(Guid tenant, Guid id, byte[]? version, Func<SalesInvoice?, CancellationToken, Task<SalesInvoice>> prepare, CancellationToken ct, Func<CancellationToken, Task> authorize)
+        => SalesInvoicePersistenceScope.ExecuteAsync(context, tenant, id, async () =>
+        {
+            var old = await GetAsync(tenant, id, true, ct);
+            if (version is not null && old is null) throw new KeyNotFoundException();
+            if (version is null ? old is not null : old is null || version.Length != 8 || !old.RowVersion.SequenceEqual(version) || !old.CanEditDraft) throw new SalesInvoiceConflictException();
+            // Source preparation runs under the actual document/header locks, before aggregate mutation or SQL staging.
+            var invoice = await prepare(old, ct);
+            if (version is null) await AddAsync(invoice, ct, authorize); else await SaveAsync(invoice, version, ct, authorize);
+            return invoice;
+        }, ct, authorize);
     public async Task<SalesInvoice?> GetAsync(Guid tenantId, Guid id, bool tracking, CancellationToken cancellationToken)
     {
         Guard(tenantId);

@@ -50,6 +50,8 @@ internal sealed class AuthorizationWriteInterceptor : DbCommandInterceptor
             if (table.Equals("AspNetUsers", StringComparison.OrdinalIgnoreCase) && mutation.Groups["verb"].Value is var verb && (verb.Equals("DELETE", StringComparison.OrdinalIgnoreCase) || verb.Equals("TRUNCATE", StringComparison.OrdinalIgnoreCase)))
                 throw new NotSupportedException("User deletion with possible cross-tenant cascades requires the maintenance protocol.");
             if (new[] { "Products", "ProductPrices" }.Contains(table, StringComparer.OrdinalIgnoreCase) && !(db.WritingProtectedAuthorization && data.CommandSource == CommandSource.SaveChanges)) throw new InvalidOperationException("Product DML must use tracked protected aggregate writes.");
+            if (table.Equals("SalesInvoiceLines", StringComparison.OrdinalIgnoreCase) && Regex.IsMatch(sql[mutation.Index..], @"\b(SourceProductId|ProductSourceSnapshot)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
+                && !(db.WritingProtectedAuthorization && data.CommandSource == CommandSource.SaveChanges)) throw new InvalidOperationException("Product source metadata requires prepared tracked writes.");
             if (new[] { "UserTenants", "TenantPermissionOverrides", "Tenants" }.Contains(table, StringComparer.OrdinalIgnoreCase) && !(db.WritingProtectedAuthorization && data.CommandSource == CommandSource.SaveChanges))
                 throw new InvalidOperationException("Authorization DML must use tracked SaveChanges in a protected authorization transaction. ExecuteUpdate/Delete and raw authorization DML are not supported.");
         }

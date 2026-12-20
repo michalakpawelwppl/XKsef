@@ -83,6 +83,7 @@ public static class DependencyInjection
         services.AddScoped<xKsef.Application.ReferenceData.IReferenceCatalogReader, xKsef.Infrastructure.ReferenceData.SqlReferenceCatalog>();
         services.AddScoped<xKsef.Application.ReferenceData.ReferenceCatalogReadService>();
         services.AddScoped<xKsef.Application.ReferenceData.IVatSettingsService, xKsef.Infrastructure.ReferenceData.VatSettingsService>();
+        services.AddScoped<xKsef.Application.SalesInvoices.ISalesInvoiceProductSources, xKsef.Infrastructure.Products.SalesInvoiceProductSources>();
         services.AddScoped<xKsef.Application.Products.IProductRepository, xKsef.Infrastructure.Products.ProductRepository>();
         services.AddScoped<xKsef.Application.Products.IProductService, xKsef.Application.Products.ProductService>();
         services.AddScoped<IGusQuotaStore, SqlGusQuotaStore>();

@@ -15,6 +15,8 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         b.HasIndex(x => new { x.TenantId, x.IsActive, x.Name, x.Id }); b.HasIndex(x => new { x.TenantId, x.Gtin, x.Id }); b.HasIndex(x => new { x.TenantId, x.Name, x.Id });
         SalesInvoiceJson.Map(b.Property(x => x.Data));
         b.Property(x => x.RowVersion).IsRowVersion(); b.Property(x => x.CreatedBy).HasMaxLength(450); b.Property(x => x.UpdatedBy).HasMaxLength(450);
+        SalesInvoiceJson.Map(b.Property(x => x.CreationSource));
+        b.ToTable(t => t.HasCheckConstraint("CK_Products_CreationSource", "[CreationSource] IS NULL OR ISJSON([CreationSource]) = 1"));
         b.Property(x => x.CreationHashVersion).HasMaxLength(32); b.Property(x => x.CreationPayloadHash).HasColumnType("binary(32)");
         b.HasMany(x => x.Prices).WithOne().HasForeignKey(x => new { x.TenantId, x.ProductId }).HasPrincipalKey(x => new { x.TenantId, x.Id }).OnDelete(DeleteBehavior.Restrict);
     }

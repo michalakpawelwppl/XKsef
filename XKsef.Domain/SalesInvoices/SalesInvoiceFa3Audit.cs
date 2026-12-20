@@ -37,8 +37,9 @@ internal static class SalesInvoiceFa3Audit
         SalesInvoicePartyData? Party(SalesInvoicePartyData? party) => party is null ? null : party with { PlPrefix = new() };
         return draft with
         {
-            ModelVersion = 1, Seller = Party(draft.Seller), Buyer = Party(draft.Buyer),
-            Lines = draft.Lines.Select(x => x with { Annex15 = new() }).ToArray(),
+            ModelVersion = 1, Seller = Party(draft.Seller), Buyer = Party(draft.Buyer), ProductSelectionContexts = null, ProductCopySources = null,
+            // Internal catalogue baselines are not invoice choices. A metadata-only link must retain confirmations.
+            Lines = draft.Lines.Select(x => x with { Annex15 = new(), SourceProductId = null, ProductSourceSnapshot = null, SourceSelection = null, CopySourceLineId = null }).ToArray(),
             Participants = draft.Participants.Select(x => x with { Party = Party(x.Party)! }).ToArray(),
             Fa3 = draft.Fa3 with { Qualifications = new(), AuthorizedParty = draft.Fa3.AuthorizedParty is not { } authorized ? null : authorized with { Party = Party(authorized.Party)! } }
         };

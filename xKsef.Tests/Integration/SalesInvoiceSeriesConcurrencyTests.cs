@@ -24,7 +24,7 @@ public sealed partial class BrowserAuthenticationTests
         var readerSeries = new InvoiceNumberSeriesRepository(readerDb);
         Assert.True(await readerSeries.IsActiveAsync(tenant, series.Id, default)); Assert.False(await readerSeries.IsActiveAsync(foreign, series.Id, default)); Assert.False(await readerSeries.IsActiveAsync(tenant, Guid.NewGuid(), default));
         var writer = ActivatorUtilities.CreateInstance<InvoiceNumberSeriesService>(provider, new InvoiceNumberSeriesRepository(writerDb));
-        var validator = ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, new SalesInvoiceRepository(readerDb), readerSeries);
+        var validator = InvoiceServiceForContext(provider, readerDb, null, readerSeries);
         var writing = writer.SetActiveAsync(tenant, series.Id, f.UserId, new SetInvoiceNumberSeriesActiveRequest(series.Version, false));
         await arrived.Task.WaitAsync(TimeSpan.FromSeconds(15));
         Task<SalesInvoiceIssuanceValidationResult>? validating = null; var observedWait = false;

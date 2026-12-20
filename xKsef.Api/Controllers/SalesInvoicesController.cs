@@ -27,6 +27,10 @@ public sealed class SalesInvoicesController(ISalesInvoiceService service, ISales
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
     private static readonly SemaphoreSlim PreviewSlots = new(4);
 
+    [HttpPost("product-selections/resolve")]
+    public async Task<IActionResult> ResolveProducts(ResolveProductSelectionsRequest request, [FromServices] ISalesInvoiceProductSources sources, CancellationToken ct)
+        => Ok(await sources.ResolveAsync(TenantId, UserId, request, ct));
+
     [HttpGet("form-options")]
     public async Task<IActionResult> FormOptions(CancellationToken cancellationToken)
         => Ok(await service.FormOptionsAsync(TenantId, UserId, cancellationToken));
@@ -60,6 +64,7 @@ public sealed class SalesInvoicesController(ISalesInvoiceService service, ISales
     }
 
     [HttpPost]
+    [RequestSizeLimit(8_000_000)]
     [ProducesResponseType<SalesInvoiceOperationResponseDto>(201)]
     [ProducesResponseType<SalesInvoiceOperationResponseDto>(202)]
     [ProducesResponseType<SalesInvoiceOperationResponseDto>(200)]
@@ -73,6 +78,7 @@ public sealed class SalesInvoicesController(ISalesInvoiceService service, ISales
         var invoice = await reads.GetAsync(TenantId, id, UserId, cancellationToken); return invoice is null ? throw new KeyNotFoundException() : Ok(invoice);
     }
     [HttpPut("{id:guid}")]
+    [RequestSizeLimit(8_000_000)]
     [ProducesResponseType<SalesInvoiceDto>(200)]
     public async Task<IActionResult> Update(Guid id, UpdateSalesInvoiceRequest request, CancellationToken cancellationToken)
         => Ok(await reads.ToDtoAsync(await service.UpdateAsync(TenantId, id, UserId, Version(request.Version), SalesInvoiceContractMapper.ToDomain(request.Draft), cancellationToken), UserId, cancellationToken));
@@ -96,6 +102,7 @@ public sealed class SalesInvoicesController(ISalesInvoiceService service, ISales
         => await OperationResponse(request.OperationId, id, await operations.UnapproveAsync(TenantId, UserId, id, request.OperationId, Version(request.Version), request.Revision, cancellationToken), false, cancellationToken);
 
     [HttpPost("{id:guid}/save-and-approve")]
+    [RequestSizeLimit(8_000_000)]
     [ProducesResponseType<SalesInvoiceOperationResponseDto>(200)]
     [ProducesResponseType<SalesInvoiceOperationResponseDto>(202)]
     [ProducesResponseType<SalesInvoiceOperationResponseDto>(201)]

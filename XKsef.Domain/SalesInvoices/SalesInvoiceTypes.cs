@@ -34,6 +34,10 @@ public sealed record SalesInvoicePartyData
 
 public sealed record SalesInvoiceLineInput
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public Guid? SourceProductId { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public ProductSourceSnapshot? ProductSourceSnapshot { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public IReadOnlyList<ProductSourceSelection>? SourceSelection { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public Guid? CopySourceLineId { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public xKsef.Domain.ReferenceData.ReferenceValueSnapshot? VatReference { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public xKsef.Domain.ReferenceData.ReferenceValueSnapshot? ExemptionReference { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public string? TaxSelectionOrigin { get; init; }
@@ -106,6 +110,8 @@ public sealed record SalesInvoiceDetailsData
 
 public sealed record SalesInvoiceDraft
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public IReadOnlyList<ProductCopySource>? ProductCopySources { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public IReadOnlyList<ProductSelectionContext>? ProductSelectionContexts { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public xKsef.Domain.ReferenceData.ReferenceValueSnapshot? CurrencyReference { get; init; }
 
     public int ModelVersion { get; init; } = 1;

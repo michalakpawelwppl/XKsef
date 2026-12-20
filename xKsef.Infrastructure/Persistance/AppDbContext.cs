@@ -50,6 +50,7 @@ public sealed partial class AppDbContext : IdentityDbContext<ApplicationUser>
         GuardBusinessHistory();
         GuardSalesInvoiceOperations();
         ChangeTracker.DetectChanges();
+        ProductSourceWriteGuard.Validate(this);
         if (ChangeTracker.Entries<ApplicationUser>().Any(x => x.State == EntityState.Deleted))
             throw new NotSupportedException("User deletion with possible cross-tenant cascades requires the maintenance protocol.");
         var authorizationTenants = ChangeTracker.Entries().Where(x => x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)

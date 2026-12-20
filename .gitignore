@@ -363,3 +363,10 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Source helper required by the permanent Stage 6B R05 tests.
+!/artifacts/
+/artifacts/*
+!/artifacts/stage6b-implementation/
+/artifacts/stage6b-implementation/*
+!/artifacts/stage6b-implementation/measure-react-transport.mjs

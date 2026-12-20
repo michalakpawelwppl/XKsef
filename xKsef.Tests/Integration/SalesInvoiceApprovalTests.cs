@@ -180,7 +180,7 @@ public sealed partial class BrowserAuthenticationTests
         using var scope = f.Scope(); var provider = scope.ServiceProvider;
         var connection = provider.GetRequiredService<AppDbContext>().Database.GetConnectionString();
         await using var failingDb = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection).AddInterceptors(new ApprovalCommitFailure()).Options);
-        var service = ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, new SalesInvoiceRepository(failingDb));
+        var service = InvoiceServiceForContext(provider, failingDb);
         await Assert.ThrowsAsync<IOException>(() => service.ApproveAsync(tenant, created.Id, f.UserId, Convert.FromBase64String(created.Version), created.Revision));
         using var check = f.Scope(); var db = check.ServiceProvider.GetRequiredService<AppDbContext>();
         var actual = await db.SalesInvoices.AsNoTracking().SingleAsync(x => x.TenantId == tenant && x.Id == created.Id);
@@ -199,6 +199,8 @@ public sealed partial class BrowserAuthenticationTests
     {
         public TaskCompletionSource Arrived { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public async Task<SalesInvoice> WriteDraftAsync(Guid tenant, Guid id, byte[]? version, Func<SalesInvoice?, CancellationToken, Task<SalesInvoice>> prepare, CancellationToken ct, Func<CancellationToken, Task> authorize)
+        { Arrived.TrySetResult(); await Release.Task.WaitAsync(TimeSpan.FromSeconds(20), ct); return await repository.WriteDraftAsync(tenant, id, version, prepare, ct, authorize); }
         public Task<SalesInvoice> UnapproveAsync(Guid tenantId, Guid id, byte[] expectedVersion, int expectedRevision, string actor, DateTimeOffset now, CancellationToken cancellationToken, Func<CancellationToken, Task>? authorize = null) => repository.UnapproveAsync(tenantId, id, expectedVersion, expectedRevision, actor, now, cancellationToken, authorize);
         public Task<SalesInvoice?> GetAsync(Guid tenantId, Guid id, bool tracking, CancellationToken cancellationToken) => repository.GetAsync(tenantId, id, tracking, cancellationToken);
         public async Task SaveAsync(SalesInvoice invoice, byte[] expectedVersion, CancellationToken cancellationToken, Func<CancellationToken, Task>? authorize = null)

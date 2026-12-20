@@ -219,6 +219,23 @@ public static class TenantAuthorizationTransactions
         if (Transactions.TryGetValue(db.Database.CurrentTransaction.GetDbTransaction(), out var state) && !state.Exclusive)
             state.Level = Math.Max(state.Level, 7);
     }
+    internal static async Task VerifySourceDocumentAsync(AppDbContext db, Guid tenant, Guid invoice, CancellationToken ct)
+    {
+        await EnsureAsync(db, tenant, false, ct);
+        if (!Get(db).Headers.Contains(invoice)) throw new InvalidOperationException("Declare the document and header before product sources.");
+        await VerifyAsync(db, $"xKsef:invoice:{tenant:N}:{invoice:N}", "Exclusive", ct);
+    }
+    internal static bool SourceDmlStarted(AppDbContext db) => Get(db).Level >= 7;
+    internal static void RecordSourceProductLocks(AppDbContext db, Guid tenant, IEnumerable<Guid> ids, bool record)
+    {
+        var state = Get(db);
+        foreach (var id in ids)
+        {
+            var key = $"xKsef:product:{tenant:N}:{id:N}";
+            if (state.Locks.TryGetValue(key, out var mode) && mode != "Shared") throw new InvalidOperationException("Product source locks cannot convert lock modes.");
+            if (record) state.Locks[key] = "Shared";
+        }
+    }
 
     internal static async Task VerifyAsync(AppDbContext db, string resource, string expected, CancellationToken ct)
     {

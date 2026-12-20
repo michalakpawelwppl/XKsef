@@ -339,7 +339,10 @@ public sealed class SalesInvoiceSnapshotTests
     [Fact]
     public void SnapshotInputContractsCoverEveryCurrentDomainInputProperty()
     {
-        static void Covers(Type domain, Type snapshot) => Assert.All(domain.GetProperties().Where(x => x.Name != "IsEmpty"), x => Assert.NotNull(snapshot.GetProperty(x.Name)));
+        static void Covers(Type domain, Type snapshot) => Assert.All(domain.GetProperties().Where(x => x.Name != "IsEmpty" && !(domain == typeof(SalesInvoiceDraft) && x.Name is "ProductSelectionContexts" or "ProductCopySources") && !(domain == typeof(SalesInvoiceLineInput) && x.Name is "SourceSelection" or "CopySourceLineId")), x => Assert.NotNull(snapshot.GetProperty(x.Name)));
+        Assert.Null(typeof(ApprovedSalesInvoiceDraft).GetProperty("ProductSelectionContexts"));
+        Assert.Null(typeof(ApprovedSalesInvoiceLine).GetProperty("SourceSelection"));
+        Assert.Null(typeof(ApprovedSalesInvoiceLine).GetProperty("CopySourceLineId"));
         Covers(typeof(SalesInvoiceDraft), typeof(ApprovedSalesInvoiceDraft)); Covers(typeof(SalesInvoiceLineInput), typeof(ApprovedSalesInvoiceLine));
         Covers(typeof(SalesInvoicePartyData), typeof(ApprovedInvoiceParty)); Covers(typeof(QualificationDecisionData), typeof(ApprovedQualificationDecision));
         Covers(typeof(InvoiceQualificationsData), typeof(ApprovedQualifications)); Covers(typeof(SalesInvoiceFa3Data), typeof(ApprovedFa3Data));

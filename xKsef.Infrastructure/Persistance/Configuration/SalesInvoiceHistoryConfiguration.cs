@@ -18,7 +18,7 @@ internal sealed class SalesInvoiceHistorySnapshotConfiguration : IEntityTypeConf
 {
     public void Configure(EntityTypeBuilder<SalesInvoiceHistorySnapshot> b)
     {
-        b.ToTable("SalesInvoiceHistorySnapshots", t => t.HasCheckConstraint("CK_SalesInvoiceHistorySnapshots_Format", "[FormatVersion]=1 AND ISJSON([Json])=1 AND JSON_VALUE([Json],'$.Version') IS NOT NULL AND JSON_VALUE([Json],'$.Version')='1' AND TRY_CONVERT(uniqueidentifier,JSON_VALUE([Json],'$.TenantId')) IS NOT NULL AND TRY_CONVERT(uniqueidentifier,JSON_VALUE([Json],'$.TenantId'))=[TenantId] AND TRY_CONVERT(uniqueidentifier,JSON_VALUE([Json],'$.InvoiceId')) IS NOT NULL AND TRY_CONVERT(uniqueidentifier,JSON_VALUE([Json],'$.InvoiceId'))=[InvoiceId]"));
+        b.ToTable("SalesInvoiceHistorySnapshots", t => t.HasCheckConstraint("CK_SalesInvoiceHistorySnapshots_Format", "(([FormatVersion]=1 AND JSON_VALUE([Json],'$.Version')='1') OR ([FormatVersion]=2 AND JSON_VALUE([Json],'$.Version')='2')) AND ISJSON([Json])=1 AND JSON_VALUE([Json],'$.Version') IS NOT NULL AND TRY_CONVERT(uniqueidentifier,JSON_VALUE([Json],'$.TenantId')) IS NOT NULL AND TRY_CONVERT(uniqueidentifier,JSON_VALUE([Json],'$.TenantId'))=[TenantId] AND TRY_CONVERT(uniqueidentifier,JSON_VALUE([Json],'$.InvoiceId')) IS NOT NULL AND TRY_CONVERT(uniqueidentifier,JSON_VALUE([Json],'$.InvoiceId'))=[InvoiceId]"));
         b.HasKey(x => x.Id); b.Property(x => x.Id).ValueGeneratedNever(); b.HasAlternateKey(x => new { x.TenantId, x.InvoiceId, x.Id });
         b.HasOne<SalesInvoiceIdentity>().WithMany().HasForeignKey(x => new { x.TenantId, x.InvoiceId }).OnDelete(DeleteBehavior.Restrict);
         b.Property(x => x.Json).IsRequired();

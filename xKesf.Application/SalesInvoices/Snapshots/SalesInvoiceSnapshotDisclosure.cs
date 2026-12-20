@@ -12,7 +12,7 @@ internal static class SalesInvoiceSnapshotDisclosure
         "Id", "SourceContractorId", "Version", "ModelVersion", "NumberSeriesId", "VatMethod", "GlobalDiscountBasis", "PdfLanguage", "PriceBasis",
         "SuggestedValue", "Source", "Reason", "RuleCode", "RuleVersion", "InputFingerprint", "ProposedBy", "ProposedAt", "ConfirmedBy", "ConfirmedAt",
         "RetrievedAt", "IsManualOverride", "OverrideReason", "OriginalSnapshotId", "OriginalRate", "SourceReference", "SelectionRule", "ReferenceDate",
-        "VatReference", "ExemptionReference", "CurrencyReference", "TaxSelectionOrigin", "ExemptionMode", "ExemptionReferenceId"
+        "VatReference", "ExemptionReference", "CurrencyReference", "TaxSelectionOrigin", "ExemptionMode", "ExemptionReferenceId", "SourceProductId", "ProductSourceSnapshot"
     };
 
     internal static ApprovedSalesInvoiceDisclosure Create(ApprovedSalesInvoiceDraft input, ApprovedSalesInvoiceCalculations calculations)
@@ -60,12 +60,13 @@ internal static class SalesInvoiceSnapshotDisclosure
         Add("SettlementAmounts", calculations.SettlementAmounts);
         Add("TaxSummaries", calculations.TaxSummaries!.Select(x => new { x.TaxCode, x.Net, x.Vat, x.Gross, x.VatPln }).ToArray(), DisclosureRequirement.Required);
         var references = input.CurrencyReference is not null || input.Lines.Any(x => x.VatReference is not null);
-        return new(references ? "fa3-model-v2" : SalesInvoiceSnapshotCapture.ProjectionVersion, fields.AsReadOnly(), Array.AsReadOnly(new[]
+        var products = input.Lines.Any(l => l.SourceProductId is not null);
+        return new(products ? "fa3-model-v3" : references ? "fa3-model-v2" : SalesInvoiceSnapshotCapture.ProjectionVersion, fields.AsReadOnly(), Array.AsReadOnly(new[]
         {
             "Input.*.SourceContractorId", "Input.*.qualificationAudit", "Input.VatMethod", "Input.*.PriceBasis", "Input.NumberSeriesId", "Input.Details.AdditionalDescriptions.*.LineId",
             "Calculations.Lines.*.VatAmountOrigin", "Calculations.Lines.*.VatRoundingAdjustment", "Calculations.Lines.*.VatBaseRoundingAdjustment",
             "Calculations.TaxSummaries.*.CalculationDetails", "Metadata", "Input.ExchangeRates.*.provenance"
-        }.Concat(references ? new[] { "Input.CurrencyReference", "Input.Lines.*.VatReference", "Input.Lines.*.ExemptionReference", "Input.Lines.*.TaxSelectionOrigin", "Input.Lines.*.ExemptionMode", "Input.Lines.*.ExemptionReferenceId" } : Array.Empty<string>()).ToArray()));
+        }.Concat(references ? new[] { "Input.CurrencyReference", "Input.Lines.*.VatReference", "Input.Lines.*.ExemptionReference", "Input.Lines.*.TaxSelectionOrigin", "Input.Lines.*.ExemptionMode", "Input.Lines.*.ExemptionReferenceId" } : Array.Empty<string>()).Concat(products ? new[] { "Input.Lines.*.SourceProductId", "Input.Lines.*.ProductSourceSnapshot" } : Array.Empty<string>()).ToArray()));
     }
 
     private static void Sanitize(JsonNode? node, IReadOnlyDictionary<Guid, int?> ordinals)

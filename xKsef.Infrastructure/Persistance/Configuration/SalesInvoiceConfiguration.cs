@@ -16,6 +16,7 @@ internal static class SalesInvoiceJson
     public static T Read<T>(string value)
     {
         var result = JsonSerializer.Deserialize<T>(value, Options) ?? throw new JsonException("Brak danych JSON.");
+        if (result is ProductSourceSnapshot source) source.Validate(source.ProductId);
         if (result is SalesInvoiceFa3Data fa3)
         {
             var issues = new List<InvoiceValidationIssue>();
@@ -142,6 +143,10 @@ internal sealed class SalesInvoiceLineConfiguration : IEntityTypeConfiguration<S
 {
     public void Configure(EntityTypeBuilder<SalesInvoiceLine> b)
     {
+        SalesInvoiceJson.Map(b.Property(x => x.ProductSourceSnapshot));
+        b.HasOne<xKsef.Domain.Products.Product>().WithMany().HasForeignKey(x => new { x.TenantId, x.SourceProductId }).HasPrincipalKey(x => new { x.TenantId, x.Id }).OnDelete(DeleteBehavior.Restrict);
+        b.HasIndex(x => new { x.TenantId, x.SourceProductId }).HasFilter("[SourceProductId] IS NOT NULL");
+        b.ToTable(t => t.HasCheckConstraint("CK_SalesInvoiceLines_ProductSource", "[ProductSourceSnapshot] IS NULL OR ISJSON([ProductSourceSnapshot]) = 1"));
         SalesInvoiceJson.Map(b.Property(x => x.VatReference)); SalesInvoiceJson.Map(b.Property(x => x.ExemptionReference));
         b.Property(x => x.TaxSelectionOrigin).HasMaxLength(20); b.Property(x => x.ExemptionMode).HasMaxLength(20); b.Property(x => x.ExemptionReferenceId).HasMaxLength(80);
         b.ToTable("SalesInvoiceLines", t =>

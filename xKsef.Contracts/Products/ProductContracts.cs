@@ -7,9 +7,11 @@ public sealed record ProductDataDto(string Name, string Kind = "Product", string
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record ProductPriceDto(string Currency, [property: JsonRequired] ExactDecimal Amount, [property: JsonRequired] string PriceBasis);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed record ProductWriteRequest(Guid ProductId, ProductDataDto Data, IReadOnlyList<ProductPriceDto> Prices, string? Version = null, Guid? CopySourceId = null, string? CopySourceVersion = null);
+public sealed record ProductWriteRequest(Guid ProductId, ProductDataDto Data, IReadOnlyList<ProductPriceDto> Prices, string? Version = null, Guid? CopySourceId = null, string? CopySourceVersion = null, ProductCreateSourceDto? CreateSource = null);
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record ProductCreateSourceDto(string Kind, Guid? InvoiceId, Guid LineId, string? InvoiceVersion);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record ProductActiveRequest([property: JsonRequired] bool IsActive, [property: JsonRequired] string Version);
 public sealed record ProductDto(Guid Id, ProductDataDto Data, IReadOnlyList<ProductPriceDto> Prices, bool IsActive, string Version);
-public sealed record ProductResult(ProductDto Current, bool Replayed = false);
+public sealed record ProductResult(ProductDto Current, bool Replayed = false, string? CreationIdentity = null);
 public sealed record ProductPage(IReadOnlyList<ProductDto> Items, int Total, int Page, int PageSize, bool CanWrite, bool CanChangeActiveStatus);

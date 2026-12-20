@@ -140,6 +140,7 @@ public sealed partial class BrowserAuthenticationTests
                     await db.Set<xKsef.Domain.SalesInvoices.Operations.SalesInvoiceOperation>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
                     await db.Invoices.Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
                     await db.SalesInvoices.Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
+                    foreach (var tenant in _tenants) await SqlServerTestDatabase.ExecuteAuthorizationMaintenanceAsync(db, tenant, $"DELETE FROM ProductPrices WHERE TenantId={tenant}; DELETE FROM Products WHERE TenantId={tenant};");
                     await db.Set<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberReservation>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
                     await db.Set<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberCounter>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
                     await db.Set<xKsef.Domain.SalesInvoices.History.SalesInvoiceBusinessEvent>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();

@@ -33,7 +33,7 @@ public static class SalesInvoiceHistoryJson
         var options = new JsonSerializerOptions { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, MaxDepth = 128 };
         options.Converters.Add(new ExactHistoryDecimalConverter()); return options;
     }
-    public static string Capture(SalesInvoice invoice) => JsonSerializer.Serialize(new SalesInvoiceHistoryImage(1, invoice.TenantId, invoice.Id, invoice.Revision, invoice.ToDraft(),
+    public static string Capture(SalesInvoice invoice) => JsonSerializer.Serialize(new SalesInvoiceHistoryImage(invoice.Lines.Any(l => l.SourceProductId is not null) ? 2 : 1, invoice.TenantId, invoice.Id, invoice.Revision, invoice.ToDraft(),
         invoice.DocumentStatus, invoice.KsefStatus, invoice.InvoiceIssueMode, invoice.OriginalIssueMode, invoice.IsKsefRequired, invoice.InvoiceNumber, invoice.KsefNumber,
         invoice.FinalNumberReservationId, invoice.CurrentApprovalId, invoice.CalculationVersion, invoice.CalculationComplete, invoice.NetAmount, invoice.VatAmount, invoice.GrossAmount,
         invoice.VatAmountPln, invoice.GlobalDiscountAmount,
@@ -47,14 +47,21 @@ public static class SalesInvoiceHistoryJson
         if (!document.RootElement.TryGetProperty("Data", out var data) || data.ValueKind != JsonValueKind.Object) throw new JsonException("Brak danych snapshotu.");
         foreach (var property in typeof(SalesInvoiceDraft).GetProperties())
             // Version 1 predates reference metadata; null references are omitted when writing.
-            if (property.Name != nameof(SalesInvoiceDraft.CurrencyReference))
+            if (property.Name is not (nameof(SalesInvoiceDraft.CurrencyReference) or nameof(SalesInvoiceDraft.ProductSelectionContexts) or nameof(SalesInvoiceDraft.ProductCopySources)))
             if (!data.TryGetProperty(property.Name, out _)) throw new JsonException("Niekompletny format snapshotu: " + property.Name);
         var value = JsonSerializer.Deserialize<SalesInvoiceHistoryImage>(json, Options) ?? throw new JsonException("Brak snapshotu.");
         RequireCompleteShape(document.RootElement, JsonSerializer.SerializeToElement(value, Options));
-        if (value.Version != 1 || value.TenantId == Guid.Empty || value.InvoiceId == Guid.Empty || value.Data is null || value.Lines is null || value.Taxes is null || value.Revision <= 0 || string.IsNullOrWhiteSpace(value.CalculationVersion)
+        if (value.Version is not (1 or 2) || value.TenantId == Guid.Empty || value.InvoiceId == Guid.Empty || value.Data is null || value.Lines is null || value.Taxes is null || value.Revision <= 0 || string.IsNullOrWhiteSpace(value.CalculationVersion)
             || value.Data.Lines is null || value.Data.Lines.Any(x => x is null) || value.Lines.Any(x => x is null || x.Id == Guid.Empty || x.Ordinal <= 0) || value.Lines.Count != value.Data.Lines.Count || value.Lines.Select(x => x.Id).Distinct().Count() != value.Lines.Count
             || !value.Lines.Select(x => x.Id).ToHashSet().SetEquals(value.Data.Lines.Select(x => x.Id))
             || !SalesInvoiceState.IsValid(value.DocumentStatus, value.KsefStatus, value.IssueMode, value.IsKsefRequired, value.InvoiceNumber, value.KsefNumber)) throw new JsonException("Nieobsługiwany lub nieprawidłowy snapshot historii.");
+        if (value.Version == 1 && value.Data.Lines.Any(l => l.SourceProductId is not null || l.ProductSourceSnapshot is not null)) throw new JsonException("Product sources require history version 2.");
+        foreach (var line in value.Data.Lines)
+        {
+            if ((line.SourceProductId is null) != (line.ProductSourceSnapshot is null) || line.SourceSelection is not null || line.CopySourceLineId is not null) throw new JsonException("Invalid persisted product source.");
+            line.ProductSourceSnapshot?.Validate(line.SourceProductId);
+        }
+        if (value.Data.ProductSelectionContexts is not null || value.Data.ProductCopySources is not null) throw new JsonException("Source commands are not historical data.");
         return value;
     }
     private static void RequireCompleteShape(JsonElement stored, JsonElement shape)

@@ -57,6 +57,8 @@ public sealed record ApprovedInvoiceParty
 public sealed record ApprovedReferenceValue(long Sequence, string Version, string EntryId, string Value, string Origin);
 public sealed record ApprovedSalesInvoiceLine
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Guid? SourceProductId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull), JsonConverter(typeof(ApprovedProductSourceConverter))] public xKsef.Domain.SalesInvoices.ProductSourceSnapshot? ProductSourceSnapshot { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public ApprovedReferenceValue? VatReference { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public ApprovedReferenceValue? ExemptionReference { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public string? TaxSelectionOrigin { get; init; }

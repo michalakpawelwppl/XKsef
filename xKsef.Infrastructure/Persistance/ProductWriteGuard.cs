@@ -50,8 +50,11 @@ internal static class ProductWriteGuard
         foreach(var entry in db.ChangeTracker.Entries<Product>().Where(x=>x.State!=EntityState.Unchanged))
         {
             if(entry.State==EntityState.Deleted) throw new NotSupportedException("Products cannot be deleted.");
-            if(entry.State==EntityState.Modified && new[]{"Id","TenantId","CreatedBy","CreatedAt","CreationHashVersion","CreationPayloadHash"}.Any(x=>entry.Property(x).IsModified)) throw new InvalidOperationException("Product identity and creation record are immutable.");
+            if(entry.State==EntityState.Modified && new[]{"Id","TenantId","CreatedBy","CreatedAt","CreationHashVersion","CreationPayloadHash","CreationSource"}.Any(x=>entry.Property(x).IsModified)) throw new InvalidOperationException("Product identity and creation record are immutable.");
             var p=entry.Entity; var normalized=p.Data.Normalize();
+            // Creation-state proof survives response loss. Every later mutation advances the audit instant, even with a fixed/adjusted clock.
+            if (entry.State==EntityState.Added) p.UpdatedAt=p.CreatedAt;
+            else if (p.UpdatedAt<=entry.Property(x=>x.UpdatedAt).OriginalValue) p.UpdatedAt=entry.Property(x=>x.UpdatedAt).OriginalValue.AddTicks(1);
             if(p.Id==Guid.Empty || p.TenantId==Guid.Empty || p.Data!=normalized || p.Name!=normalized.Name || p.Code!=normalized.Code || p.Gtin!=normalized.Gtin || p.Kind!=normalized.Kind || p.CreationPayloadHash.Length!=32) throw new InvalidOperationException("Invalid product aggregate.");
             await TenantAuthorizationTransactions.EnsureAsync(db,p.TenantId,false,ct);
             await TenantAuthorizationTransactions.VerifyAsync(db,Key(p.TenantId,p.Id),"Exclusive",ct);

@@ -8,6 +8,20 @@ public sealed record EffectiveVatPreferences(IReadOnlyList<string> Codes, string
 
 public static class VatPreferenceResolver
 {
+    public static (string? Code, string Origin, string Mode, InvoiceExemptionBasisData? Basis, string? BasisId, ReferenceValueSnapshot? BasisSource, string BasisOrigin) ResolveProduct(EffectiveVatPreferences effective, xKsef.Domain.Products.ProductData product, string? explicitCode)
+    {
+        var code = explicitCode ?? product.DefaultTaxCode ?? effective.DefaultCode;
+        var origin = explicitCode is not null ? "Explicit" : product.DefaultTaxCode is not null ? "Product" : effective.DefaultOrigin;
+        if (code is not null && !effective.Codes.Contains(code))
+        {
+            if (explicitCode is not null) throw new ReferenceCatalogException("VatCodeUnavailable");
+            code = null; // A concrete unavailable product VAT never falls back to another preference.
+        }
+        var own = product.ExemptionMode != "Inherit";
+        return (code, origin, product.ExemptionMode, code == "zw" ? own ? product.ExemptionMode == "Explicit" ? product.Exemption : null : effective.Exemption : null,
+            code == "zw" ? own ? product.ExemptionId : effective.ExemptionId : null,
+            code == "zw" ? own ? product.ExemptionReference : effective.ExemptionSource : null, own ? "Product" : effective.ExemptionOrigin);
+    }
     public static void Validate(VatPreferences p, IReadOnlyList<string> codes, bool company)
     {
         bool ValidList(IReadOnlyList<string>? xs) => xs is null || xs.Count <= codes.Count && xs.Distinct(StringComparer.Ordinal).Count() == xs.Count && xs.All(codes.Contains);

@@ -252,7 +252,7 @@ public sealed partial class BrowserAuthenticationTests
         await using var worker = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(provider.GetRequiredService<AppDbContext>().Database.GetConnectionString()).AddInterceptors(new PermissionSaveGate(arrived, release.Task)).Options);
         var before = new ApprovalSaveGate(provider.GetRequiredService<ISalesInvoiceRepository>());
         var repository = afterSqlWrite ? new xKsef.Infrastructure.Persistence.Repositories.SalesInvoiceRepository(worker) : (ISalesInvoiceRepository)before;
-        var service = afterSqlWrite ? ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, repository, C1Permissions(worker), new xKsef.Infrastructure.ReferenceData.VatSettingsService(worker, C1Permissions(worker))) : ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, repository);
+        var service = afterSqlWrite ? InvoiceServiceForContext(provider, worker, repository) : ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, repository);
         var writing = service.UpdateAsync(tenant, original.Id, f.UserId, Convert.FromBase64String(original.Version), SalesInvoiceContractMapper.ToDomain(original.Draft with { Notes = "must roll back" }));
         await (afterSqlWrite ? arrived.Task : before.Arrived.Task).WaitAsync(TimeSpan.FromSeconds(15));
         Task revocation = Task.CompletedTask;
@@ -313,7 +313,7 @@ public sealed partial class BrowserAuthenticationTests
         await using var f = await Fixture.CreateAsync(); var tenant = await f.CreateTenantAsync(); var browser = f.Browser(); using var login = await browser.LoginAsync(); await browser.CsrfAsync(); var original = await CreateSalesAsync(browser, tenant, Fa3Draft());
         using var scope = f.Scope(); var provider = scope.ServiceProvider; var gate = new SalesInvoiceSplitReadGate();
         await using var readerDb = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(provider.GetRequiredService<AppDbContext>().Database.GetConnectionString()).AddInterceptors(gate).Options);
-        var reader = ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, new xKsef.Infrastructure.Persistence.Repositories.SalesInvoiceRepository(readerDb));
+        var reader = InvoiceServiceForContext(provider, readerDb);
         var reading = reader.GetAsync(tenant, original.Id, f.UserId); await gate.Arrived.Task.WaitAsync(TimeSpan.FromSeconds(15));
         Task<HttpResponseMessage>? writing = null; var observedWait = false;
         try
@@ -334,7 +334,7 @@ public sealed partial class BrowserAuthenticationTests
         await using var f = await Fixture.CreateAsync(); var tenant = await f.CreateTenantAsync(); var browser = f.Browser(); using var login = await browser.LoginAsync(); await browser.CsrfAsync(); var original = await CreateSalesAsync(browser, tenant);
         using var scope = f.Scope(); var provider = scope.ServiceProvider; var arrived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         await using var writerDb = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(provider.GetRequiredService<AppDbContext>().Database.GetConnectionString()).AddInterceptors(new PermissionSaveGate(arrived, release.Task)).Options);
-        var writer = ActivatorUtilities.CreateInstance<SalesInvoiceService>(provider, new xKsef.Infrastructure.Persistence.Repositories.SalesInvoiceRepository(writerDb));
+        var writer = InvoiceServiceForContext(provider, writerDb);
         var writing = writer.UpdateAsync(tenant, original.Id, f.UserId, Convert.FromBase64String(original.Version), SalesInvoiceContractMapper.ToDomain(original.Draft with { Notes = "committed" }));
         await arrived.Task.WaitAsync(TimeSpan.FromSeconds(15));
         try

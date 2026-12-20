@@ -17,12 +17,12 @@ public sealed class VatSettingsService(AppDbContext db, ITenantPermissionService
         var permission = manage ? TenantPermissions.PermissionsManage : TenantPermissions.SalesInvoicesRead;
         if (!await permissions.HasPermissionAsync(user, tenant, permission, ct)) throw new TenantPermissionDeniedException(permission);
     }
-    private async Task Lock(Guid tenant, bool write, CancellationToken ct)
+    internal async Task Lock(Guid tenant, bool write, CancellationToken ct)
     {
         var key = $"xKsef:vat-settings:{tenant:N}";
         if (!(write ? await SqlTransactionLocks.AcquireAsync(db, key, 10000, ct) : await SqlTransactionLocks.AcquireSharedAsync(db, key, 10000, ct))) throw new SalesInvoiceConflictException();
     }
-    private async Task<(ReferenceCatalogPackage Catalog, VatPreferenceRow? Company, VatPreferenceRow? User, EffectiveVatPreferences Effective)> Load(Guid tenant, string user, CancellationToken ct)
+    internal async Task<(ReferenceCatalogPackage Catalog, VatPreferenceRow? Company, VatPreferenceRow? User, EffectiveVatPreferences Effective)> Load(Guid tenant, string user, CancellationToken ct)
     {
         var p = await new SqlReferenceCatalog(db).ReadAsync(ct) ?? throw new ReferenceCatalogException("ReferenceCatalogNotPublished");
         var rows = await db.Set<VatPreferenceRow>().AsNoTracking().Where(x => x.TenantId == tenant && (x.UserId == "" || x.UserId == user)).ToArrayAsync(ct);
@@ -72,6 +72,8 @@ public sealed class VatSettingsService(AppDbContext db, ITenantPermissionService
             VatPreferenceResolver.Validate(input, p.VatRates.Select(x => x.Code).ToArray(), company);
             if (row is null) { row = new() { TenantId = tenant, UserId = key }; db.Add(row); }
             row.SettingsJson = JsonSerializer.Serialize(input);
+            // An explicit settings write/reset is a new selection context even when its effective values are unchanged.
+            if (db.Entry(row).State != EntityState.Added) db.Entry(row).Property(x => x.SettingsJson).IsModified = true;
         }
         else if (row is not null) db.Remove(row);
         await db.SaveChangesAsync(ct); await Authorize(tenant, user, false, ct); await Authorize(tenant, user, company, ct);
@@ -84,6 +86,12 @@ public sealed class VatSettingsService(AppDbContext db, ITenantPermissionService
         await using var tx = db.Database.CurrentTransaction is null ? await TenantAuthorizationTransactions.BeginBusinessAsync(db, tenant, [], cancellationToken: ct) : null;
         await Authorize(tenant, user, false, ct); await Lock(tenant, false, ct);
         var (p, _, _, effective) = await Load(tenant, user, ct);
+        var resolved = ResolveLoaded(draft, previous, p, effective);
+        if (tx is not null) await tx.CommitAsync(ct);
+        return resolved;
+    }
+    internal static SalesInvoiceDraft ResolveLoaded(SalesInvoiceDraft draft, SalesInvoiceDraft? previous, ReferenceCatalogPackage p, EffectiveVatPreferences effective)
+    {
         ReferenceValueSnapshot Snapshot(string id, string value, string origin) => new(p.Sequence, p.Version, id, value, origin);
         var currency = previous?.Currency == draft.Currency ? previous.CurrencyReference : null;
         if (previous?.Currency != draft.Currency)
@@ -121,7 +129,6 @@ public sealed class VatSettingsService(AppDbContext db, ITenantPermissionService
             }
             return line with { VatReference = snapshot, ExemptionReference = basisSnapshot, ExemptionBasis = basis };
         }).ToArray();
-        if (tx is not null) await tx.CommitAsync(ct);
         return draft with { CurrencyReference = currency, Lines = lines };
     }
     public async Task VerifyWriteAsync(Guid tenant, string user, SalesInvoiceDraft draft, SalesInvoiceDraft? previous, CancellationToken ct)

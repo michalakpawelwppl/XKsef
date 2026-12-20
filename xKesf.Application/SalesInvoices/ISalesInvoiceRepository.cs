@@ -8,6 +8,13 @@ public sealed record SalesInvoiceListItem(Guid Id, DocumentStatus DocumentStatus
 
 public interface ISalesInvoiceRepository
 {
+    async Task<SalesInvoice> WriteDraftAsync(Guid tenant, Guid id, byte[]? version, Func<SalesInvoice?, CancellationToken, Task<SalesInvoice>> prepare, CancellationToken ct, Func<CancellationToken, Task> authorize)
+    {
+        var old = version is null ? null : await GetAsync(tenant, id, true, ct) ?? throw new KeyNotFoundException();
+        var invoice = await prepare(old, ct);
+        if (version is null) await AddAsync(invoice, ct, authorize); else await SaveAsync(invoice, version, ct, authorize);
+        return invoice;
+    }
     Task<SalesInvoice?> GetAsync(Guid tenantId, Guid id, bool tracking, CancellationToken cancellationToken);
     Task<bool> HasForeignIdsAsync(Guid tenantId, Guid? invoiceId, IReadOnlyCollection<Guid> lines, IReadOnlyCollection<Guid> participants, CancellationToken cancellationToken);
     Task<SalesInvoiceListPage> ListAsync(Guid tenantId, SalesInvoiceListQuery query, CancellationToken cancellationToken);

@@ -191,6 +191,8 @@ public sealed partial class SalesInvoice
 
 public sealed class SalesInvoiceLine
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public Guid? SourceProductId { get; private set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public ProductSourceSnapshot? ProductSourceSnapshot { get; private set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public xKsef.Domain.ReferenceData.ReferenceValueSnapshot? VatReference { get; private set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public xKsef.Domain.ReferenceData.ReferenceValueSnapshot? ExemptionReference { get; private set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public string? TaxSelectionOrigin { get; private set; }
@@ -232,6 +234,7 @@ public sealed class SalesInvoiceLine
     public decimal? VatBaseRoundingAdjustment { get; private set; }
     internal void Apply(SalesInvoiceLineInput input, int ordinal, CalculatedInvoiceLine? result)
     {
+        SourceProductId = input.SourceProductId; ProductSourceSnapshot = input.ProductSourceSnapshot;
         VatReference = input.VatReference; ExemptionReference = input.ExemptionReference; TaxSelectionOrigin = input.TaxSelectionOrigin; ExemptionMode = input.ExemptionMode; ExemptionReferenceId = input.ExemptionReferenceId; Ordinal = ordinal; Description = input.Description; Unit = input.Unit; Quantity = input.Quantity; UnitPrice = input.UnitPrice;
         PriceBasis = input.PriceBasis; TaxCode = input.TaxCode; Discount = input.Discount; ProductCode = input.ProductCode;
         Gtin = input.Gtin; Pkwiu = input.Pkwiu; Cn = input.Cn; Gtu = input.Gtu;
@@ -241,7 +244,7 @@ public sealed class SalesInvoiceLine
         GlobalDiscountAllocation = result?.GlobalDiscountAllocation ?? 0m; VatRoundingAdjustment = result?.VatRoundingAdjustment ?? 0m;
         VatAmountOrigin = result?.VatAmountOrigin; VatBaseRoundingAdjustment = result?.VatBaseRoundingAdjustment;
     }
-    public SalesInvoiceLineInput ToInput() => new() { VatReference = VatReference, ExemptionReference = ExemptionReference, TaxSelectionOrigin = TaxSelectionOrigin, ExemptionMode = ExemptionMode, ExemptionReferenceId = ExemptionReferenceId, Id = Id, Description = Description, Unit = Unit, Quantity = Quantity, UnitPrice = UnitPrice, PriceBasis = PriceBasis, TaxCode = TaxCode, Discount = Discount, ProductCode = ProductCode, Gtin = Gtin, Pkwiu = Pkwiu, Cn = Cn, Gtu = Gtu, SaleDate = SaleDate, TaxTreatment = TaxTreatment, ExemptionBasis = ExemptionBasis, Procedure = Procedure, Pkob = Pkob, Annex15 = Annex15, ExciseAmount = ExciseAmount };
+    public SalesInvoiceLineInput ToInput() => new() { SourceProductId = SourceProductId, ProductSourceSnapshot = ProductSourceSnapshot, VatReference = VatReference, ExemptionReference = ExemptionReference, TaxSelectionOrigin = TaxSelectionOrigin, ExemptionMode = ExemptionMode, ExemptionReferenceId = ExemptionReferenceId, Id = Id, Description = Description, Unit = Unit, Quantity = Quantity, UnitPrice = UnitPrice, PriceBasis = PriceBasis, TaxCode = TaxCode, Discount = Discount, ProductCode = ProductCode, Gtin = Gtin, Pkwiu = Pkwiu, Cn = Cn, Gtu = Gtu, SaleDate = SaleDate, TaxTreatment = TaxTreatment, ExemptionBasis = ExemptionBasis, Procedure = Procedure, Pkob = Pkob, Annex15 = Annex15, ExciseAmount = ExciseAmount };
 }
 
 public sealed class SalesInvoicePartySnapshot

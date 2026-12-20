@@ -7,7 +7,7 @@ using xKsef.Application.InvoiceNumbering;
 
 namespace xKsef.Application.SalesInvoices;
 
-public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITenantService tenants, IContractorService contractors, SalesInvoiceCalculator calculator, TimeProvider clock, SalesInvoiceIssuanceValidator issuanceValidator, ITenantPermissionService permissions, IInvoiceNumberSeriesRepository numberSeries, ISalesInvoiceApprovalSnapshotWriter snapshots, xKsef.Application.ReferenceData.IVatSettingsService references) : ISalesInvoiceService
+public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITenantService tenants, IContractorService contractors, SalesInvoiceCalculator calculator, TimeProvider clock, SalesInvoiceIssuanceValidator issuanceValidator, ITenantPermissionService permissions, IInvoiceNumberSeriesRepository numberSeries, ISalesInvoiceApprovalSnapshotWriter snapshots, xKsef.Application.ReferenceData.IVatSettingsService references, ISalesInvoiceProductSources? productSources = null) : ISalesInvoiceService
 {
     public async Task<InvoiceCalculationResult> PreviewAsync(Guid tenantId, string userId, SalesInvoiceDraft draft, CancellationToken cancellationToken)
     {
@@ -57,12 +57,15 @@ public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITen
     public async Task<SalesInvoice> CreateAsync(Guid tenantId, string userId, SalesInvoiceDraft draft, CancellationToken cancellationToken = default, Guid? invoiceId = null)
     {
         await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, cancellationToken);
-        var prepared = await PrepareAsync(tenantId, draft, null, cancellationToken);
-        prepared = await references.ResolveAsync(tenantId, userId, prepared, null, cancellationToken);
-        var required = await tenants.GetDefaultIsKsefRequiredAsync(tenantId, cancellationToken);
-        var invoice = SalesInvoice.Create(tenantId, prepared, userId, clock.GetUtcNow(), calculator, required, invoiceId);
-        await repository.AddAsync(invoice, cancellationToken, async ct => { await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, ct); await references.VerifyWriteAsync(tenantId, userId, prepared, null, ct); });
-        return invoice;
+        var id = invoiceId ?? Guid.NewGuid();
+        return await repository.WriteDraftAsync(tenantId, id, null, async (_, ct) =>
+        {
+            var prepared = await PrepareAsync(tenantId, draft, null, ct);
+            prepared = productSources is null ? await references.ResolveAsync(tenantId, userId, prepared, null, ct) : await productSources.PrepareAsync(tenantId, userId, id, null, prepared, null, ct);
+            if (productSources is null) await references.VerifyWriteAsync(tenantId, userId, prepared, null, ct);
+            var required = await tenants.GetDefaultIsKsefRequiredAsync(tenantId, ct);
+            return SalesInvoice.Create(tenantId, prepared, userId, clock.GetUtcNow(), calculator, required, id);
+        }, cancellationToken, ct => AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, ct));
     }
 
     public async Task<SalesInvoice?> GetAsync(Guid tenantId, Guid id, string userId, CancellationToken cancellationToken = default)
@@ -105,13 +108,18 @@ public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITen
     public async Task<SalesInvoice> UpdateAsync(Guid tenantId, Guid id, string userId, byte[] expectedVersion, SalesInvoiceDraft draft, CancellationToken cancellationToken = default)
     {
         await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, cancellationToken);
-        var invoice = await LoadAsync(tenantId, id, expectedVersion, cancellationToken);
-        var oldDraft = invoice.ToDraft();
-        var prepared = await PrepareAsync(tenantId, draft, invoice, cancellationToken);
-        prepared = await references.ResolveAsync(tenantId, userId, prepared, oldDraft, cancellationToken);
-        invoice.UpdateDraft(prepared, userId, clock.GetUtcNow(), calculator);
-        await repository.SaveAsync(invoice, expectedVersion, cancellationToken, async ct => { await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, ct); await references.VerifyWriteAsync(tenantId, userId, prepared, oldDraft, ct); });
-        return invoice;
+        if (expectedVersion is not { Length: 8 }) throw Invalid("version", "Wymagana wersja dokumentu.");
+        return await repository.WriteDraftAsync(tenantId, id, expectedVersion, async (existing, ct) =>
+        {
+            var invoice = existing ?? throw new KeyNotFoundException();
+            if (!invoice.RowVersion.SequenceEqual(expectedVersion) || !invoice.CanEditDraft) throw new SalesInvoiceConflictException();
+            var previous = invoice.ToDraft();
+            var prepared = await PrepareAsync(tenantId, draft, invoice, ct);
+            prepared = productSources is null ? await references.ResolveAsync(tenantId, userId, prepared, previous, ct) : await productSources.PrepareAsync(tenantId, userId, id, expectedVersion, prepared, previous, ct);
+            if (productSources is null) await references.VerifyWriteAsync(tenantId, userId, prepared, previous, ct);
+            invoice.UpdateDraft(prepared, userId, clock.GetUtcNow(), calculator);
+            return invoice;
+        }, cancellationToken, ct => AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesEditDraft, ct));
     }
 
     public async Task<SalesInvoice> RecalculateAsync(Guid tenantId, Guid id, string userId, byte[] expectedVersion, CancellationToken cancellationToken = default)

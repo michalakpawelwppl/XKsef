@@ -11,6 +11,9 @@ internal static class SalesInvoiceSnapshotValidation
         void Require([System.Diagnostics.CodeAnalysis.DoesNotReturnIf(false)] bool condition) { if (!condition) throw new SalesInvoiceApprovalSnapshotException("SnapshotIncomplete", "Snapshot nie zawiera kompletnych, spójnych danych zatwierdzonej faktury."); }
         Require(p.Input is { Lines.Count: > 0, Seller: not null, Buyer: not null, Fa3.Qualifications: not null, Participants: not null, ExchangeRates: not null, Details: not null });
         var input = p.Input!; var c = p.Calculations;
+        Require(p.ProjectionVersion is "fa3-model-v1" or "fa3-model-v2" or "fa3-model-v3");
+        Require(p.Disclosure?.Version == p.ProjectionVersion);
+        Require(p.ProjectionVersion == "fa3-model-v3" || input.Lines!.All(l => l.SourceProductId is null && l.ProductSourceSnapshot is null));
         Require(p.TenantId != Guid.Empty && p.InvoiceId != Guid.Empty && p.ApprovalId != Guid.Empty && p.SourceRevision > 0 && !string.IsNullOrWhiteSpace(p.ApprovedBy));
         Require(input.Details is { PaymentTerms: not null, BankAccounts: not null, AdditionalDescriptions: not null });
         Require(input.Details.AdditionalDescriptions.All(x => x is not null && (x.LineId is null || input.Lines!.Any(line => line is not null && line.Id == x.LineId))));
@@ -20,6 +23,8 @@ internal static class SalesInvoiceSnapshotValidation
         Require(!string.IsNullOrWhiteSpace(input.Seller!.Name) && !string.IsNullOrWhiteSpace(input.Buyer!.Name));
         foreach (var line in input.Lines!)
         {
+            Require((line.SourceProductId is null) == (line.ProductSourceSnapshot is null));
+            line.ProductSourceSnapshot?.Validate(line.SourceProductId);
             Require(line.Quantity is { Value: >= 0 } && line.UnitPrice is { Value: >= 0 } && line.PriceBasis is 0 or 1 && !string.IsNullOrWhiteSpace(line.TaxCode)
                 && !string.IsNullOrWhiteSpace(line.Description) && !string.IsNullOrWhiteSpace(line.Unit));
             if (line.TaxTreatment is { } tax) Require(tax.Version == 1 && tax.Kind is >= 0 and <= 7 && tax.ForeignVatRate is null);

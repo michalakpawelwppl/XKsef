@@ -39,6 +39,8 @@ public static class ApprovedSalesInvoiceComparison
         var persisted = document.Calculations is { Lines: not null } c
             ? c with { Lines = Array.AsReadOnly(c.Lines.Select(x => x with { LineDiscount = null }).ToArray()) } : document.Calculations;
         var currentInput = SalesInvoiceSnapshotCapture.Input(invoice);
+        if (document.ProjectionVersion is "fa3-model-v1" or "fa3-model-v2")
+            currentInput = currentInput with { Lines = currentInput.Lines!.Select(l => l with { SourceProductId = null, ProductSourceSnapshot = null }).ToArray() };
         // Historical JSON has no factor collection. Accept its absence only when the persisted invoice has none.
         // Keep the reader's null (unknown/not captured) intact; never hide an actual factor account change.
         if (document.Input?.Details?.FactorBankAccounts is null && currentInput.Details?.FactorBankAccounts is { Count: 0 })

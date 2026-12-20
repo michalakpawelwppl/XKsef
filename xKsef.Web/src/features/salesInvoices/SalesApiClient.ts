@@ -4,6 +4,7 @@ import type { ApiClient } from '../../platform/api/ApiClient';
 import { ApiError } from '../../platform/api/ApiError';
 import type { Calculation, Draft, Invoice, Options } from './types';
 import { Exact } from './exact';
+import { calculationInput, writeDraft } from './productSources';
 const root = '/api/sales-invoices';
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ApiError(502, 'Nieprawidłowa odpowiedź API faktury.');
@@ -41,17 +42,17 @@ export class SalesApiClient {
   }
   async get(id: string, signal?: AbortSignal) { return readInvoice(await this.api.request(`${root}/${encodeURIComponent(id)}`, { scope: 'tenant', signal })); }
   async list(page: number, signal?: AbortSignal) { return await this.api.request<{ items: { id: string; updatedAt: string; gross: string | null; currency: string }[]; totalCount: number; allowedActions: { action: string; allowed: boolean }[] }>(`${root}?status=Draft&page=${page}&pageSize=50`, { scope: 'tenant', signal }); }
-  async preview(draft: Draft, signal: AbortSignal) { return calculation(await this.api.request<unknown>(`${root}/preview`, { method: 'POST', body: { draft }, scope: 'tenant', signal })); }
+  async preview(draft: Draft, signal: AbortSignal) { return calculation(await this.api.request<unknown>(`${root}/preview`, { method: 'POST', body: { draft: calculationInput(draft) }, scope: 'tenant', signal })); }
   async convert(draft: Draft, lineId: string, targetBasis: string, signal: AbortSignal) {
-    const r = await this.api.request<{ succeeded: boolean; message: string; line: Draft['lines'][number] | null }>(`${root}/convert-price`, { method: 'POST', body: { draft, lineId, targetBasis }, scope: 'tenant', signal });
+    const r = await this.api.request<{ succeeded: boolean; message: string; line: Draft['lines'][number] | null }>(`${root}/convert-price`, { method: 'POST', body: { draft: calculationInput(draft), lineId, targetBasis }, scope: 'tenant', signal });
     if (!r || typeof r.succeeded !== 'boolean') throw new ApiError(502, 'Nieprawidłowa odpowiedź konwersji ceny.');
     if (r.succeeded && (!r.line || r.line.id !== lineId || r.line.priceBasis !== targetBasis || typeof r.line.unitPrice !== 'string')) throw new ApiError(502, 'Nieprawidłowy wynik konwersji ceny.');
-    return { succeeded: r.succeeded, message: r.message, convertedLine: r.line! };
+    return { succeeded: r.succeeded, message: r.message, convertedLine: { ...draft.lines.find(l => l.id === lineId)!, ...r.line! } };
   }
   async create(id: string, operationId: string, data: Draft, signal: AbortSignal) {
-    const r = await this.api.request<{ current: unknown; inProgress: boolean }>(root, { method: 'POST', scope: 'tenant', body: { invoiceId: id, operationId, data }, signal });
+    const r = await this.api.request<{ current: unknown; inProgress: boolean }>(root, { method: 'POST', scope: 'tenant', body: { invoiceId: id, operationId, data: writeDraft(data) }, signal });
     if (r.inProgress) throw new ApiError(202, 'Operacja trwa. Ponów sprawdzenie tym samym żądaniem.');
     return readInvoice(r.current);
   }
-  async update(id: string, version: string, draft: Draft, signal: AbortSignal) { return readInvoice(await this.api.request(`${root}/${encodeURIComponent(id)}`, { method: 'PUT', body: { version, draft }, scope: 'tenant', signal })); }
+  async update(id: string, version: string, draft: Draft, signal: AbortSignal) { return readInvoice(await this.api.request(`${root}/${encodeURIComponent(id)}`, { method: 'PUT', body: { version, draft: writeDraft(draft) }, scope: 'tenant', signal })); }
 }

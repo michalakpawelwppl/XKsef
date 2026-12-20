@@ -50,10 +50,12 @@ public sealed class Product
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
     public byte[] RowVersion { get; set; } = [];
+    public ProductCreationSource? CreationSource { get; set; }
     public string CreationHashVersion { get; set; } = "product-create/v1";
     public byte[] CreationPayloadHash { get; set; } = [];
     public List<ProductPrice> Prices { get; set; } = [];
 }
+public sealed record ProductCreationSource(string Kind, Guid? InvoiceId, Guid LineId, string? InvoiceVersion);
 public sealed class ProductPrice
 {
     public Guid TenantId { get; set; }
