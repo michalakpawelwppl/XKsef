@@ -84,6 +84,13 @@ async function mockSharedSession(context: BrowserContext): Promise<SharedSession
       return reply({ seller: { name: 'Sprzedawca', identifierKind: 'Nip', identifier: '8567346215' }, series: [], currencies: ['PLN'], taxCodes: ['23'], allowedActions: [{ action: 'create', allowed: true, reasons: [] }] });
     }
     if (path === '/api/sales-invoices') return reply({ items: [], totalCount: 0, allowedActions: [] });
+    // The 6C invoice form probes catalog access. Legacy manual-form fixtures explicitly deny it.
+    if (path === '/api/products') {
+      if (!access.get(owner)?.some(tenant => tenant.id === headers['x-tenant-id'])) return reply({}, 403);
+      const query = new URL(request.url()).searchParams;
+      expect(Object.fromEntries(query)).toEqual({ active: 'active', page: '1', pageSize: '1' });
+      return reply({ permission: 'Products.Read' }, 403);
+    }
     expect(path).toBe('/api/invoices/query');
     if (!access.get(owner)?.some(tenant => tenant.id === headers['x-tenant-id'])) return reply({}, 403);
     const pending = nextQuery; nextQuery = null;

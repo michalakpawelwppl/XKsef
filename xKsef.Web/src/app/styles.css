@@ -505,3 +505,17 @@ box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
 .vat-settings-table { width: 100%; border-collapse: collapse; }
 .vat-settings-table th, .vat-settings-table td { text-align: left; padding: 5px; border-bottom: 1px solid #dce4ed; }
 .vat-settings-page button { padding: 5px 9px; margin: 3px; }
+.product-line-editor { display: flex; width: 100%; height: 100%; }
+.product-line-editor input { min-width: 0; width: 100%; }
+.product-line-editor button { flex: 0 0 30px; padding: 0 4px; }
+.product-hints { max-height: 300px; overflow: auto; padding: 6px; border: 1px solid #8eafd1; border-radius: 4px; background: white; color: #21334b; box-shadow: 0 4px 14px #21334b33; font-size: 13px; }
+.product-hints [role=option] { padding: 8px; cursor: pointer; border-bottom: 1px solid #dce4ed; }
+.product-hints .product-hint-active { background: #e2eefc; outline: 1px solid #245ca0; }
+.product-operation-progress { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px; background: #eef4fa; }
+.product-picker-dialog { width: min(1120px, 96vw); max-width: 96vw; }
+.product-picker-grid { height: min(420px, 44vh); width: 100%; }
+.product-picker-dialog .table-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.product-picker-dialog .table-toolbar label { min-width: 140px; }
+.product-duplicates { max-height: 55vh; overflow: auto; }
+.product-duplicates fieldset { margin: 8px 0; }
+.product-picker-dialog progress { display: block; width: 100%; margin: 10px 0; }

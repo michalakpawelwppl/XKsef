@@ -1,0 +1,150 @@
+{
+  "context": {
+    "id": "afd39527-dab2-4ba9-a54b-71d09682f69c",
+    "format": 1,
+    "tenantId": "d922bdf6-801e-4f50-9b12-346fca8c5b76",
+    "actorId": "0d9bb220-7786-4093-84f6-c44659e939c8",
+    "invoiceId": null,
+    "invoiceVersion": null,
+    "currency": "PLN",
+    "catalogSequence": 2,
+    "catalogVersion": "central-technical-2026-12-13",
+    "catalogIntegrity": "8825D5A38C35A2C15252BA963038C055B822D074040A98CB303E2A97B36B9E28",
+    "companyVersion": null,
+    "userVersion": null
+  },
+  "items": [
+    {
+      "proposal": {
+        "sourceProductId": "33b8434e-8e61-4a78-8530-d907c3ddc752",
+        "productSourceSnapshot": {
+          "format": 1,
+          "productId": "33b8434e-8e61-4a78-8530-d907c3ddc752",
+          "name": {
+            "sourceVersion": "AAAAAAAAB9E=",
+            "value": "6C rzeczywisty A"
+          },
+          "identity": {
+            "sourceVersion": "AAAAAAAAB9E=",
+            "value": {
+              "code": null,
+              "unit": "szt.",
+              "gtin": null,
+              "pkwiu": null,
+              "cn": null,
+              "pkob": null,
+              "gtu": null,
+              "procedure": null
+            }
+          },
+          "vat": {
+            "sourceVersion": "AAAAAAAAB9E=",
+            "value": {
+              "productTaxCode": "23",
+              "taxCode": "23",
+              "taxTreatment": null,
+              "reference": {
+                "sequence": 2,
+                "version": "central-technical-2026-12-13",
+                "entryId": "vat-23",
+                "value": "{\"Id\":\"vat-23\",\"Code\":\"23\",\"Value\":23,\"Treatment\":0,\"Description\":\"23%\",\"SourceId\":\"fa3\",\"NumericRateValue\":23}",
+                "origin": "Product"
+              },
+              "origin": "Product",
+              "productReference": {
+                "sequence": 2,
+                "version": "central-technical-2026-12-13",
+                "entryId": "vat-23",
+                "value": "{\"Id\":\"vat-23\",\"Code\":\"23\",\"Value\":23,\"Treatment\":0,\"Description\":\"23%\",\"SourceId\":\"fa3\",\"NumericRateValue\":23}",
+                "origin": "Catalog"
+              }
+            }
+          },
+          "exemption": {
+            "sourceVersion": "AAAAAAAAB9E=",
+            "value": {
+              "productMode": "Inherit",
+              "mode": "Inherit",
+              "basis": null,
+              "referenceId": null,
+              "reference": null,
+              "origin": "System",
+              "productBasis": null,
+              "productReferenceId": null,
+              "productReference": null
+            }
+          },
+          "annex15": {
+            "sourceVersion": "AAAAAAAAB9E=",
+            "value": 0
+          },
+          "price": {
+            "sourceVersion": "AAAAAAAAB9E=",
+            "value": {
+              "currency": "PLN",
+              "hasEntry": true,
+              "amount": "10.00000000",
+              "priceBasis": "Net",
+              "currencyReference": {
+                "sequence": 2,
+                "version": "central-technical-2026-12-13",
+                "entryId": "PLN",
+                "value": "{\"Code\":\"PLN\",\"Name\":\"Zloty\",\"Symbol\":null,\"MinorUnits\":2,\"IsActive\":true,\"Period\":{\"From\":null,\"Until\":null,\"FromKind\":0,\"UntilKind\":0},\"WithdrawalPeriod\":null,\"SourceId\":\"iso-current\"}",
+                "origin": "Catalog"
+              }
+            }
+          }
+        },
+        "vatReference": {
+          "sequence": 2,
+          "version": "central-technical-2026-12-13",
+          "entryId": "vat-23",
+          "value": "{\"Id\":\"vat-23\",\"Code\":\"23\",\"Value\":23,\"Treatment\":0,\"Description\":\"23%\",\"SourceId\":\"fa3\",\"NumericRateValue\":23}",
+          "origin": "Product"
+        },
+        "taxSelectionOrigin": "Explicit",
+        "exemptionMode": "Inherit",
+        "id": "4591648f-9787-4acd-aed4-830eac93eb03",
+        "description": "6C rzeczywisty A",
+        "unit": "szt.",
+        "quantity": "1",
+        "unitPrice": "10.00000000",
+        "priceBasis": "Net",
+        "taxCode": "23",
+        "discount": {
+          "kind": "Percent",
+          "value": "0"
+        },
+        "productCode": null,
+        "gtin": null,
+        "pkwiu": null,
+        "cn": null,
+        "gtu": null,
+        "saleDate": null,
+        "taxTreatment": null,
+        "exemptionBasis": null,
+        "procedure": null,
+        "pkob": null,
+        "annex15": {
+          "value": "Unknown",
+          "suggestedValue": null,
+          "confirm": false,
+          "reason": null
+        },
+        "exciseAmount": null
+      },
+      "selection": {
+        "stepId": "4e20a9e0-c8da-450f-ae4f-0933688c6e4b",
+        "contextId": "afd39527-dab2-4ba9-a54b-71d09682f69c",
+        "kind": "Select",
+        "productId": "33b8434e-8e61-4a78-8530-d907c3ddc752",
+        "productVersion": "AAAAAAAAB9E=",
+        "groups": [],
+        "resultDigest": "XdkoYsw6Sk8vu4GBmlHx7sT2mlg8TudsCaEfClpULsU=",
+        "explicitTaxCode": null,
+        "creationIdentity": null
+      },
+      "requiresTaxSelection": false
+    }
+  ]
+}

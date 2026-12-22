@@ -1,4 +1,5 @@
 import { Exact, fixed } from './exact';
+import { MAX_LINE_QUANTITY } from './lineQuantity';
 import type { Calculation, Draft, Group, Issue, Line, LineResult } from './types';
 const zero = new Exact(0n), hundred = new Exact(100n), maxMoney = 999999999999999999n;
 const rates: Readonly<Record<string, bigint>> = { '23': 23n, '22': 22n, '8': 8n, '7': 7n, '5': 5n, '4': 4n, '3': 3n, '0 KR': 0n, '0 WDT': 0n, '0 EX': 0n, zw: 0n, 'np I': 0n, 'np II': 0n, oo: 0n };
@@ -25,7 +26,7 @@ export function calculate(draft: Draft, supported?: readonly string[]): Calculat
     if (n.n * 10n ** BigInt(scale) % n.d || magnitude.gt(Exact.parse(max))) throw new Error('Invalid');
   };
   for (const l of draft.lines) {
-    check(l.quantity, 6, '9999999999999999.999999'); check(l.unitPrice, 8, '99999999999999.99999999');
+    check(l.quantity, 6, MAX_LINE_QUANTITY); check(l.unitPrice, 8, '99999999999999.99999999');
     if (!(l.taxCode in rates)) throw new Error('Invalid');
     if (l.discount) check(l.discount.value, l.discount.kind === 'Percent' ? 4 : l.discount.kind === 'Amount' ? 2 : 8, l.discount.kind === 'UnitAmount' ? '99999999999999.99999999' : '9999999999999999.99');
   }

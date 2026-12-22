@@ -1,6 +1,6 @@
 import { useMemo, useRef, useEffect, useState } from 'react';
 import { AgGridReact } from 'ag-grid-react';
-import { ClientSideRowModelModule, ClientSideRowModelApiModule, ScrollApiModule, EventApiModule, DateEditorModule, TextEditorModule, SelectEditorModule, RenderApiModule, RowApiModule, LocaleModule, CellStyleModule, themeQuartz } from 'ag-grid-community';
+import { ClientSideRowModelModule, ClientSideRowModelApiModule, ScrollApiModule, EventApiModule, DateEditorModule, TextEditorModule, SelectEditorModule, CustomEditorModule, RenderApiModule, RowApiModule, LocaleModule, CellStyleModule, themeQuartz } from 'ag-grid-community';
 import type { ColDef, ValueSetterParams, GridApi, CellPosition } from 'ag-grid-community';
 import { AG_GRID_LOCALE_PL_PL } from '@ag-grid-community/locale';
 import type { FormState, FormAction } from './formState';
@@ -11,17 +11,19 @@ import { LineDetails } from './LineDetails';
 import { useLineGridLayout } from './useLineGridLayout';
 import { lineGridRows, lineDetailId } from './lineGridRows';
 import type { LineGridRow } from './lineGridRows';
-const modules = [ClientSideRowModelModule, ClientSideRowModelApiModule, ScrollApiModule, EventApiModule, DateEditorModule, TextEditorModule, SelectEditorModule, RenderApiModule, RowApiModule, LocaleModule, CellStyleModule];
+import { ProductLineEditor } from './ProductLineEditor';
+import type { ProductEditorTools } from './ProductLineEditor';
+const modules = [ClientSideRowModelModule, ClientSideRowModelApiModule, ScrollApiModule, EventApiModule, DateEditorModule, TextEditorModule, SelectEditorModule, CustomEditorModule, RenderApiModule, RowApiModule, LocaleModule, CellStyleModule];
 const theme = themeQuartz.withParams({ accentColor: '#245ca0', backgroundColor: '#ffffff', foregroundColor: '#21334b', headerBackgroundColor: '#f4f7fb', borderColor: '#dce4ed', fontFamily: 'Segoe UI, system-ui, sans-serif', fontSize: 13, spacing: 5 });
-interface Props { state: FormState; dispatch: (action: FormAction) => void; disabled: boolean; results: LineResult[]; issues: Issue[]; taxCodes: string[]; catalog?: import('../referenceData/ReferenceCatalogClient').ReferenceCatalog | null; defaultExemption?: import('../referenceData/VatSettingsClient').ExemptionBasis | null; convert: (id: string, basis: Basis) => void; duplicate: (line: Line) => void; remove: (line: Line) => void; add: () => void; grid: { current: GridApi<LineGridRow> | null } }
-export function LineGrid({ state, dispatch, disabled, results, issues, taxCodes, catalog, defaultExemption, convert, duplicate, remove, grid }: Props) {
+interface Props { state: FormState; dispatch: (action: FormAction) => void; disabled: boolean; results: LineResult[]; issues: Issue[]; taxCodes: string[]; catalog?: import('../referenceData/ReferenceCatalogClient').ReferenceCatalog | null; defaultExemption?: import('../referenceData/VatSettingsClient').ExemptionBasis | null; convert: (id: string, basis: Basis) => void; duplicate: (line: Line) => void; remove: (line: Line) => void; add: () => void; grid: { current: GridApi<LineGridRow> | null }; productTools?: ProductEditorTools }
+export function LineGrid({ state, dispatch, disabled, results, issues, taxCodes, catalog, defaultExemption, convert, duplicate, remove, grid, productTools }: Props) {
   const { container, overflow, onReady } = useLineGridLayout(grid);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
   const reveal = useRef<string | null>(null);
   const rows = useMemo(() => lineGridRows(state.draft.lines, expanded), [state.draft.lines, expanded, disabled, issues]);
   const positions = useMemo(() => new Map(rows.flatMap((r, index) => r.kind === 'line' ? [[r.line.id, index] as const] : [])), [rows]);
-  const context = useRef({ state, dispatch, disabled, issues, closeDetails, revealDetails, catalog, defaultExemption });
-  context.current = { state, dispatch, disabled, issues, closeDetails, revealDetails, catalog, defaultExemption };
+  const context = useRef({ state, dispatch, disabled, issues, closeDetails, revealDetails, catalog, defaultExemption, productTools });
+  context.current = { state, dispatch, disabled, issues, closeDetails, revealDetails, catalog, defaultExemption, productTools };
   function revealDetails(id: string) {
     const api = grid.current;
     if (reveal.current !== id || !api || api.isDestroyed()) return;
@@ -86,7 +88,11 @@ export function LineGrid({ state, dispatch, disabled, results, issues, taxCodes,
     }, cellClassRules: { 'sales-cell-error': p => !!p.data && (!!state.invalid[`${p.data.line.id}.${field}`] || issues.some(i => i.path.startsWith(`lines[${p.data?.line.id}].${field}`))) } });
     return [
       { colId: 'ordinal', headerName: 'Lp.', width: 65, valueGetter: p => p.data?.kind === 'line' ? p.data.ordinal : '', pinned: 'left' },
-      { ...text('description', 'Nazwa', 250), pinned: 'left' }, text('unit', 'Jednostka', 100), number('quantity', 'Ilość'), number('unitPrice', 'Cena'),
+      { ...text('description', 'Nazwa', 250), pinned: 'left', ...(productTools?.canRead ? { cellEditor:ProductLineEditor,suppressKeyboardEvent:p => {
+        if(p.editing&&p.event.key==='F2')return true;
+        const editor=p.event.target instanceof Element?p.event.target.closest<HTMLElement>('.product-line-editor'):null;
+        return !!p.editing && !!editor && editor.dataset.productOpen==='true'&&(['ArrowDown','ArrowUp','Escape'].includes(p.event.key)||p.event.key==='Enter'&&editor.dataset.productActive==='true');
+      } } : {}) }, text('unit', 'Jednostka', 100), number('quantity', 'Ilość'), number('unitPrice', 'Cena'),
       { ...text('priceBasis', 'Typ ceny', 115), cellEditor: 'agSelectCellEditor', cellEditorParams: { values: ['Net', 'Gross'] }, valueFormatter: p => p.value === 'Gross' ? 'Brutto' : 'Netto' },
       { ...text('taxCode', 'VAT', 110), cellEditor: 'agSelectCellEditor', cellEditorParams: (p: { data?: LineGridRow }) => ({ values: p.data && !taxCodes.includes(p.data.line.taxCode) ? [p.data.line.taxCode, ...taxCodes] : taxCodes }) },
       { ...text('discountKind', 'Rodzaj rabatu', 145), valueGetter: p => p.data?.line.discount?.kind ?? 'Percent', cellEditor: 'agSelectCellEditor', cellEditorParams: { values: ['Percent', 'Amount', 'UnitAmount'] }, valueFormatter: p => ({ Percent: '%', Amount: 'Kwota pozycji', UnitAmount: 'Kwota/jedn.' })[p.value as 'Percent'] },
@@ -101,13 +107,13 @@ export function LineGrid({ state, dispatch, disabled, results, issues, taxCodes,
           const line = p.data.line, open = expanded.has(line.id);
           return <div className="sales-line-actions" onKeyDown={e => { if (['Enter', ' ', 'Tab'].includes(e.key)) e.stopPropagation(); }}>
             <button type="button" className="sales-icon-button" title={open ? 'Zamknij szczegóły' : 'Szczegóły'} aria-label={open ? 'Zamknij szczegóły' : 'Szczegóły'} aria-expanded={open} aria-controls={open ? lineDetailId(line.id) : undefined} onClick={() => details(line, true)}><img src={'/icons/chevron-' + (open ? 'up' : 'down') + '.svg'} alt="" /></button>
-            <button type="button" className="sales-icon-button" title="Duplikuj pozycję" aria-label="Duplikuj pozycję" disabled={disabled || state.draft.lines.length >= 10000} onClick={() => duplicate(line)}><img src="/icons/copy.svg" alt="" /></button>
+            <button type="button" className="sales-icon-button" title="Duplikuj pozycję" aria-label="Duplikuj pozycję" disabled={disabled || productTools?.busy || state.draft.lines.length >= 10000} onClick={() => duplicate(line)}><img src="/icons/copy.svg" alt="" /></button>
             <button type="button" className="sales-icon-button sales-delete-button" title="Usuń pozycję" aria-label="Usuń pozycję" disabled={disabled} onClick={() => remove(line)}><img src="/icons/trash.svg" alt="" /></button>
           </div>;
         },
       },
     ];
-  }, [disabled, state, taxCodes, results, issues, expanded, duplicate, remove]);
+  }, [disabled, state, taxCodes, results, issues, expanded, duplicate, remove, productTools]);
   // valueSetter commits synchronously into the form reducer. Returning false
   // keeps row ownership in React instead of letting the grid mutate our data.
   function edit(e: ValueSetterParams<LineGridRow>) {

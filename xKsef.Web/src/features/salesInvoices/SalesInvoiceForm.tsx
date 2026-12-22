@@ -10,7 +10,7 @@ import { ContractorDialog } from '../contractors/ContractorDialog';
 import { GusSearchDialog } from '../contractors/GusSearchDialog';
 import { GusResultsDialog } from '../contractors/GusResultsDialog';
 import { SalesApiClient } from './SalesApiClient';
-import { duplicateDraftLine } from './productSources';
+import { useInvoiceProducts } from './useInvoiceProducts';
 import { newDraft, reducer } from './formState';
 import type { FormState, FormAction } from './formState';
 import { LineGrid } from './LineGrid';
@@ -44,9 +44,16 @@ export function SalesInvoiceForm() {
   const documentId = useRef(id ?? crypto.randomUUID()), current = useRef(state); current.current = state;
   const pending = useRef<{ operation: string; draft: Draft; revision: number } | null>(null), controllers = useRef(new Set<AbortController>());
   const savingRequest = useRef(false), conversions = useRef(new Set<Promise<boolean>>());
+  const sourceConflict = useRef(false);
   const grid = useRef<GridApi<LineGridRow> | null>(null), currencyDialog = useRef<HTMLDialogElement>(null), gusController = useRef<AbortController | null>(null);
   const dirty = !!state && state.revision !== state.savedRevision;
   const editable = !!options && (invoice ? invoice.documentStatus === 'Draft' && invoice.allowedActions.some(a => a.action === 'updateDraft' && a.allowed) : options.allowedActions.some(a => a.action === 'create' && a.allowed));
+  async function editorBarrier() {
+    flushSync(() => grid.current?.stopEditing());
+    while (conversions.current.size) if ((await Promise.all([...conversions.current])).some(succeeded => !succeeded)) return false;
+    return true;
+  }
+  const products = useInvoiceProducts({current,dispatch,state,options,editable,invoiceId:documentId.current,invoice,barrier:editorBarrier,locked:() => savingRequest.current || !!pending.current || sourceConflict.current,report:setError});
   const blocker = useBlocker(() => !!current.current && (current.current.revision !== current.current.savedRevision || (grid.current?.getEditingCells().length ?? 0) > 0));
   useEffect(() => { if (blocker.state === 'blocked') { if (leave()) blocker.proceed(); else blocker.reset(); } }, [blocker]);
   useEffect(() => { const guard = () => !current.current || (current.current.revision === current.current.savedRevision && !(grid.current?.getEditingCells().length ?? 0)) || leave(); return store.registerLeaveGuard(guard); }, [store]);
@@ -72,6 +79,8 @@ export function SalesInvoiceForm() {
   }
   async function save() {
     if (savingRequest.current || !editable) return;
+    try { await products.wait(); } catch(e) { setError(errorMessage(e)); return; }
+    if (savingRequest.current) return;
     savingRequest.current = true;
     const c = new AbortController(); controllers.current.add(c); setSaving(true); setError(''); setIssues([]);
     let version: string | null = null;
@@ -86,9 +95,9 @@ export function SalesInvoiceForm() {
       const attempt = pending.current;
       const saved = version ? await client.update(documentId.current, version, s.draft, c.signal) : await client.create(documentId.current, attempt!.operation, attempt!.draft, c.signal);
       const revision = version ? s.revision : attempt!.revision;
-      if (c.signal.aborted) return; pending.current = null; setInvoice(saved); dispatch({ type: 'saved', invoice: saved, revision }); setNotice('Zapisano projekt.');
+      if (c.signal.aborted) return; pending.current = null; sourceConflict.current = false; setInvoice(saved); dispatch({ type: 'saved', invoice: saved, revision, sentDraft: version ? s.draft : attempt!.draft }); setNotice('Zapisano projekt.');
       if (current.current?.revision === revision) { current.current = { ...s, savedRevision: revision }; void navigate('/app/invoices/sales', { state: { salesInvoiceQuery: location.state?.salesInvoiceQuery } }); }
-    } catch (e) { if (!c.signal.aborted) { setError(errorMessage(e)); if (e instanceof ApiError) { setIssues([...(e.details.issues ?? [])]); if (!version && [400, 422].includes(e.status)) pending.current = null; if (e.status === 409) setNotice('Konflikt wersji lub operacji. Zachowano lokalne dane. Otwórz aktualny projekt w osobnej karcie przed dalszym zapisem.'); } } }
+    } catch (e) { if (!c.signal.aborted) { setError(errorMessage(e)); if (e instanceof ApiError) { setIssues([...(e.details.issues ?? [])]); if (!version && [400, 422].includes(e.status)) pending.current = null; if (version && (e.status === 409 || e.mutationOutcomeUnknown)) sourceConflict.current = true; if (e.status === 409) setNotice('Konflikt wersji lub operacji. Zachowano lokalne dane. Otwórz aktualny projekt w osobnej karcie przed dalszym zapisem.'); } } }
     finally { savingRequest.current = false; controllers.current.delete(c); if (!c.signal.aborted) setSaving(false); }
   }
   async function fetchGus(kind: GusIdentifierType, identifier: string) {
@@ -163,7 +172,7 @@ const issues = [
       {buyer?.address && <label>Kraj adresu<input value={buyer.address.countryCode} maxLength={2} onChange={e => patch({ buyer: { ...buyer, address: { ...buyer.address!, countryCode: e.target.value.toUpperCase() } } })} /></label>}
       </div>{buyerChanged && <p>Dane dokumentu różnią się od kartoteki. <button onClick={() => linked && selectContractor(linked)}>Odśwież z kartoteki</button></p>}
     </fieldset>
-    <section><div className="sales-lines-heading"><h2>Pozycje faktury</h2><button className="sales-add-line" disabled={!editable || d.lines.length >= 10000} onClick={add}>Dodaj pozycję</button></div><LineGrid state={state} dispatch={dispatch} disabled={!editable} results={calculation?.lines ?? []} issues={issues} taxCodes={options.taxCodes} catalog={options.referenceCatalog} defaultExemption={options.defaultExemption} convert={(line, basis) => { const task = convert(line, basis); conversions.current.add(task); void task.finally(() => conversions.current.delete(task)); }} duplicate={line => { if (!editable || d.lines.length >= 10000) return; const copied = duplicateDraftLine(current.current?.draft ?? d, line); patch({ lines: copied.lines, productCopySources: copied.productCopySources }); }} remove={line => { if (!editable) return; patch({ lines: d.lines.filter(l => l.id !== line.id), details: { ...d.details, additionalDescriptions: d.details.additionalDescriptions?.filter(x => x.lineId !== line.id) ?? [] } }); }} add={add} grid={grid} />
+    <section><div className="sales-lines-heading"><h2>Pozycje faktury</h2><button className="sales-add-line" disabled={!editable || d.lines.length >= 10000} onClick={add}>Dodaj pozycję</button>{products.rights.canRead && <button type="button" disabled={!editable || saving || products.busy || !!pending.current || sourceConflict.current} onClick={() => products.openPicker()}>Wybierz produkty</button>}{!products.rights.canRead && editable && <button type="button" disabled={saving || products.busy} onClick={() => void products.recheck()}>Sprawdź dostęp do kartoteki</button>}</div><LineGrid state={state} dispatch={dispatch} disabled={!editable} results={calculation?.lines ?? []} issues={issues} taxCodes={options.taxCodes} catalog={options.referenceCatalog} defaultExemption={options.defaultExemption} convert={(line, basis) => { const task = convert(line, basis); conversions.current.add(task); void task.finally(() => conversions.current.delete(task)); }} duplicate={line => { if (!editable || savingRequest.current || products.busy || pending.current || sourceConflict.current) return; void editorBarrier().then(ok => { if (ok) dispatch({type:'duplicateLine',id:line.id}); }); }} remove={line => { if (!editable) return; void editorBarrier().then(ok => { if (ok) dispatch({type:'removeLine',id:line.id}); }); }} add={add} grid={grid} productTools={{client:products.client,...products.rights,busy:saving || products.busy || !!pending.current || sourceConflict.current,currency:d.currency,choose:products.choose,protect:products.protect,open:products.openPicker,fromLine:products.fromLine,denied:products.readDenied}} />
     </section>
     {d.currency !== 'PLN' && <fieldset disabled={!editable}><legend>Kurs ręczny {d.currency}/PLN</legend><p>Kurs nie jest pobierany automatycznie. Brak kursu nie usuwa wyników handlowych.</p><RateEditor state={state} dispatch={dispatch} /></fieldset>}
     <div className="sales-two-columns"><fieldset disabled={!editable}><legend>Płatność</legend>
@@ -178,6 +187,7 @@ const issues = [
     <footer className="sales-form-footer"><span aria-live="polite">Netto: {invalid ? '—' : displayMoney(calculation?.totals.net)} · VAT: {invalid ? '—' : displayMoney(calculation?.totals.vat)} · Brutto: {invalid ? '—' : displayMoney(calculation?.totals.gross)} {d.currency} · VAT PLN: {invalid ? '—' : displayMoney(calculation?.totals.vatPln)}</span><span>{dirty ? 'Niezapisane zmiany' : 'Bez niezapisanych zmian'}</span>
       <button className="primary-button" disabled={!editable || saving || invalid} onClick={() => void save()}>Zapisz projekt</button><button className="secondary-button" disabled={!editable || saving || invalid} onClick={() => void save()}>Zapisz i zamknij</button></footer>
 
+    {products.dialogs}
     {currency && <dialog ref={currencyDialog} className="contractor-dialog" onCancel={() => setCurrency('')}><h2>Zmiana waluty na {currency}</h2><p>Ceny nie zostaną przeliczone. Po potwierdzeniu ceny oraz kwotowe rabaty pozycji zostaną oznaczone jako brakujące do uzupełnienia w nowej walucie. Kurs dokumentu zostanie usunięty.</p><button onClick={() => setCurrency('')}>Anuluj</button><button onClick={() => { dispatch({ type: 'draft', clearRate: true, resetPrices: true, draft: { ...d, currency, exchangeRates: [], lines: d.lines.map(l => ({ ...l, unitPrice: null, discount: l.discount && l.discount.kind !== 'Percent' ? { ...l.discount, value: null } : l.discount })) } }); setCurrency(''); }}>Potwierdź i uzupełnij ceny</button></dialog>}
     {addingContractor && <ContractorDialog openingContext={opening} onClose={() => setAddingContractor(false)} onSaved={savedId => void createdContractor(savedId)} />}
     {gus && <GusSearchDialog loading={gusLoading} error={gusError} onSearch={(k,n) => void fetchGus(k,n)} onClose={() => { gusController.current?.abort(); setGusLoading(false); setGus(false); }} />}

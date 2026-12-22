@@ -5,7 +5,7 @@ import type { Issue } from './types';
 import { lineDetailId } from './lineGridRows';
 import type { LineGridRow } from './lineGridRows';
 
-export interface LineGridContext { current: { state: FormState; dispatch: (action: FormAction) => void; disabled: boolean; issues: Issue[]; closeDetails: (id: string) => void; revealDetails: (id: string) => void; catalog?: import('../referenceData/ReferenceCatalogClient').ReferenceCatalog | null; defaultExemption?: import('../referenceData/VatSettingsClient').ExemptionBasis | null } }
+export interface LineGridContext { current: { state: FormState; dispatch: (action: FormAction) => void; disabled: boolean; issues: Issue[]; closeDetails: (id: string) => void; revealDetails: (id: string) => void; catalog?: import('../referenceData/ReferenceCatalogClient').ReferenceCatalog | null; defaultExemption?: import('../referenceData/VatSettingsClient').ExemptionBasis | null; productTools?: import('./ProductLineEditor').ProductEditorTools } }
 
 export function LineDetails({ data, node, api, context }: ICellRendererParams<LineGridRow, unknown, LineGridContext>) {
   const panel = useRef<HTMLDivElement>(null);
@@ -58,6 +58,7 @@ export function LineDetails({ data, node, api, context }: ICellRendererParams<Li
         <label>Treść podstawy<input aria-label="Treść podstawy" value={(line.exemptionBasis as { text?: string }).text ?? ''} maxLength={256} readOnly={line.exemptionMode !== 'Explicit' || !!line.exemptionReferenceId} onChange={e => patchBasis('text', e.target.value)} /></label>
       </>}
     </fieldset>}
+    {context.current.productTools?.canRead&&<button type="button" disabled={disabled||!context.current.productTools.canWrite||context.current.productTools.busy} onClick={()=>context.current.productTools?.fromLine?.(line.id)}>Zapisz jako produkt</button>}
     <button type="button" onClick={() => context.current.closeDetails(line.id)}>Zamknij szczegóły</button>
   </div>;
 }
