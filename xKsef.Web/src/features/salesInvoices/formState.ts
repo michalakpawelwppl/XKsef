@@ -4,6 +4,9 @@ import { applySelection, consumeSavedProducts, incrementQuantity, pruneProductSt
 import type { AppliedSelection } from './productSelection';
 import type { SelectionContext } from './productSources';
 import { duplicateDraftLine } from './productSources';
+import { applyRefresh, applyCurrency, refreshGroups } from './productRefresh';
+import type { Comparison } from './productRefresh';
+import type { ResolvedItem } from './productSelection';
 export function emptyLine(): Line { return configuredLine(); }
 function configuredLine(taxCode = '23', references = false, exemption: unknown = null): Line { return { id: crypto.randomUUID(), description: '', unit: 'szt.', quantity: null, unitPrice: null, priceBasis: 'Net', taxCode, discount: { kind: 'Percent', value: '0' }, ...(references ? { taxSelectionOrigin: 'Default', exemptionMode: 'Inherit', exemptionBasis: taxCode === 'zw' ? exemption : null } : {}) }; }
 export function newDraft(options: Options, today: string): Draft { const due = new Date(today + 'T12:00:00'); due.setDate(due.getDate() + 14); return { kind: 'Vat', currency: 'PLN', vatMethod: 'PerLineNet', numberSeriesId: options.series.find(x => x.isDefault)?.id ?? null, plannedIssueDate: today, saleDate: today, saleDateMode: 'CommonDate', seller: options.seller, buyer: null, lines: [configuredLine(options.defaultTaxCode === undefined ? '23' : options.defaultTaxCode ?? '', !!options.referenceCatalog, options.defaultExemption)], exchangeRates: [], globalDiscount: null, globalDiscountBasis: 'Net', details: { paymentMethod: 6, paymentTerms: [{ dueDate: due.toLocaleDateString('sv-SE') }] } }; }
@@ -37,6 +40,7 @@ export type FormAction = { type: 'load'; draft: Draft; version?: string; options
   | { type: 'productStart'; operationId: string }
   | { type: 'productEnd'; operationId: string }
   | { type: 'duplicateLine'; id: string } | { type: 'removeLine'; id: string }
+  | { type: 'sourceApply'; expectedRevision:number; expectedVersion:string|null; documentKey:string; operationId:string; items:ResolvedItem[]; contexts:SelectionContext[]; currency?:string; comparison:Comparison }
   | { type: 'productSelection'; expectedRevision: number; expectedVersion: string|null; documentKey: string; operationId: string; items: AppliedSelection[]; contexts: SelectionContext[]; increments?: string[] };
 export function reducer(state: FormState | null, action: FormAction): FormState {
   if (action.type === 'load') return { documentKey: crypto.randomUUID(), defaultTaxCode: action.options?.defaultTaxCode, defaultExemption: action.options?.defaultExemption, references: !!action.options?.referenceCatalog, draft: action.draft, revision: 0, savedRevision: 0, version: action.version ?? null, raw: {}, invalid: {} };
@@ -44,6 +48,19 @@ export function reducer(state: FormState | null, action: FormAction): FormState 
   if (action.type === 'protectLine') return { ...state, protectedEmpty: action.protect ? [...new Set([...(state.protectedEmpty ?? []),action.id])] : state.protectedEmpty?.filter(id => id !== action.id) };
   if (action.type === 'productStart') return { ...state, productOperation: action.operationId };
   if (action.type === 'productEnd') return state.productOperation === action.operationId ? { ...state, productOperation: undefined } : state;
+  if (action.type === 'sourceApply') {
+    if(state.revision!==action.expectedRevision||state.version!==action.expectedVersion||state.documentKey!==action.documentKey||state.productOperation!==action.operationId)return state;
+    let draft:Draft;
+    try { draft=action.currency?applyCurrency(state.draft,action.currency,action.comparison,action.items,action.contexts):applyRefresh(state.draft,action.items,action.contexts); } catch { return state; }
+    const raw={...state.raw},invalid={...state.invalid},touchedFields={...state.touchedFields};
+    const clear=(key:string)=>{delete raw[key];delete invalid[key];touchedFields[key]=true;};
+    for(const item of action.items)for(const group of refreshGroups)if(group.mask.some(mask=>item.selection.groups.includes(mask)))for(const field of group.fields)clear(item.proposal.id+'.'+field);
+    if(action.currency){
+      for(const line of state.draft.lines){clear(line.id+'.unitPrice');if(line.discount&&line.discount.kind!=='Percent')clear(line.id+'.discount');}
+      for(const key of Object.keys(raw))if(key.startsWith('rate.'))delete raw[key];delete invalid.rate;
+    }
+    return {...state,draft,raw,invalid,touchedFields,revision:state.revision+1,productOperation:undefined};
+  }
   if (action.type === 'productSelection') {
     if (state.revision !== action.expectedRevision || state.version !== action.expectedVersion || state.documentKey !== action.documentKey || state.productOperation !== action.operationId) return state;
     const raw = { ...state.raw }, invalid = { ...state.invalid }, touchedFields = { ...state.touchedFields };
@@ -90,7 +107,7 @@ export function reducer(state: FormState | null, action: FormAction): FormState 
         }
     };
 }
-  if (action.type === 'touchLine') return { ...state, automaticEmpty: state.automaticEmpty?.filter(id => id !== action.id) };
+  if (action.type === 'touchLine') return state.automaticEmpty?.includes(action.id) ? { ...state, automaticEmpty: state.automaticEmpty.filter(id => id !== action.id) } : state;
   if (action.type === 'pruneAutomatic') {
     if (!state.automaticEmpty?.includes(action.id) || state.protectedEmpty?.includes(action.id)) return state;
     return { ...reducer(state, { type: 'draft', draft: { ...state.draft, lines: state.draft.lines.filter(line => line.id !== action.id) } }), automaticEmpty: state.automaticEmpty.filter(id => id !== action.id) };

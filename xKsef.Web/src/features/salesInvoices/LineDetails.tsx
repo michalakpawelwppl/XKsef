@@ -5,7 +5,7 @@ import type { Issue } from './types';
 import { lineDetailId } from './lineGridRows';
 import type { LineGridRow } from './lineGridRows';
 
-export interface LineGridContext { current: { state: FormState; dispatch: (action: FormAction) => void; disabled: boolean; issues: Issue[]; closeDetails: (id: string) => void; revealDetails: (id: string) => void; catalog?: import('../referenceData/ReferenceCatalogClient').ReferenceCatalog | null; defaultExemption?: import('../referenceData/VatSettingsClient').ExemptionBasis | null; productTools?: import('./ProductLineEditor').ProductEditorTools } }
+export interface LineGridContext { current: { sourceTools?: {open:(id?:string)=>void;status:(line:import('./types').Line)=>string;busy:boolean}; state: FormState; dispatch: (action: FormAction) => void; disabled: boolean; issues: Issue[]; closeDetails: (id: string) => void; revealDetails: (id: string) => void; catalog?: import('../referenceData/ReferenceCatalogClient').ReferenceCatalog | null; defaultExemption?: import('../referenceData/VatSettingsClient').ExemptionBasis | null; productTools?: import('./ProductLineEditor').ProductEditorTools } }
 
 export function LineDetails({ data, node, api, context }: ICellRendererParams<LineGridRow, unknown, LineGridContext>) {
   const panel = useRef<HTMLDivElement>(null);
@@ -58,6 +58,7 @@ export function LineDetails({ data, node, api, context }: ICellRendererParams<Li
         <label>Treść podstawy<input aria-label="Treść podstawy" value={(line.exemptionBasis as { text?: string }).text ?? ''} maxLength={256} readOnly={line.exemptionMode !== 'Explicit' || !!line.exemptionReferenceId} onChange={e => patchBasis('text', e.target.value)} /></label>
       </>}
     </fieldset>}
+    {line.sourceProductId && context.current.sourceTools && <p><span role="status">{context.current.sourceTools.status(line)}</span> <button type="button" disabled={disabled || context.current.sourceTools.busy} onClick={() => context.current.sourceTools?.open(line.id)}>Porównaj i odśwież tę pozycję</button></p>}
     {context.current.productTools?.canRead&&<button type="button" disabled={disabled||!context.current.productTools.canWrite||context.current.productTools.busy} onClick={()=>context.current.productTools?.fromLine?.(line.id)}>Zapisz jako produkt</button>}
     <button type="button" onClick={() => context.current.closeDetails(line.id)}>Zamknij szczegóły</button>
   </div>;

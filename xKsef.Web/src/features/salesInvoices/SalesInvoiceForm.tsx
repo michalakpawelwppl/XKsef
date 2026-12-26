@@ -11,6 +11,7 @@ import { GusSearchDialog } from '../contractors/GusSearchDialog';
 import { GusResultsDialog } from '../contractors/GusResultsDialog';
 import { SalesApiClient } from './SalesApiClient';
 import { useInvoiceProducts } from './useInvoiceProducts';
+import { useInvoiceProductRefresh } from './useInvoiceProductRefresh';
 import { newDraft, reducer } from './formState';
 import type { FormState, FormAction } from './formState';
 import { LineGrid } from './LineGrid';
@@ -39,13 +40,12 @@ export function SalesInvoiceForm() {
   const [contractors, setContractors] = useState<readonly ContractorDto[]>([]), [addingContractor, setAddingContractor] = useState(false);
   const buyerSearch = useRef<HTMLInputElement>(null);
   const [gus, setGus] = useState(false), [gusLoading, setGusLoading] = useState(false), [gusError, setGusError] = useState<string | null>(null), [gusResults, setGusResults] = useState<readonly GusContractorDto[] | null>(null);
-  const [currency, setCurrency] = useState('');
   const opening = useMemo(() => api.context.capture('tenant'), [api]);
   const documentId = useRef(id ?? crypto.randomUUID()), current = useRef(state); current.current = state;
   const pending = useRef<{ operation: string; draft: Draft; revision: number } | null>(null), controllers = useRef(new Set<AbortController>());
   const savingRequest = useRef(false), conversions = useRef(new Set<Promise<boolean>>());
   const sourceConflict = useRef(false);
-  const grid = useRef<GridApi<LineGridRow> | null>(null), currencyDialog = useRef<HTMLDialogElement>(null), gusController = useRef<AbortController | null>(null);
+  const grid = useRef<GridApi<LineGridRow> | null>(null), gusController = useRef<AbortController | null>(null);
   const dirty = !!state && state.revision !== state.savedRevision;
   const editable = !!options && (invoice ? invoice.documentStatus === 'Draft' && invoice.allowedActions.some(a => a.action === 'updateDraft' && a.allowed) : options.allowedActions.some(a => a.action === 'create' && a.allowed));
   async function editorBarrier() {
@@ -54,6 +54,7 @@ export function SalesInvoiceForm() {
     return true;
   }
   const products = useInvoiceProducts({current,dispatch,state,options,editable,invoiceId:documentId.current,invoice,barrier:editorBarrier,locked:() => savingRequest.current || !!pending.current || sourceConflict.current,report:setError});
+  const sources = useInvoiceProductRefresh({current,dispatch,state,options,editable,invoiceId:documentId.current,barrier:editorBarrier,locked:() => savingRequest.current || !!pending.current || sourceConflict.current,report:setError});
   const blocker = useBlocker(() => !!current.current && (current.current.revision !== current.current.savedRevision || (grid.current?.getEditingCells().length ?? 0) > 0));
   useEffect(() => { if (blocker.state === 'blocked') { if (leave()) blocker.proceed(); else blocker.reset(); } }, [blocker]);
   useEffect(() => { const guard = () => !current.current || (current.current.revision === current.current.savedRevision && !(grid.current?.getEditingCells().length ?? 0)) || leave(); return store.registerLeaveGuard(guard); }, [store]);
@@ -66,7 +67,6 @@ export function SalesInvoiceForm() {
     void contractorsApi.getContractors(c.signal).then(setContractors).catch(() => { /* Manual buyer remains available. */ });
     return () => { c.abort(); controllers.current.forEach(x => x.abort()); };
   }, [id, client, contractorsApi]);
-  useEffect(() => { if (currency) currencyDialog.current?.showModal(); }, [currency]);
   const { result, warning } = useCalculation(state, options, client, editable);
   const patch = useCallback((values: Partial<Draft>) => { const s = current.current; if (s) dispatch({ type: 'draft', draft: { ...s.draft, ...values } }); }, []);
   const add = useCallback(() => dispatch({ type: 'add' }), []);
@@ -79,7 +79,7 @@ export function SalesInvoiceForm() {
   }
   async function save() {
     if (savingRequest.current || !editable) return;
-    try { await products.wait(); } catch(e) { setError(errorMessage(e)); return; }
+    try { await products.wait(); await sources.wait(); } catch(e) { setError(errorMessage(e)); return; }
     if (savingRequest.current) return;
     savingRequest.current = true;
     const c = new AbortController(); controllers.current.add(c); setSaving(true); setError(''); setIssues([]);
@@ -149,7 +149,7 @@ const issues = [
     <fieldset disabled={!editable} className="sales-header-fields"><legend>Dane dokumentu</legend>
       <label>Typ<input value="Faktura VAT" readOnly /></label><label>Seria<select value={d.numberSeriesId ?? ''} onChange={e => patch({ numberSeriesId: e.target.value || null })}><option value="">Bez serii</option>{!options.series.some(s => s.id === d.numberSeriesId) && d.numberSeriesId && <option value={d.numberSeriesId}>Zachowana nieaktywna seria</option>}{options.series.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
       <label className={d.plannedIssueDate && d.plannedIssueDate > today() ? 'sales-future-date' : ''}>Data wystawienia<input type="date" value={d.plannedIssueDate ?? ''} onChange={e => patch({ plannedIssueDate: e.target.value || null, ...(d.saleDateMode === 'SameAsIssueDate' ? { saleDate: e.target.value || null } : {}) })} /></label>
-      <label>Waluta<select value={d.currency} onChange={e => setCurrency(e.target.value)}>{!options.currencies.includes(d.currency) && <option value={d.currency}>{d.currency} — obliczenia nieobsługiwane</option>}{options.currencies.map(c => <option key={c}>{c}</option>)}</select></label>
+      <label>Waluta<select value={d.currency} onChange={e => sources.currency(e.target.value)}>{!options.currencies.includes(d.currency) && <option value={d.currency}>{d.currency} — obliczenia nieobsługiwane</option>}{options.currencies.map(c => <option key={c}>{c}</option>)}</select></label>
       <label>Metoda VAT<select value={d.vatMethod} onChange={e => patch({ vatMethod: e.target.value as Draft['vatMethod'] })}>{[['PerLineNet','Od netto pozycji'],['PerLineGross','Od brutto pozycji'],['ByNetTotals','Od sum netto według stawek'],['ByGrossTotals','Od sum brutto według stawek']].map(([v,n]) => <option key={v} value={v}>{n}</option>)}</select></label>
       <div className="sales-sale-date-fields">
       <label>Data sprzedaży — sposób<select value={d.saleDateMode ?? 'Unknown'} onChange={e => patch({ saleDateMode: e.target.value, ...(e.target.value === 'SameAsIssueDate' ? { saleDate: d.plannedIssueDate } : {}) })}>{[['SameAsIssueDate','Jak wystawienia'],['CommonDate','Wspólna data'],['Period','Okres'],['PerLine','Według pozycji'],['NotDetermined','Nieustalona'],['Unknown','Brak danych']].map(([v,n]) => <option key={v} value={v}>{n}</option>)}</select></label>
@@ -172,7 +172,7 @@ const issues = [
       {buyer?.address && <label>Kraj adresu<input value={buyer.address.countryCode} maxLength={2} onChange={e => patch({ buyer: { ...buyer, address: { ...buyer.address!, countryCode: e.target.value.toUpperCase() } } })} /></label>}
       </div>{buyerChanged && <p>Dane dokumentu różnią się od kartoteki. <button onClick={() => linked && selectContractor(linked)}>Odśwież z kartoteki</button></p>}
     </fieldset>
-    <section><div className="sales-lines-heading"><h2>Pozycje faktury</h2><button className="sales-add-line" disabled={!editable || d.lines.length >= 10000} onClick={add}>Dodaj pozycję</button>{products.rights.canRead && <button type="button" disabled={!editable || saving || products.busy || !!pending.current || sourceConflict.current} onClick={() => products.openPicker()}>Wybierz produkty</button>}{!products.rights.canRead && editable && <button type="button" disabled={saving || products.busy} onClick={() => void products.recheck()}>Sprawdź dostęp do kartoteki</button>}</div><LineGrid state={state} dispatch={dispatch} disabled={!editable} results={calculation?.lines ?? []} issues={issues} taxCodes={options.taxCodes} catalog={options.referenceCatalog} defaultExemption={options.defaultExemption} convert={(line, basis) => { const task = convert(line, basis); conversions.current.add(task); void task.finally(() => conversions.current.delete(task)); }} duplicate={line => { if (!editable || savingRequest.current || products.busy || pending.current || sourceConflict.current) return; void editorBarrier().then(ok => { if (ok) dispatch({type:'duplicateLine',id:line.id}); }); }} remove={line => { if (!editable) return; void editorBarrier().then(ok => { if (ok) dispatch({type:'removeLine',id:line.id}); }); }} add={add} grid={grid} productTools={{client:products.client,...products.rights,busy:saving || products.busy || !!pending.current || sourceConflict.current,currency:d.currency,choose:products.choose,protect:products.protect,open:products.openPicker,fromLine:products.fromLine,denied:products.readDenied}} />
+    <section>{sources.summary}<div className="sales-lines-heading"><h2>Pozycje faktury</h2><button type="button" disabled={!editable || saving || !!state.productOperation} onClick={() => sources.open()}>Porównaj i odśwież produkty</button><button className="sales-add-line" disabled={!editable || d.lines.length >= 10000} onClick={add}>Dodaj pozycję</button>{products.rights.canRead && <button type="button" disabled={!editable || saving || products.busy || sources.busy || !!pending.current || sourceConflict.current} onClick={() => products.openPicker()}>Wybierz produkty</button>}{!products.rights.canRead && editable && <button type="button" disabled={saving || products.busy || sources.busy} onClick={() => void products.recheck()}>Sprawdź dostęp do kartoteki</button>}</div><LineGrid sourceTools={{open:sources.open,status:sources.status,busy:sources.busy}} state={state} dispatch={dispatch} disabled={!editable} results={calculation?.lines ?? []} issues={issues} taxCodes={options.taxCodes} catalog={options.referenceCatalog} defaultExemption={options.defaultExemption} convert={(line, basis) => { const task = convert(line, basis); conversions.current.add(task); void task.finally(() => conversions.current.delete(task)); }} duplicate={line => { if (!editable || savingRequest.current || products.busy || sources.busy || pending.current || sourceConflict.current) return; void editorBarrier().then(ok => { if (ok) dispatch({type:'duplicateLine',id:line.id}); }); }} remove={line => { if (!editable) return; void editorBarrier().then(ok => { if (ok) dispatch({type:'removeLine',id:line.id}); }); }} add={add} grid={grid} productTools={{client:products.client,...products.rights,busy:saving || products.busy || sources.busy || !!pending.current || sourceConflict.current,currency:d.currency,choose:products.choose,protect:products.protect,open:products.openPicker,fromLine:products.fromLine,denied:products.readDenied}} />
     </section>
     {d.currency !== 'PLN' && <fieldset disabled={!editable}><legend>Kurs ręczny {d.currency}/PLN</legend><p>Kurs nie jest pobierany automatycznie. Brak kursu nie usuwa wyników handlowych.</p><RateEditor state={state} dispatch={dispatch} /></fieldset>}
     <div className="sales-two-columns"><fieldset disabled={!editable}><legend>Płatność</legend>
@@ -188,7 +188,7 @@ const issues = [
       <button className="primary-button" disabled={!editable || saving || invalid} onClick={() => void save()}>Zapisz projekt</button><button className="secondary-button" disabled={!editable || saving || invalid} onClick={() => void save()}>Zapisz i zamknij</button></footer>
 
     {products.dialogs}
-    {currency && <dialog ref={currencyDialog} className="contractor-dialog" onCancel={() => setCurrency('')}><h2>Zmiana waluty na {currency}</h2><p>Ceny nie zostaną przeliczone. Po potwierdzeniu ceny oraz kwotowe rabaty pozycji zostaną oznaczone jako brakujące do uzupełnienia w nowej walucie. Kurs dokumentu zostanie usunięty.</p><button onClick={() => setCurrency('')}>Anuluj</button><button onClick={() => { dispatch({ type: 'draft', clearRate: true, resetPrices: true, draft: { ...d, currency, exchangeRates: [], lines: d.lines.map(l => ({ ...l, unitPrice: null, discount: l.discount && l.discount.kind !== 'Percent' ? { ...l.discount, value: null } : l.discount })) } }); setCurrency(''); }}>Potwierdź i uzupełnij ceny</button></dialog>}
+    {sources.dialogs}
     {addingContractor && <ContractorDialog openingContext={opening} onClose={() => setAddingContractor(false)} onSaved={savedId => void createdContractor(savedId)} />}
     {gus && <GusSearchDialog loading={gusLoading} error={gusError} onSearch={(k,n) => void fetchGus(k,n)} onClose={() => { gusController.current?.abort(); setGusLoading(false); setGus(false); }} />}
     {gusResults && <GusResultsDialog results={gusResults} onClose={() => setGusResults(null)} onSelect={g => { patch({ buyer: { name: g.fullName, identifierKind: g.nip ? 'Nip' : 'None', identifier: g.nip, address: { countryCode: 'PL', line1: [g.address.street,g.address.buildingNumber,g.address.apartmentNumber].filter(Boolean).join(' '), line2: [g.address.postalCode,g.address.city].filter(Boolean).join(' ') } } }); setGusResults(null); }} />}

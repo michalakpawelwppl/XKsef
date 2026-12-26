@@ -31,6 +31,10 @@ public sealed class SalesInvoicesController(ISalesInvoiceService service, ISales
     public async Task<IActionResult> ResolveProducts(ResolveProductSelectionsRequest request, [FromServices] ISalesInvoiceProductSources sources, CancellationToken ct)
         => Ok(await sources.ResolveAsync(TenantId, UserId, request, ct));
 
+    [HttpPost("product-sources/compare")]
+    public async Task<IActionResult> CompareProducts(CompareProductSourcesRequest request, [FromServices] ISalesInvoiceProductSources sources, CancellationToken ct)
+        => Ok(await sources.CompareAsync(TenantId, UserId, request, ct));
+
     [HttpGet("form-options")]
     public async Task<IActionResult> FormOptions(CancellationToken cancellationToken)
         => Ok(await service.FormOptionsAsync(TenantId, UserId, cancellationToken));

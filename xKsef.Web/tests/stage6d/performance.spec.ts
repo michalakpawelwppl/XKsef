@@ -1,0 +1,58 @@
+import { test,expect,type Page,type BrowserContext } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { writeFileSync,mkdirSync } from 'node:fs';
+import { resolve,join } from 'node:path';
+import { account,tenant,request,createProduct,reopen,cell,sql } from '../stage6c/realFixture';
+import { emptyLine,newDraft } from '../../src/features/salesInvoices/formState';
+import { writeDraft } from '../../src/features/salesInvoices/productSources';
+import type { Options } from '../../src/features/salesInvoices/types';
+import type { Product } from '../../src/features/products/ProductClient';
+
+// Functional specs retain failure traces. Avoid copying every large document response into an inspector trace during measurements.
+test.use({trace:'off'});
+
+const measurements:{count:number;distribution:string;repeat:number;reopenMs?:number;compareMs?:number;refreshMs?:number;currencyMs?:number;saveMs?:number;renderedRows?:number;heapBeforeSample?:number;heapAfterSample?:number;heapUsedSample?:number;compareBytes?:number[];resolveBytes?:number[];writeBytes?:number[];limited?:string}[]=[];
+function evidence(name:string,value:unknown){const directory=resolve(process.env.XKSEF_STAGE6D_EVIDENCE??'');if(!directory.endsWith(join('artifacts','stage6d-implementation')))throw Error('Explicit 6D evidence directory required');mkdirSync(directory,{recursive:true});writeFileSync(join(directory,name),JSON.stringify(value,null,2));}
+async function save(page:Page){const waiting=page.waitForResponse(r=>/^\/api\/sales-invoices\/[a-f0-9-]{36}$/.test(new URL(r.url()).pathname)&&r.request().method()==='PUT',{timeout:180000});await page.getByRole('button',{name:'Zapisz projekt',exact:true}).click({timeout:180000});const response=await waiting;expect(response.status()).toBe(200);await expect(page).toHaveURL(/\/app\/invoices\/sales$/,{timeout:180000});return response;}
+async function heap(page:Page){const cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable');const metrics=await cdp.send('Performance.getMetrics');await cdp.detach();return metrics.metrics.find(x=>x.name==='JSHeapUsedSize')?.value;}
+test.afterEach(()=>{if(measurements.length)evidence('M02-M03-profiles.json',measurements);});
+let company:string,seed:Product,profileOptions:Options,cookies:Awaited<ReturnType<BrowserContext['cookies']>>;
+test.beforeAll(async({browser})=>{
+  test.setTimeout(300000);const login=await browser.newContext({ignoreHTTPSErrors:true});cookies=await account(login);const page=await login.newPage();company=await tenant(page);seed=await createProduct(page,company,'D6 Perf 000000');
+  const updated=await request(page,'/api/products/'+seed.id,'PUT',{productId:seed.id,version:seed.version,data:seed.data,prices:[{currency:'PLN',amount:'10',priceBasis:'Net'},{currency:'EUR',amount:'3',priceBasis:'Gross'}]},company);expect(updated.status).toBe(200);seed=updated.data.current;
+  const seedStart=performance.now();
+  const catalog=sql(`DECLARE @tenant uniqueidentifier='${company}',@seed uniqueidentifier='${seed.id}'; WITH digits(n) AS (SELECT n FROM (VALUES(0),(1),(2),(3),(4),(5),(6),(7),(8),(9)) d(n)), nums(n) AS (SELECT a.n+10*b.n+100*c.n+1000*d.n+10000*e.n FROM digits a CROSS JOIN digits b CROSS JOIN digits c CROSS JOIN digits d CROSS JOIN digits e) INSERT INTO Products(Id,TenantId,Name,Kind,Code,Gtin,IsActive,Data,CreatedBy,UpdatedBy,CreatedAt,UpdatedAt,CreationHashVersion,CreationPayloadHash,CreationSource) SELECT NEWID(),@tenant,'D6 Perf '+RIGHT('000000'+CONVERT(varchar(6),n.n),6),p.Kind,NULL,NULL,1,JSON_MODIFY(JSON_MODIFY(p.Data,'$.Name','D6 Perf '+RIGHT('000000'+CONVERT(varchar(6),n.n),6)),'$.Code',NULL),p.CreatedBy,p.UpdatedBy,p.CreatedAt,p.UpdatedAt,p.CreationHashVersion,p.CreationPayloadHash,NULL FROM nums n CROSS JOIN Products p WHERE p.Id=@seed AND p.TenantId=@tenant AND n.n BETWEEN 1 AND 99999; INSERT INTO ProductPrices(TenantId,ProductId,Currency,Amount,PriceBasis,CurrencyReference) SELECT @tenant,p.Id,s.Currency,s.Amount,s.PriceBasis,s.CurrencyReference FROM Products p CROSS JOIN ProductPrices s WHERE p.TenantId=@tenant AND p.Id<>@seed AND s.TenantId=@tenant AND s.ProductId=@seed; SELECT COUNT(*) Products FROM Products WHERE TenantId=@tenant FOR JSON PATH;`);
+  expect(catalog).toEqual([{Products:100000}]);evidence('M01-catalog.json',{catalog,seedMs:performance.now()-seedStart,fixture:'Bulk synthetic SQL setup; not 100000 POST/replay operations.'});
+  const opts=await request(page,'/api/sales-invoices/form-options','GET',undefined,company);expect(opts.status).toBe(200);
+  profileOptions=opts.data as Options;await login.close();
+});
+test.beforeEach(async({page})=>{await page.context().addCookies(cookies);await page.goto('/app/invoices/sales');const selector=page.getByRole('combobox',{name:'Aktywny tenant',exact:true});await selector.selectOption(company);await expect(selector).toHaveValue(company);});
+for(const distribution of ['same','different'])for(const count of [1,100,1000,10000])test(`M01-M03 complete ${distribution} products, ${count} lines`,async({page},info)=>{
+  for(let repeat=1;repeat<=2;repeat++){
+    test.setTimeout(600000);const d=newDraft(profileOptions,'2026-12-22'),line={...emptyLine(),quantity:'1',description:'Manual',unitPrice:'10'};
+    const resolved=await request(page,'/api/sales-invoices/product-selections/resolve','POST',{invoiceId:null,invoiceVersion:null,currency:'PLN',items:[{lineId:line.id,productId:seed.id,productVersion:seed.version,kind:'Select',groups:[],line}]},company);expect(resolved.status).toBe(200);d.lines=[{...resolved.data.items[0].proposal,description:'Manual',sourceSelection:[resolved.data.items[0].selection]}];d.productSelectionContexts=[resolved.data.context];
+    const created=await request(page,'/api/sales-invoices','POST',{invoiceId:randomUUID(),operationId:randomUUID(),data:writeDraft(d)},company);expect(created.status,JSON.stringify(created.data).slice(0,200)).toBe(201);const id=created.data.current.id as string;
+    if(count>1){
+      let snapshotExpression='l.ProductSourceSnapshot';
+      if(distribution==='different'){
+        snapshotExpression="JSON_MODIFY(JSON_MODIFY(l.ProductSourceSnapshot,'$.ProductId',CONVERT(nvarchar(36),p.Id)),'$.Name.Value',p.Name)";
+        for(const group of ['Name','Identity','Vat','Exemption','Annex15','Price'])snapshotExpression=`JSON_MODIFY(${snapshotExpression},'$.${group}.SourceVersion',v.SourceVersion)`;
+      }
+      const dataset=distribution==='same'?`(SELECT TOP(${count-1}) ROW_NUMBER() OVER(ORDER BY (SELECT NULL)) n FROM sys.all_objects a CROSS JOIN sys.all_objects b) p`:`(SELECT TOP(${count-1}) Id,Name,RowVersion,ROW_NUMBER() OVER(ORDER BY Name,Id) n FROM Products WHERE TenantId=@tenant AND Id<>@seed ORDER BY Name,Id) p`;
+      const projection=distribution==='different'?` CROSS APPLY(SELECT (SELECT p.RowVersion AS [text()] FOR XML PATH(''),BINARY BASE64) SourceVersion) v`:'';
+      const query=`DECLARE @tenant uniqueidentifier='${company}',@invoice uniqueidentifier='${id}',@seed uniqueidentifier='${seed.id}',@line uniqueidentifier='${line.id}'; DECLARE @cols nvarchar(max),@values nvarchar(max),@sql nvarchar(max); SELECT @cols=STRING_AGG(CONVERT(nvarchar(max),QUOTENAME(name)),','),@values=STRING_AGG(CONVERT(nvarchar(max),CASE name WHEN 'Id' THEN 'NEWID()' WHEN 'Ordinal' THEN 'p.n+1' WHEN 'Description' THEN 'N''Manual''' WHEN 'SourceProductId' THEN '${distribution==='different'?'p.Id':'l.SourceProductId'}' WHEN 'ProductSourceSnapshot' THEN N'${snapshotExpression.replaceAll("'","''")}' ELSE 'l.'+QUOTENAME(name) END),',') FROM sys.columns WHERE object_id=OBJECT_ID('SalesInvoiceLines') AND is_computed=0 AND system_type_id<>189; SET @sql=N'INSERT SalesInvoiceLines('+@cols+') SELECT '+@values+' FROM SalesInvoiceLines l CROSS JOIN ${dataset.replaceAll("'","''")}${projection.replaceAll("'","''")} WHERE l.TenantId=@tenant AND l.SalesInvoiceId=@invoice AND l.Id=@line'; EXEC sp_executesql @sql,N'@tenant uniqueidentifier,@invoice uniqueidentifier,@seed uniqueidentifier,@line uniqueidentifier',@tenant,@invoice,@seed,@line; SELECT COUNT(*) Lines FROM SalesInvoiceLines WHERE TenantId=@tenant AND SalesInvoiceId=@invoice FOR JSON PATH;`;
+      expect(sql(query)).toEqual([{Lines:count}]);
+    }
+    const m:typeof measurements[number]={count,distribution,repeat,compareBytes:[],resolveBytes:[],writeBytes:[]};measurements.push(m);evidence('M02-M03-profiles.json',measurements);
+    const listener=(r:import('@playwright/test').Response)=>{const path=new URL(r.url()).pathname;if(path.endsWith('/product-sources/compare'))m.compareBytes!.push(Buffer.byteLength(r.request().postData()??''));if(path.endsWith('/product-selections/resolve'))m.resolveBytes!.push(Buffer.byteLength(r.request().postData()??''));if(path==='/api/sales-invoices/'+id&&r.request().method()==='PUT')m.writeBytes!.push(Buffer.byteLength(r.request().postData()??''));};page.on('response',listener);
+    const reopenStart=performance.now();await reopen(page,id);await expect(cell(page,0,'description')).toHaveText('Manual');m.reopenMs=performance.now()-reopenStart;m.heapBeforeSample=await heap(page);const compareStart=performance.now();await page.getByRole('button',{name:'Porównaj i odśwież produkty',exact:true}).click();let view=page.getByRole('dialog',{name:'Porównaj i odśwież dane produktów',exact:true});const allNames=view.getByRole('button',{name:'Wybierz Nazwa dla wszystkich aktywnych pozycji',exact:true});await expect(allNames).toBeEnabled({timeout:180_000});m.compareMs=performance.now()-compareStart;await allNames.click();await expect(view.getByRole('button',{name:`Przejrzyj wybór (${count})`,exact:true})).toBeVisible();
+    const start=performance.now();await view.getByRole('button',{name:'Zastosuj wybrane grupy'}).click();await expect(view).toHaveCount(0,{timeout:240_000});m.refreshMs=performance.now()-start;evidence('M02-M03-profiles.json',measurements);
+    const saveStart=performance.now();await save(page);m.saveMs=performance.now()-saveStart;evidence('M02-M03-profiles.json',measurements);
+    const checked=sql<{Lines:number;Refreshed:number}>(`SELECT COUNT(*) Lines,SUM(CASE WHEN Description<>N'Manual' THEN 1 ELSE 0 END) Refreshed FROM SalesInvoiceLines WHERE TenantId='${company}' AND SalesInvoiceId='${id}' FOR JSON PATH;`);expect(checked).toEqual([{Lines:count,Refreshed:count}]);
+    await reopen(page,id);await page.getByRole('combobox',{name:'Waluta',exact:true}).selectOption('EUR');view=page.getByRole('dialog',{name:'Zmiana waluty',exact:true});const confirm=view.getByRole('button',{name:'Zmień walutę i zastosuj pokazane ceny'});await expect(confirm).toBeEnabled({timeout:180_000});const currencyStart=performance.now();await confirm.click();await expect(view).toHaveCount(0,{timeout:240_000});m.currencyMs=performance.now()-currencyStart;evidence('M02-M03-profiles.json',measurements);m.renderedRows=await page.locator('.sales-line-grid [role=row]').count();expect(m.renderedRows).toBeLessThan(500);m.heapAfterSample=await heap(page);await save(page);
+    const final=sql<{Lines:number;EUR:number}>(`SELECT COUNT(*) Lines,SUM(CASE WHEN UnitPrice=3 AND JSON_VALUE(ProductSourceSnapshot,'$.Price.Value.Currency')='EUR' THEN 1 ELSE 0 END) EUR FROM SalesInvoiceLines WHERE TenantId='${company}' AND SalesInvoiceId='${id}' FOR JSON PATH;`);expect(final).toEqual([{Lines:count,EUR:count}]);
+    m.heapUsedSample=await heap(page);
+    page.off('response',listener);expect(m.resolveBytes!.every(n=>n<=4_000_000)).toBe(true);expect(m.writeBytes!.every(n=>n<=8_000_000)).toBe(true);evidence('M02-M03-profiles.json',measurements);
+  await info.attach('M01-M03 complete operation measurements, repetition '+repeat,{body:JSON.stringify(measurements,null,2),contentType:'application/json'});
+  }
+});

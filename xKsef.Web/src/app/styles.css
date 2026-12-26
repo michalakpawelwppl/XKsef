@@ -519,3 +519,14 @@ box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
 .product-duplicates { max-height: 55vh; overflow: auto; }
 .product-duplicates fieldset { margin: 8px 0; }
 .product-picker-dialog progress { display: block; width: 100%; margin: 10px 0; }
+.product-source-dialog { width: min(1120px, 96vw); max-width: 96vw; max-height: 92vh; overflow-y: auto; }
+.source-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 10px; }
+.source-review-list { max-height: 52vh; overflow-y: auto; }
+.source-review-row { padding: 12px; border-block-end: 1px solid #cbd5e1; }
+.source-group { padding-block: 8px; }
+.source-group table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.source-group th, .source-group td { padding: 6px; border: 1px solid #cbd5e1; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.source-overwrite strong { display: block; }
+.source-review-row pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.product-source-summary { display: flex; gap: 10px; flex-wrap: wrap; }
+.product-source-dialog progress { display: block; width: 100%; }

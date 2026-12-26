@@ -309,4 +309,35 @@ public sealed class SalesInvoiceProductSources(AppDbContext db, ITenantPermissio
         return new(SalesInvoiceContractMapper.Context(context), results);
     }
     private static ProductException Conflict() => new("ProductSourceConflict", conflict: true);
+
+    public async Task<CompareProductSourcesResponse> CompareAsync(Guid tenant, string actor, CompareProductSourcesRequest request, CancellationToken ct)
+    {
+        var currency = (request.Currency ?? "").Trim().ToUpperInvariant();
+        if (request.ProductIds is null || request.ProductIds.Count is < 1 or > 200 || request.ProductIds.Any(id => id == Guid.Empty)
+            || request.ProductIds.Distinct().Count() != request.ProductIds.Count || currency.Length != 3 || currency.Any(c => c is < 'A' or > 'Z')
+            || request.InvoiceId == Guid.Empty || request.InvoiceId is null && request.InvoiceVersion is not null) throw new ArgumentException("Invalid comparison batch.");
+        if (request.InvoiceId is not null) ProductSourceSnapshot.ValidateVersion(request.InvoiceVersion);
+        async Task AuthorizeComparison()
+        {
+            foreach (var permission in new[] { TenantPermissions.SalesInvoicesRead, TenantPermissions.ProductsRead }.Concat(request.InvoiceId is null ? new[] { TenantPermissions.SalesInvoicesEditDraft } : []))
+                if (!await permissions.HasPermissionAsync(actor, tenant, permission, ct)) throw new TenantPermissionDeniedException(permission);
+        }
+        await using var tx = await TenantAuthorizationTransactions.BeginBusinessAsync(db, tenant, request.InvoiceId is { } document ? [document] : [], cancellationToken: ct);
+        await AuthorizeComparison();
+        if (request.InvoiceId is { } invoice)
+        {
+            var version = await db.SalesInvoices.AsNoTracking().Where(i => i.TenantId == tenant && i.Id == invoice).Select(i => i.RowVersion).SingleOrDefaultAsync(ct) ?? throw new KeyNotFoundException();
+            if (Convert.ToBase64String(version) != request.InvoiceVersion) throw Conflict();
+        }
+        var sources = await Load(tenant, actor, request.ProductIds, request.ProductIds.Select(id => (id, currency)), ct, request.InvoiceId);
+        var items = request.ProductIds.Select(id =>
+        {
+            if (!sources.Products.TryGetValue(id, out var product)) return new ComparedProductSourceDto(id, "Unavailable", null, null, false);
+            var snapshot = Snapshot(product, currency, null, sources);
+            return new ComparedProductSourceDto(id, product.IsActive ? "Active" : "Inactive", Convert.ToBase64String(product.RowVersion), SalesInvoiceContractMapper.Source(snapshot), snapshot.Vat.Value.TaxCode is null);
+        }).ToArray();
+        await AuthorizeComparison();
+        await tx.CommitAsync(ct);
+        return new(SalesInvoiceContractMapper.Context(Context(Guid.NewGuid(), tenant, actor, request.InvoiceId, request.InvoiceVersion, currency, sources)), TimeProvider.System.GetUtcNow(), items);
+    }
 }

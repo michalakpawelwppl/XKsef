@@ -11,7 +11,8 @@ import type { SelectionContext, SourceSelection, ProductCopySource, ProductSourc
 import type { Draft, Line } from './types';
 
 export interface SelectionChoice { line: Line; product: Product; kind: 'Select'|'LinkCreated'; explicitTaxCode?: string; creationIdentity?: string }
-export interface ResolveItem { lineId: string; productId: string; productVersion: string; kind: 'Select'|'LinkCreated'; groups: string[]; line: Line; explicitTaxCode?: string; creationIdentity?: string }
+export interface RefreshChoice { line: Line; product: Pick<Product,'id'|'version'>; kind: 'Refresh'; groups: string[]; explicitTaxCode?: string }
+export interface ResolveItem { lineId: string; productId: string; productVersion: string; kind: SourceSelection['kind']; groups: string[]; line: Line; explicitTaxCode?: string; creationIdentity?: string }
 export interface ResolveRequest { invoiceId: string|null; invoiceVersion: string|null; currency: string; items: ResolveItem[]; priorContexts: SelectionContext[]; priorCopySources: ProductCopySource[] }
 export interface ResolvedItem { proposal: Line; selection: SourceSelection; requiresTaxSelection: boolean }
 export interface ResolveResponse { context: SelectionContext; items: ResolvedItem[] }
@@ -25,7 +26,19 @@ const nullableString = (v: unknown) => v === null || typeof v === 'string';
 const base64 = (v: unknown, length: number) => { try { return typeof v === 'string' && atob(v).length === length && btoa(atob(v)) === v; } catch { return false; } };
 const decimal = (v: unknown, scale: number) => { try { return v === null || typeof v === 'string' && inputDecimal(v, scale) !== null; } catch { return false; } };
 const fail = (): never => { throw new ApiError(502, 'Nieprawidłowa odpowiedź wyboru produktu. Nie zmieniono faktury.'); };
-function readSnapshot(value: unknown, productId: string): ProductSourceSnapshot {
+// Request-local correlation only: snapshots remain excluded from the HTTP body.
+const refreshBaselines = new WeakMap<ResolveRequest, Map<string, ProductSourceSnapshot>>();
+const snapshotGroups = { Name:'name', Identity:'identity', Vat:'vat', Exemption:'exemption', Annex15:'annex15', Price:'price' } as const;
+const normalizedSource = (value:unknown):unknown => Array.isArray(value) ? value.map(normalizedSource) : object(value) ? Object.fromEntries(Object.keys(value).sort().filter(k=>value[k]!=null).map(k=>[k,normalizedSource(value[k])])) : value ?? null;
+export function mergeRefreshSnapshot(current:ProductSourceSnapshot|null|undefined, proposed:ProductSourceSnapshot|null|undefined, mask:string[], productId:string):ProductSourceSnapshot {
+  const before=readSnapshot(current,productId), after=readSnapshot(proposed,productId), merged=structuredClone(before);
+  for(const [group,key] of Object.entries(snapshotGroups)) {
+    if(mask.includes(group)) Object.assign(merged,{[key]:structuredClone(after[key])});
+    else if(JSON.stringify(normalizedSource(before[key]))!==JSON.stringify(normalizedSource(after[key]))) return fail();
+  }
+  return merged;
+}
+export function readSnapshot(value: unknown, productId: string): ProductSourceSnapshot {
   if (!object(value) || value.format !== 1 || value.productId !== productId) return fail();
   for (const key of ['name','identity','vat','exemption','annex15','price']) if (!object(value[key]) || !base64(value[key].sourceVersion, 8)) return fail();
   const s = value as unknown as ProductSourceSnapshot, id = s.identity.value, vat = s.vat.value, ex = s.exemption.value, price = s.price.value;
@@ -47,9 +60,10 @@ export function readSelectionResponse(value: unknown, request: ResolveRequest): 
     if (!object(item) || !object(item.proposal) || !object(item.selection) || typeof item.requiresTaxSelection !== 'boolean') return fail();
     const r = item as unknown as ResolvedItem, line = r.proposal, s = r.selection, input = expected.get(line.id);
     if (!input || seen.has(line.id) || !guid(s.stepId) || steps.has(s.stepId) || s.contextId !== c.id || s.productId !== input.productId || s.productVersion !== input.productVersion || !base64(s.productVersion,8) || !base64(s.resultDigest,32)
-      || s.kind !== input.kind || !Array.isArray(s.groups) || ![0,6].includes(s.groups.length) || new Set(s.groups).size !== s.groups.length || s.groups.some(g => !groups.includes(g)) || (s.explicitTaxCode ?? null) !== (input.explicitTaxCode ?? null) || (s.creationIdentity ?? null) !== (input.creationIdentity ?? null)
+      || s.kind !== input.kind || !Array.isArray(s.groups) || (input.kind === 'Refresh' ? s.groups.length !== input.groups.length || s.groups.some(g => !input.groups.includes(g)) || s.groups.includes('Vat') !== s.groups.includes('Exemption') : ![0,6].includes(s.groups.length)) || new Set(s.groups).size !== s.groups.length || s.groups.some(g => !groups.includes(g)) || (s.explicitTaxCode ?? null) !== (input.explicitTaxCode ?? null) || (s.creationIdentity ?? null) !== (input.creationIdentity ?? null)
       || line.sourceProductId !== input.productId || !nullableString(line.description) || !nullableString(line.unit) || !decimal(line.quantity,6) || !decimal(line.unitPrice,8) || !['Net','Gross'].includes(line.priceBasis) || typeof line.taxCode !== 'string') return fail();
-    readSnapshot(line.productSourceSnapshot, input.productId); if (line.productSourceSnapshot!.price.value.currency !== c.currency) return fail();
+    readSnapshot(line.productSourceSnapshot, input.productId); if ((input.kind !== 'Refresh' || input.groups.includes('Price')) && line.productSourceSnapshot!.price.value.currency !== c.currency) return fail();
+    if(input.kind==='Refresh') mergeRefreshSnapshot(refreshBaselines.get(request)?.get(line.id),line.productSourceSnapshot,input.groups,input.productId);
     seen.add(line.id); steps.add(s.stepId);
   }
   return value as unknown as ResolveResponse;
@@ -63,12 +77,13 @@ export class ProductSelectionClient {
     return result;
   }
 }
-export function selectionRequest(draft: Draft, choices: SelectionChoice[], invoiceId: string|null, invoiceVersion: string|null): ResolveRequest {
-  const items = choices.map(({ line, product, kind, explicitTaxCode, creationIdentity }): ResolveItem => {
+export function selectionRequest(draft: Draft, choices: (SelectionChoice|RefreshChoice)[], invoiceId: string|null, invoiceVersion: string|null): ResolveRequest {
+  const items = choices.map((choice): ResolveItem => {
+    const { line, product, kind, explicitTaxCode } = choice, creationIdentity = 'creationIdentity' in choice ? choice.creationIdentity : undefined;
     const { sourceSelection, copySourceLineId, ...values } = line;
     const clean = kind === 'Select' ? values : { ...values, sourceSelection, copySourceLineId };
     const input = writeDraft({ ...draft, productCopySources: undefined, lines: [clean] }).lines[0];
-    return { lineId: line.id, productId: product.id, productVersion: product.version, kind, groups: [], line: input, ...(explicitTaxCode ? { explicitTaxCode } : {}), ...(creationIdentity ? { creationIdentity } : {}) };
+    return { lineId: line.id, productId: product.id, productVersion: product.version, kind, groups: kind === 'Refresh' ? choice.groups : [], line: input, ...(explicitTaxCode ? { explicitTaxCode } : {}), ...(creationIdentity ? { creationIdentity } : {}) };
   });
   const recipes = new Map((draft.productCopySources ?? []).map(r => [r.lineId,r])), needed = new Set<string>();
   for (const item of items) {
@@ -80,7 +95,9 @@ export function selectionRequest(draft: Draft, choices: SelectionChoice[], invoi
   const used = new Set([...items.flatMap(i => i.line.sourceSelection ?? []), ...priorCopySources.flatMap(r => r.steps)].map(s => s.contextId));
   const priorContexts = (draft.productSelectionContexts ?? []).filter(c => used.has(c.id));
   if (priorContexts.length !== used.size) throw new ApiError(409,'Brakuje kontekstu źródła produktu. Nie zmieniono faktury.');
-  return { invoiceId, invoiceVersion, currency: draft.currency, items, priorContexts, priorCopySources };
+  const request = { invoiceId, invoiceVersion, currency: draft.currency, items, priorContexts, priorCopySources };
+  refreshBaselines.set(request,new Map(choices.filter((choice):choice is RefreshChoice=>choice.kind==='Refresh').map(choice=>[choice.line.id,structuredClone(readSnapshot(choice.line.productSourceSnapshot,choice.product.id))])));
+  return request;
 }
 export function pruneProductState(draft: Draft): Draft {
   const needed = new Set((draft.productCopySources?.length ? writeDraft(draft).productCopySources ?? [] : []).map(s => s.lineId));

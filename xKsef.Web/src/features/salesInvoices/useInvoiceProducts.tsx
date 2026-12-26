@@ -40,7 +40,7 @@ export function useInvoiceProducts({ current,dispatch,state,options,editable,inv
     flight.current=task;return task;
   }
   async function performResolve(input:SelectionChoice[]|((s:FormState)=>SelectionChoice[]),increments:string[]) {
-    if (active.current || !editable || !rights.canRead || locked()) throw new ApiError(409,'Zakończ bieżący zapis lub operację przed wyborem produktu.');
+    if (active.current || current.current?.productOperation || !editable || !rights.canRead || locked()) throw new ApiError(409,'Zakończ bieżący zapis lub operację przed wyborem produktu.');
     if (!await barrier()) throw new ApiError(409,'Nie zakończono edycji aktywnej komórki.');
     const s = current.current; if (!s || locked()) throw new ApiError(409,'Dokument nie jest dostępny do wyboru produktu.');
     const choices=typeof input==='function'?input(s):input;
@@ -93,7 +93,7 @@ export function useInvoiceProducts({ current,dispatch,state,options,editable,inv
   async function recheck(){const documentKey=current.current?.documentKey;try{const p=await client.list(new URLSearchParams({active:'active',page:'1',pageSize:'1'}));if(current.current?.documentKey===documentKey)setRights({canRead:true,canWrite:p.canWrite});}catch(e){if(current.current?.documentKey===documentKey)report(errorMessage(e));}}
   function openPicker(target?:string) {
     if(target)protect(target,true);
-    void (async()=>{try{if(!editable||locked()||active.current||!rights.canRead)throw new ApiError(409,'Wybór produktów jest obecnie niedostępny.');if(!await barrier())return;const s=current.current;if(s&&(!target||s.draft.lines.some(l=>l.id===target)))setPicker({target,documentKey:s.documentKey});else throw new ApiError(409,'Pozycja nie jest już dostępna.');}catch(e){if(target)protect(target,false);report(errorMessage(e));}})();
+    void (async()=>{try{if(!editable||locked()||active.current||current.current?.productOperation||!rights.canRead)throw new ApiError(409,'Wybór produktów jest obecnie niedostępny.');if(!await barrier())return;const s=current.current;if(s&&(!target||s.draft.lines.some(l=>l.id===target)))setPicker({target,documentKey:s.documentKey});else throw new ApiError(409,'Pozycja nie jest już dostępna.');}catch(e){if(target)protect(target,false);report(errorMessage(e));}})();
   }
   async function applyPicked(products:Product[],decisions:Record<string,DuplicateDecision>) {
     if(!await barrier())return;

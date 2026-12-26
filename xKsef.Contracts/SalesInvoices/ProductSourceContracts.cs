@@ -40,6 +40,11 @@ public sealed record ResolveProductSelectionItem(Guid LineId, Guid ProductId, st
 public sealed record ResolveProductSelectionsRequest(Guid? InvoiceId, string? InvoiceVersion, string Currency, IReadOnlyList<ResolveProductSelectionItem> Items, IReadOnlyList<ProductSelectionContextDto>? PriorContexts = null, IReadOnlyList<ProductCopySourceDto>? PriorCopySources = null);
 public sealed record ResolvedProductSelectionDto(SalesInvoiceLineDto Proposal, ProductSourceSelectionDto Selection, bool RequiresTaxSelection);
 public sealed record ResolveProductSelectionsResponse(ProductSelectionContextDto Context, IReadOnlyList<ResolvedProductSelectionDto> Items);
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record CompareProductSourcesRequest(Guid? InvoiceId, string? InvoiceVersion, string Currency, IReadOnlyList<Guid> ProductIds);
+public sealed record ComparedProductSourceDto(Guid ProductId, string Status, string? ProductVersion, ProductSourceSnapshotDto? Source, bool RequiresTaxSelection);
+public sealed record CompareProductSourcesResponse(ProductSelectionContextDto Context, DateTimeOffset CheckedAt, IReadOnlyList<ComparedProductSourceDto> Items);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record ProductCopySourceDto(Guid LineId, Guid? CopySourceLineId, IReadOnlyList<ProductSourceSelectionDto> Steps,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? OriginLineId = null);

@@ -589,12 +589,12 @@ test('a late preview cannot restore financial results after input becomes incomp
 test('currency change is atomic and never converts prices silently',async({page,sales})=>{
   await open(page); await complete(page); await page.getByRole('combobox',{name:'Waluta',exact:true}).selectOption('EUR');
   await page.getByRole('dialog').getByRole('button',{name:'Anuluj',exact:true}).click(); await expect(page.getByRole('combobox',{name:'Waluta',exact:true})).toHaveValue('PLN');
-  await page.getByRole('combobox',{name:'Waluta',exact:true}).selectOption('EUR'); await page.getByRole('button',{name:'Potwierdź i uzupełnij ceny'}).click();
+  await page.getByRole('combobox',{name:'Waluta',exact:true}).selectOption('EUR'); await page.getByRole('button',{name:'Zmień walutę i zastosuj pokazane ceny'}).click();
   await page.getByRole('button',{name:'Zapisz projekt',exact:true}).click(); await savedAndReopen(page,sales);
   expect(sales.saved!.draft.currency).toBe('EUR'); expect(sales.saved!.draft.lines[0].unitPrice).toBeNull(); expect(sales.saved!.draft.exchangeRates).toEqual([]);
 });
 test('an unfinished rate is dirty, blocks save and can be explicitly removed',async({page,sales})=>{
-  await open(page); await page.getByRole('combobox',{name:'Waluta',exact:true}).selectOption('EUR'); await page.getByRole('button',{name:'Potwierdź i uzupełnij ceny'}).click();
+  await open(page); await page.getByRole('combobox',{name:'Waluta',exact:true}).selectOption('EUR'); await page.getByRole('button',{name:'Zmień walutę i zastosuj pokazane ceny'}).click();
   await page.getByLabel('Kurs',{exact:true}).fill('4,'); await expect(page.getByRole('button',{name:'Zapisz projekt',exact:true})).toBeDisabled();
   await page.getByRole('button',{name:'Usuń kurs',exact:true}).click(); await expect(page.getByRole('button',{name:'Zapisz projekt',exact:true})).toBeEnabled(); expect(sales.creates).toHaveLength(0);
 });

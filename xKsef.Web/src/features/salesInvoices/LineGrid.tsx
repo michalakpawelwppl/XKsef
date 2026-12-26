@@ -15,15 +15,15 @@ import { ProductLineEditor } from './ProductLineEditor';
 import type { ProductEditorTools } from './ProductLineEditor';
 const modules = [ClientSideRowModelModule, ClientSideRowModelApiModule, ScrollApiModule, EventApiModule, DateEditorModule, TextEditorModule, SelectEditorModule, CustomEditorModule, RenderApiModule, RowApiModule, LocaleModule, CellStyleModule];
 const theme = themeQuartz.withParams({ accentColor: '#245ca0', backgroundColor: '#ffffff', foregroundColor: '#21334b', headerBackgroundColor: '#f4f7fb', borderColor: '#dce4ed', fontFamily: 'Segoe UI, system-ui, sans-serif', fontSize: 13, spacing: 5 });
-interface Props { state: FormState; dispatch: (action: FormAction) => void; disabled: boolean; results: LineResult[]; issues: Issue[]; taxCodes: string[]; catalog?: import('../referenceData/ReferenceCatalogClient').ReferenceCatalog | null; defaultExemption?: import('../referenceData/VatSettingsClient').ExemptionBasis | null; convert: (id: string, basis: Basis) => void; duplicate: (line: Line) => void; remove: (line: Line) => void; add: () => void; grid: { current: GridApi<LineGridRow> | null }; productTools?: ProductEditorTools }
-export function LineGrid({ state, dispatch, disabled, results, issues, taxCodes, catalog, defaultExemption, convert, duplicate, remove, grid, productTools }: Props) {
+interface Props { sourceTools?: {open:(id?:string)=>void;status:(line:Line)=>string;busy:boolean}; state: FormState; dispatch: (action: FormAction) => void; disabled: boolean; results: LineResult[]; issues: Issue[]; taxCodes: string[]; catalog?: import('../referenceData/ReferenceCatalogClient').ReferenceCatalog | null; defaultExemption?: import('../referenceData/VatSettingsClient').ExemptionBasis | null; convert: (id: string, basis: Basis) => void; duplicate: (line: Line) => void; remove: (line: Line) => void; add: () => void; grid: { current: GridApi<LineGridRow> | null }; productTools?: ProductEditorTools }
+export function LineGrid({ sourceTools, state, dispatch, disabled, results, issues, taxCodes, catalog, defaultExemption, convert, duplicate, remove, grid, productTools }: Props) {
   const { container, overflow, onReady } = useLineGridLayout(grid);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
   const reveal = useRef<string | null>(null);
   const rows = useMemo(() => lineGridRows(state.draft.lines, expanded), [state.draft.lines, expanded, disabled, issues]);
   const positions = useMemo(() => new Map(rows.flatMap((r, index) => r.kind === 'line' ? [[r.line.id, index] as const] : [])), [rows]);
-  const context = useRef({ state, dispatch, disabled, issues, closeDetails, revealDetails, catalog, defaultExemption, productTools });
-  context.current = { state, dispatch, disabled, issues, closeDetails, revealDetails, catalog, defaultExemption, productTools };
+  const context = useRef({ state, dispatch, disabled, issues, closeDetails, revealDetails, catalog, defaultExemption, productTools, sourceTools });
+  context.current = { state, dispatch, disabled, issues, closeDetails, revealDetails, catalog, defaultExemption, productTools, sourceTools };
   function revealDetails(id: string) {
     const api = grid.current;
     if (reveal.current !== id || !api || api.isDestroyed()) return;
@@ -137,15 +137,24 @@ export function LineGrid({ state, dispatch, disabled, results, issues, taxCodes,
     while (rows[index]?.kind === 'details') index += backwards ? -1 : 1;
     return index >= 0 && index < rows.length ? { ...next, rowIndex: index } : null;
   }
+  function editedLine(target: EventTarget): string | null {
+    if (!(target instanceof HTMLInputElement) || target.value === '') return null;
+    return target.closest('.sales-line-details')?.getAttribute('data-line-id') ?? focused.current?.id ?? null;
+  }
   return <div className="sales-line-area"><div ref={container} className="sales-line-grid" aria-label="Pozycje faktury" onDoubleClickCapture={e => {
     const target = e.target;
     if (!(target instanceof Element) || !target.closest('.ag-cell') || target.closest('button, a, [role="button"], .sales-line-details, .ag-cell[col-id="details"]')) return;
     const line = state.draft.lines.find(l => l.id === target.closest('.ag-row')?.getAttribute('row-id'));
     if (line) details(line);
-  }} onInputCapture={e => {
-    const target = e.target;
-    const id = target instanceof Element ? target.closest('.sales-line-details')?.getAttribute('data-line-id') ?? focused.current?.id : null;
-    if (id && target instanceof HTMLInputElement && target.value !== '') dispatch({ type: 'touchLine', id });
+  }} onChange={e => {
+    // Controlled editors must publish their value before tracking can rerender columns.
+    const id = editedLine(e.target);
+    if (id) dispatch({ type: 'touchLine', id });
+  }} onInput={e => {
+    // Native AG Grid inputs do not all participate in React's change event plugin.
+    // Capture identity now, but finish the input event before updating form state.
+    const id = editedLine(e.target);
+    if (id) queueMicrotask(() => dispatch({ type: 'touchLine', id }));
   }} onBlurCapture={e => {
     const from = (e.target as HTMLElement).closest('.ag-cell'), to = e.relatedTarget instanceof HTMLElement ? e.relatedTarget.closest('.ag-cell') : null;
     const toPanel = e.relatedTarget instanceof HTMLElement ? e.relatedTarget.closest('.sales-line-details') : null;
