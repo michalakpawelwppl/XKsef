@@ -1,3 +1,36 @@
+# Etap 6 — aktualny rejestr formalnego odbioru 2026-12-28
+
+**6A–6E oraz cały etap 6 formalnie zaakceptowane i zamknięte decyzją właściciela 2026-12-28. Nowy formalny baseline: 6507/6507**, +35 do 6D i +747 do etapu 5. Pełny [raport odbioru 6E i etapu 6](Stage6EAcceptance20261228.md) zapisuje przyjęcie warunkowo pozytywnego [reaudytu E9](Stage6EIndependentReaudit20261227.md), pozostałych ryzyk i ograniczeń.
+
+| Pakiet | Formalny status | Rejestr |
+|---|---|---|
+| 6A — zarządzanie kartoteką | Zamknięty 2026-12-17 | [Odbiór 6A](Stage6AAcceptance20261217.md) |
+| 6B — powiązania, resolver, snapshoty | Zamknięty 2026-12-20 | [Odbiór 6B](Stage6BAcceptance20261220.md) |
+| 6C — wybór produktów na fakturze | Zamknięty 2026-12-22 | [Odbiór 6C](Stage6CAcceptance20261222.md) |
+| 6D — odświeżanie i waluta | Zamknięty 2026-12-26 | [Odbiór 6D](Stage6DAcceptance20261226.md) |
+| **6E — przekroje, poprawki i niezależny reaudyt** | **Zamknięty 2026-12-28; cały etap 6 zamknięty** | [Odbiór 6E](Stage6EAcceptance20261228.md) |
+
+| Zestaw | Nowy formalny baseline |
+|---|---:|
+| .NET bez dokładnego namespace `xKsef.Tests.Wpf.` | 4794/4794 |
+| GUS offline SafetyTests | 13/13 |
+| React | 1223/1223 |
+| Standardowy Playwright | 409/409 |
+| Rzeczywiste React–API–SQL | 68/68 |
+| **Razem** | **6507/6507** |
+
+Zachowano wszystkie 6472 wcześniejsze rejestracje, dodano +8 .NET, +26 standardowych Playwright i +1 rzeczywistą. Łańcuch baseline: 5760→5994→6139→6295→6472→6507. Końcowy standard to jeden pełny przebieg, retries=0. Pierwsze **402/409**, dodatkowe E9 **26/38**, **4/4** narzędzia indeksu i wcześniejsze próby są rozliczone oddzielnie; nie zostały usunięte ani doliczone do baseline.
+
+**Formalnie zamknięte 2026-12-28:** S6E-AUD-R01, REM-O01 / S6D-REAUD-R01 i E8-UI-O02, po naprawie i niezależnym potwierdzeniu. Poprzednie zamknięcia 6A–6D zachowane. **Pięć otwartych Low:** S6E-AUD-R02, S6E-REAUD-R01, S6B-AUD-R03, OPT1-AUD-R01 i 4C-REAUD-R01 — jawna akceptacja ryzyka bez zmiany klasy lub zamknięcia. Opisy, luki historycznych wyników SQL i powtarzalności UI oraz warunki powrotu: [OpenFindings](OpenFindings.md).
+
+Niezmienność audytowanego kandydata i manifestów potwierdzona przed zmianami dokumentacji; regresji nie ponawiano. A1–A6 i PLAN-R01–R05 pozostają zachowane. Dowody lokalne zachowane z kontrolą SHA; **brak wykonanej zewnętrznej kopii**, pełne surowe artefakty niedostępne w czystym klonie. Odbiór nie oznacza wdrożenia ani operacji bazy roboczej/live KSeF/GUS. **4B-B pozostaje Deferred, WPF poza rozwojem i obowiązkową regresją z nienaprawionymi problemami.** Po zleconym commicie i zwykłym push prace zatrzymane do decyzji właściciela, bez rozpoczynania ani planowania kolejnego etapu.
+
+## Historia rejestru sprzed formalnego odbioru 6E — zachowana bez zmiany pierwotnych ustaleń
+
+> **Status wykonawcy E8 — 2026-12-27:** na osobne zlecenie właściciela poprawiono indeks S6E-AUD-R01, dwa potwierdzone mechanizmy deadlocku S6E-AUD-R02 oraz renderer REM-O01 / S6D-REAUD-R01; dodatkowo usunięto zasłanianie ostatniej pozycji poziomym paskiem (E8-UI-O02). Końcowa świeża regresja **6507/6507**, **+35 względem formalnego baseline 6472/6472, który pozostaje bez zmian** (.NET bez dokładnego namespace `xKsef.Tests.Wpf.` 4794, GUS offline 13, React 1223, standardowy Playwright 409 — jeden pełny przebieg, retries=0, rzeczywiste React–API–SQL 68). Dodatkowe próby poza liczeniem: naturalne 60/60 pierwszych aktywacji i zapisów SQL; dwie pełne serie po trzy rundy: 24/24 równoległych zapisów, 132000 poprawnych pozycji i 24/24 replay, XE bez deadlocków. **S6E-AUD-R02 pozostaje otwarte Low**: writer produktu nadal kontrolowanie odmawia 409 przy pełnych Shared; jeden wcześniejszy timeout długiej serii nierozstrzygnięty, zachowany mimo dodatniego powtórzenia. Pozostałe poprawki wykonawcze wymagają niezależnego potwierdzenia, bez formalnego zamknięcia ustaleń. S6B-AUD-R03, OPT1-AUD-R01 i 4C-REAUD-R01 nadal otwarte poza poprawkami; 4B-B Deferred i problemy WPF zachowane. **6A–6D zamknięte; 6E i cały etap 6 nieodebrane; E9 nierozpoczęte. Punkt zatrzymania: osobno zlecony niezależny reaudyt E8 i decyzja właściciela.** Bez zmiany kontraktów, schematu, migracji, zależności i istniejących testów; bez operacji bazy roboczej/live KSeF/GUS, commita/push. [Raport E8, dowody i ograniczenia](Stage6ERemediation20261227.md), [ustalenia](OpenFindings.md). Wcześniejsze statusy E0–E7 są historią zastąpioną tym zleceniem w zakresie E8.
+
+> **Status wykonawcy 6E E0–E6 — 2026-12-26:** właściciel formalnie zaakceptował plan i zlecił wyłącznie E0–E6. Pakiety wykonane; pełna świeża regresja **6472/6472**, **+0 do formalnego baseline 6472/6472**, który pozostaje bez zmian (.NET bez dokładnego namespace `xKsef.Tests.Wpf.` 4786, GUS offline 13, React 1223, standardowy Playwright 383 — jeden pełny przebieg, retries=0, rzeczywiste React–API–SQL 67). Zgodność migracji/starych danych, przekroje 6A–6D i pomiary do 100000 produktów/10000 linii wykonane, ograniczenia jawne. **REM-O01 / S6D-REAUD-R01 nadal otwarte Low, bez poprawki**: kontrolowane 40/40 strat przy nakładaniu preview, 0/40 bez nakładania; wpływ potwierdzony również dla duplikowania/usuwania. Naturalne pełne serie CPU1/CPU4/CPU4: 60/60 aktywacji i zapisów; dodatni wynik nie zamyka problemu. S6B-AUD-R03, OPT1-AUD-R01 i 4C-REAUD-R01 nadal otwarte, bez automatycznego zamknięcia; 4B-B Deferred, problemy WPF i ograniczenia dowodowe zachowane. Brak zmian aplikacji, istniejących testów, schematu, migracji i zależności; nowe próby dowodowe poza baseline. Własne zasoby posprzątane, historyczne dowody zachowane. **6A–6D pozostają zamknięte; 6E i cały etap 6 nieodebrane. E7–E9 nierozpoczęte. Punkt zatrzymania: osobno zlecony niezależny audyt całego etapu 6.** Bez niezależnego audytu własnej pracy, formalnej akceptacji, operacji bazy roboczej/live KSeF/GUS, commita/push. [Raport wykonawczy, wyniki i ograniczenia](Stage6EImplementation20261226.md), [otwarte ustalenia](OpenFindings.md). Wcześniejsze zapisy o nierozpoczęciu 6E są historią zastąpioną tym zleceniem i wykonaniem.
+
 > **Formalny odbiór 6D — decyzja właściciela 2026-12-26:** 6D (D0–D7, D-F01–D-F20, PLAN6D-R01–R04 i dwanaście kryteriów w zweryfikowanym zakresie) **zaakceptowane i zamknięte** na podstawie niezależnego reaudytu. **S6D-AUD-R01 i S6D-AUD-R02 formalnie zamknięte. Nowy formalny baseline 6472/6472: +177 do 6295/6295** (.NET bez dokładnego namespace `xKsef.Tests.Wpf.` 4786, GUS offline 13, React 1223, standardowy Playwright 383 — jeden pełny przebieg, retries=0, rzeczywiste React–API–SQL 67). Powtórzone pierwotne próby audytu **81/81** oraz nowe **22/25** pozostają oddzielnie, poza baseline. Trzy niezgodne wykonania nowych prób dotyczą **S6D-REAUD-R01 / REM-O01: Low, otwarte, nieblokujące**, jawnie zaakceptowanego przez właściciela; problem utraty kliknięcia szczegółów nie jest naprawiony. S6B-AUD-R03, OPT1-AUD-R01 i 4C-REAUD-R01 pozostają otwarte nieblokujące; 4B-B Deferred, problemy WPF i ograniczenia dowodowe/pomiarowe zachowane. **6A–6D zamknięte; cały etap 6 nieodebrany; 6E nierozpoczęte, oczekiwanie na osobne zlecenie bez jego analizy/przygotowania/implementacji.** Przed odbiorem zgodność źródeł reaudytu 1275/1275 i manifestów dowodów potwierdzona; bez zmiany kodu/testów, ponawiania regresji, operacji bazy roboczej i live KSeF/GUS. Jeden commit i zwykły push jawnie zlecone przez właściciela. [Raport odbioru](Stage6DAcceptance20261226.md), [rejestr otwartych ustaleń](OpenFindings.md). Wcześniejsze statusy poniżej są historią zastąpioną tą decyzją.
 
 # Etap 6 — aktualny rejestr odbiorów 2026-12-26
@@ -10,7 +43,7 @@
 | 6B | Formalnie zamknięty | [2026-12-20](Stage6BAcceptance20261220.md) |
 | 6C i S6C-AUD-R01 | Formalnie zamknięte | [2026-12-22](Stage6CAcceptance20261222.md) |
 | **6D, S6D-AUD-R01 i S6D-AUD-R02** | **Formalnie zaakceptowane i zamknięte 2026-12-26** | [Odbiór 6D](Stage6DAcceptance20261226.md), [niezależny reaudyt](Stage6DIndependentReaudit20261223.md) |
-| 6E | **Nierozpoczęte**; oczekiwanie na osobne zlecenie | Bez analizy, przygotowania i implementacji w odbiorze 6D; cały etap wymaga odrębnego odbioru |
+| 6E | **E0–E6 wykonane, bez formalnej akceptacji**; E7–E9 nierozpoczęte | [Raport wykonawczy](Stage6EImplementation20261226.md); oczekiwanie na osobne zlecenie niezależnego audytu całego etapu 6 |
 
 ## Rejestr ustaleń po odbiorze 6D
 

@@ -16,7 +16,9 @@ internal sealed class SalesInvoiceReadInterceptor : DbCommandInterceptor
             if (!command.CommandText.StartsWith($"-- xKsef:OPT1:{table}", StringComparison.Ordinal)) continue;
             var pattern = $@"FROM \[{table}\] AS \[[^\]]+\]";
             if (Regex.Matches(command.CommandText, pattern).Count != 1) throw new InvalidOperationException("Unsupported protected invoice SELECT shape.");
-            command.CommandText = Regex.Replace(command.CommandText, pattern, match => match.Value + $" WITH(FORCESEEK(IX_{table}_TenantId_SalesInvoiceId_{suffix}(TenantId,SalesInvoiceId)))");
+            // A seek can still acquire shared data-page locks for a large lookup.
+            // After independent writes those pages can carry both documents' IX locks.
+            command.CommandText = Regex.Replace(command.CommandText, pattern, match => match.Value + $" WITH(FORCESEEK(IX_{table}_TenantId_SalesInvoiceId_{suffix}(TenantId,SalesInvoiceId)),ROWLOCK)");
         }
     }
     public override InterceptionResult<DbDataReader> ReaderExecuting(DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result) { Hint(command); return result; }

@@ -1,0 +1,193 @@
+{
+  "acceptanceDate": "2026-12-28",
+  "scope": "Formal owner acceptance of Stage 6E and closure of Stage 6; existing local evidence verified, no external backup performed",
+  "acceptedParent": "00647bad23de62d96ed0078e4e3b38c92b908b86",
+  "auditedSourceManifest": {
+    "path": "artifacts/stage6e-reaudit-20261227/entry-sources.json",
+    "sha256": "23e51b79ddf0d461982b89d4fb238e0a74014bc9e4565fc219faaae6934091df",
+    "verified": 1289
+  },
+  "historicalFilesVerified": 6946,
+  "manifests": [
+    {
+      "path": "artifacts/stage6e-execution-20261226-current/evidence-manifest.json",
+      "total": 2137,
+      "matched": 2137,
+      "sha256": "c45f81ac25e9016dbca93a2299eaed7c51da187708d335fbb62aa3761d80a982"
+    },
+    {
+      "path": "artifacts/stage6e-audit-20261226/evidence-manifest.json",
+      "total": 1839,
+      "matched": 1839,
+      "sha256": "92b706252a7480a38166e8cc99a178d88683ef9e0568ea4763f08f830ca6a8df"
+    },
+    {
+      "path": "artifacts/stage6e-remediation-20261227/evidence-manifest.json",
+      "total": 2540,
+      "matched": 2540,
+      "sha256": "9e4c708761f34bab0de908f523f34ab5f7a4211a27c6bb4a36feb035ca653865"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/evidence-manifest.json",
+      "total": 934,
+      "matched": 934,
+      "sha256": "61c3b31ca7579a62789274809983e73877eac6aaf0ff708bfadb72e3e9186902"
+    }
+  ],
+  "archive": {
+    "utc": "2026-12-28T08:31:01.9413826Z",
+    "path": "artifacts/stage6e-reaudit-20261227/audited-candidate.zip",
+    "sha256": "90ff0988637e1380401394cb6369639a7da145aa9bd47765e822087371000aca",
+    "expected": 1325,
+    "verified": 1325,
+    "differences": []
+  },
+  "reauditReport": {
+    "path": "docs/Stage6EIndependentReaudit20261227.md",
+    "sha256": "8066d07880a95d787fba0e40285a1a5cb4041d6664ada36cab9538232766f0f8"
+  },
+  "baseline": {
+    "dotnet": 4794,
+    "gusOffline": 13,
+    "react": 1223,
+    "playwrightStandard": 409,
+    "realReactApiSql": 68,
+    "total": 6507,
+    "deltaFrom6D": 35,
+    "deltaFromStage5": 747
+  },
+  "separateResults": {
+    "firstPlaywright": {
+      "passed": 402,
+      "total": 409
+    },
+    "finalPlaywright": {
+      "passed": 409,
+      "total": 409,
+      "retries": 0
+    },
+    "extraE9": {
+      "passed": 26,
+      "total": 38
+    },
+    "indexToolTests": {
+      "passed": 4,
+      "total": 4
+    }
+  },
+  "closed": [
+    "S6E-AUD-R01",
+    "REM-O01 / S6D-REAUD-R01",
+    "E8-UI-O02"
+  ],
+  "openLow": [
+    "S6E-AUD-R02",
+    "S6E-REAUD-R01",
+    "S6B-AUD-R03",
+    "OPT1-AUD-R01",
+    "4C-REAUD-R01"
+  ],
+  "rawReports": [
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/regression/dotnet/regression.trx",
+      "bytes": 7738623,
+      "sha256": "fd353770a96eb8585d639abe42ecdd25dfa081d20c1c8af344a98d38adb49bf0"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/regression/gus/offline.trx",
+      "bytes": 21893,
+      "sha256": "86f8dbf9c626f4436828081a0163fe9c017d1ee75abea6f4dd878decdfb1f43a"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/regression/react.json",
+      "bytes": 393471,
+      "sha256": "99905bc96ad0a7e842e6450a076539d4af92c6c5dc1026063a892ca49a68db2f"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/regression/playwright-standard.json",
+      "bytes": 659117,
+      "sha256": "7bbcc4d41e390da5cc63f452fc62ea88f9534b72f365fc402d5fc1801339aa7a"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/standard-complete-2/results.json",
+      "bytes": 676486,
+      "sha256": "199bd53fbc0f521c80d22acade7d909150d9ab927ec8c8f23ef290781c9ef351"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/regression/real-vat.json",
+      "bytes": 11372,
+      "sha256": "a5fd42d311ad9b0c21978703c6134a4879b07fcba7044fc39cd1664c58432a07"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/regression/real-products.json",
+      "bytes": 18160,
+      "sha256": "f959c939d4cc1526506262169783df3e5a67cf2701117fadbfd76edf487e6b20"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/regression/real-sources.json",
+      "bytes": 9698,
+      "sha256": "8ad5b194868e67ef53b09241b384dfa964d7b758409f97d785df757e32c2ce2a"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/regression/real-stage6c.json",
+      "bytes": 71758,
+      "sha256": "bb80891f5f912ab1db6e2bdd7bb68c8583fa075fee52abde60ee94f18e50a970"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/regression/real-stage6d.json",
+      "bytes": 193004,
+      "sha256": "2b7e37e7fba2753390f5e9d1ed6530e396c6a97d71cc391e9b41e827c6be3f54"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/extra-ui/results.json",
+      "bytes": 56424,
+      "sha256": "73a128f032ce4024b024f9dda11ad476006a71273aa23c482e3235d659c2d54c"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/extra-load-independent/results.json",
+      "bytes": 35428,
+      "sha256": "aa088d70da45aeeab4226cc9bd1b2ab75b065b5ed9ded5b164a66f59ae7ad152"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/extra-load/results.json",
+      "bytes": 35915,
+      "sha256": "7a16d0e641dfed61f370b841d3be66821cebb29982bf1afa1c48ee2b448b8956"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/extra-natural/results.json",
+      "bytes": 129180,
+      "sha256": "7d1522fa0f1e42861e23f32ad908b7de96798f1e8b49333db5c8454274bfc090"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/extra-cross/results.json",
+      "bytes": 40859,
+      "sha256": "429c6315ca07b77b36d6376d3fe96b49711ec5009713f03492830a5116d3c52c"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/extra-body/results.json",
+      "bytes": 19716,
+      "sha256": "99f2ff49c66e5efc2fe940deccc5dc837e891d43e83556a31a3d998f7a98c88a"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/extra-ui-corrected/results.json",
+      "bytes": 64572,
+      "sha256": "1018a93f98310f493a239a6091dcbe45d4ad1e343f829e0402ee34098a85da28"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/extra-writer-completion/results.json",
+      "bytes": 25495,
+      "sha256": "f0368747bfe5996b66a169a2b1e2df7d78879f88324f50dd624d99a2bcd02375"
+    },
+    {
+      "path": "artifacts/stage6e-reaudit-20261227/extra-ui-workspace/results.json",
+      "bytes": 25902,
+      "sha256": "7b641c144ecdfeeac125943329e02b28642c3842bf95265eebc9db1e4e309b87"
+    }
+  ],
+  "retention": {
+    "localEvidencePreserved": true,
+    "externalBackupPerformed": false,
+    "availableInCleanGitClone": false,
+    "proposal": "Private organization-controlled versioned or immutable storage; review sensitive content before transfer, verify SHA-256 after restore on another computer, record location, retention owner and restore proof."
+  }
+}

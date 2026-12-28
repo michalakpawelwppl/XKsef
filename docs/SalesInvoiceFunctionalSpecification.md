@@ -1,5 +1,7 @@
 # xKsef — specyfikacja funkcjonalna faktur sprzedaży
 
+> **Aktualny status odbiorowy — decyzja właściciela 2026-12-28:** 6A–6E oraz cały etap 6 formalnie zaakceptowane i zamknięte; **baseline 6507/6507 (+35 do 6D, +747 do etapu 5)**. [Raport formalnej akceptacji 6E i etapu 6](Stage6EAcceptance20261228.md), [pięć pozostających otwartych Low i formalne zamknięcia](OpenFindings.md). A1–A6 i PLAN-R01–R05 zachowane; bez zmiany wymagań funkcjonalnych. Wcześniejsze sprzeczne statusy poniżej są historyczne. 4B-B pozostaje Deferred, WPF poza rozwojem i obowiązkową regresją z nienaprawionymi problemami. Kolejnego etapu ani jego planu nie rozpoczęto.
+
 > Aktualny stan: decyzja właściciela 2026-12-13 i implementacja uproszczenia 5A. Poniższe starsze statusy i wymagania prawne są historią; nadrzędny zapis na końcu dokumentu. 5A nieodebrany, bez 5B–5D.
 
 > **5A po realizacji L1–L3 — 2026-12-12:** właściciel formalnie zaakceptował L1 (wariant C), L2 i L3; wymagania w §29 specyfikacji. Pełny zakres weryfikacji od 2026-01-01 + ogłoszone zmiany przyszłe i istotne wcześniejsze przepisy, bez pełnej rekonstrukcji historii od 2004. Zachowano wszystkie 14 kodów, dane historyczne i wcześniejsze decyzje A1–B4. Uzupełniono macierz, dane, cztery wyniki interpretacji oraz dowody powiązane z wydaniem. [Bieżący raport i kryteria](ReferenceData5A.md). **5A zaimplementowany i zweryfikowany, gotowy do niezależnego audytu; nie jest formalnie odebrany.** 5B–5D nierozpoczęte. Baseline 5739/5745, wyjątek WPF i odłożone ustalenia bez zmian. Poniższe wcześniejsze statusy są historią.

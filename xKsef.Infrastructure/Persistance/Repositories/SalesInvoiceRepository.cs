@@ -44,19 +44,26 @@ public sealed class SalesInvoiceRepository(AppDbContext context) : ISalesInvoice
         var query = context.SalesInvoices.AsNoTracking().Where(x => x.TenantId == tenantId && x.Id == id);
         for (var attempt = 0; attempt < 3; attempt++)
         {
-            var aggregateQuery = query.Include(x => x.Parties).Include(x => x.Details)
+            var aggregateQuery = query.Include(x => x.Details)
                 .Include(x => x.ExchangeRates).Include(x => x.References).Include(x => x.Approvals);
             var invoice = context.Database.IsSqlServer()
                 ? await aggregateQuery.AsSplitQuery().SingleOrDefaultAsync(cancellationToken)
-                : await aggregateQuery.Include(x => x.Lines).Include(x => x.Participants).Include(x => x.TaxSummaries).AsSplitQuery().SingleOrDefaultAsync(cancellationToken);
+                : await aggregateQuery.Include(x => x.Parties).Include(x => x.Lines).Include(x => x.Participants).Include(x => x.TaxSummaries).AsSplitQuery().SingleOrDefaultAsync(cancellationToken);
             if (invoice is null) return null;
             if (context.Database.IsSqlServer())
             {
+                // A split collection join can scan another document's uncommitted parties
+                // after our own insert. Two independent creates then form an S/X cycle.
+                // This JSON-converted entity has no table-split owned values: materialize
+                // it directly through the existing tenant/document index, under the same
+                // document transaction and final header-version check as the other children.
+                var parties = await context.Set<SalesInvoicePartySnapshot>().FromSqlInterpolated($"SELECT * FROM SalesInvoiceParties WITH(FORCESEEK(IX_SalesInvoiceParties_TenantId_SalesInvoiceId_Role(TenantId,SalesInvoiceId)),ROWLOCK) WHERE TenantId={tenantId} AND SalesInvoiceId={id}").AsNoTracking().ToListAsync(cancellationToken);
                 var lines = await context.Set<SalesInvoiceLine>().TagWith("xKsef:OPT1:SalesInvoiceLines").Where(x => x.TenantId == tenantId && x.SalesInvoiceId == id).AsNoTracking().ToListAsync(cancellationToken);
                 var participants = await context.Set<SalesInvoiceParticipant>().TagWith("xKsef:OPT1:SalesInvoiceParticipants").Where(x => x.TenantId == tenantId && x.SalesInvoiceId == id).AsNoTracking().ToListAsync(cancellationToken);
                 // RCSI OFF diagnostics showed the old split-query join scanning another document's tax rows.
                 var taxes = await context.Set<SalesInvoiceTaxSummary>().TagWith("xKsef:OPT1:SalesInvoiceTaxSummaries").Where(x => x.TenantId == tenantId && x.SalesInvoiceId == id).AsNoTracking().ToListAsync(cancellationToken);
                 var metadata = context.Model.FindEntityType(typeof(SalesInvoice))!;
+                foreach (var party in parties) metadata.FindNavigation(nameof(SalesInvoice.Parties))!.GetCollectionAccessor()!.Add(invoice, party, true);
                 foreach (var line in lines) metadata.FindNavigation(nameof(SalesInvoice.Lines))!.GetCollectionAccessor()!.Add(invoice, line, true);
                 foreach (var participant in participants) metadata.FindNavigation(nameof(SalesInvoice.Participants))!.GetCollectionAccessor()!.Add(invoice, participant, true);
                 foreach (var tax in taxes) metadata.FindNavigation(nameof(SalesInvoice.TaxSummaries))!.GetCollectionAccessor()!.Add(invoice, tax, true);

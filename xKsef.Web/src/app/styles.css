@@ -442,6 +442,8 @@ box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
 .sales-sale-date-fields { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: 12px; }
 .sales-two-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .sales-line-grid { height: 88px; min-width: 0; }
+/* Reserve space for the forced horizontal bar even with native overlay scrollbars. */
+.sales-line-grid .ag-body-horizontal-scroll.ag-scrollbar-invisible { position: relative; }
 .sales-lines-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .sales-line-scroll-hint { margin: 6px 0; text-align: right; color: #64758c; font-size: 12px; }
 .sales-line-scroll-hint span { font-size: 18px; vertical-align: middle; }

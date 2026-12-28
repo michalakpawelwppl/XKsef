@@ -1,0 +1,453 @@
+[
+  {
+    "id": "B1",
+    "document": "docs/Stage6BImplementationPreparation.md",
+    "line": 247,
+    "excerpt": "| B1 — kontrakt i kompatybilność | Typ snapshotu/grup, kontekst R01, kroki R03 i CreateSource R04, macierz mapowania, zamrożone fixture starych formatów; nowe wersje oraz testy ich rozróżniania |",
+    "kind": "definition"
+  },
+  {
+    "id": "B2",
+    "document": "docs/Stage6BImplementationPreparation.md",
+    "line": 248,
+    "excerpt": "| B2 — model i migracja | Nullable pola, CreationSource, konfiguracja/ValueComparer, guard metadanych, nowa migracja/Designer/ModelSnapshot; Up/Down/upgrade bez zmian danych |",
+    "kind": "definition"
+  },
+  {
+    "id": "B3",
+    "document": "docs/Stage6BImplementationPreparation.md",
+    "line": 249,
+    "excerpt": "| B3 — resolver i transakcje | Wspólny loader, odczyty paczkowe, kanonizator i oddzielny etap przygotowania pod blokadami dokumentu; dowód rzeczywistej kolejności oraz konfliktów ustawień/produktu |",
+    "kind": "definition"
+  },
+  {
+    "id": "B4",
+    "document": "docs/Stage6BImplementationPreparation.md",
+    "line": 250,
+    "excerpt": "| B4 — serwisy i API | Resolve, kontekstowe create/retry/LinkCreated, kopie, integracja create/PUT/save-and-approve; jednolite błędy/prawa; intencje konsumowane |",
+    "kind": "definition"
+  },
+  {
+    "id": "B5",
+    "document": "docs/Stage6BImplementationPreparation.md",
+    "line": 251,
+    "excerpt": "| B5 — historia i minimalny klient | Capture/reader/comparison/hash/replay, pełny round-trip; typowanie/transport i kopia istniejącej linii w React, bez nowych kontrolek wyboru |",
+    "kind": "definition"
+  },
+  {
+    "id": "B6",
+    "document": "docs/Stage6BImplementationPreparation.md",
+    "line": 252,
+    "excerpt": "| B6 — pomiary i bramka regresji | PLAN-R05 przed 6C, celowane SQL/API/security/compatibility, pełna obowiązkowa regresja i raport implementacyjny; zatrzymanie przed 6C |",
+    "kind": "definition"
+  },
+  {
+    "id": "C0",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 260,
+    "excerpt": "| C0 — kontrakty zachowań | Zamrożone fixture istniejących DTO i macierzy A4–A6, przypadki kopii, raw i odpowiedzi zapisów; ustalenie asercji biznesowych | Start po osobnym zleceniu implementacji. Zero zmiany API; testy opisują wynik, nie tylko kształt helpera |",
+    "kind": "definition"
+  },
+  {
+    "id": "C1",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 261,
+    "excerpt": "| C1 — klient i wspólny formularz | ProductClient, wydzielenie ProductDialog z ProductsPage, rozszerzenie wyniku create i CreateSource; nowy ProductSelectionClient albo metoda SalesApiClient; typy | C0; stare create/edit/copy/permissions/retry katalogu przechodzą, nowe DTO odpowiadają C# 6B |",
+    "kind": "definition"
+  },
+  {
+    "id": "C2",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 262,
+    "excerpt": "| C2 — stan i protokół | formState, productSources, czyste adaptery mapowania/prefill/resolve i kontroler operacji; akcje z guardami, zależności receptur, raw, saved merge | C0/C1 typy; jednostkowe dowody R01/R02, pełnego Select, niezmienności Link i opóźnionego zapisu |",
+    "kind": "definition"
+  },
+  {
+    "id": "C3",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 263,
+    "excerpt": "| C3 — wybór do wiersza | LineGrid i nowy ProductLookup/editor, popup, bariera edycji, ochrona automaticEmpty, powrót fokusu | C1+C2; ręczny tekst i klawiatura pozostają, rzeczywisty Select działa bez pytania |",
+    "kind": "definition"
+  },
+  {
+    "id": "C4",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 264,
+    "excerpt": "| C4 — dialog wielu i powtórzenia | Proponowany ProductPickerDialog, kontrolowane strony/zaznaczenie, wybór celu zwiększenia ilości, porcje i pojedynczy commit reducera | C1+C2; działa z istniejącą siatką bez globalnej przebudowy, all-or-none i limit 10000 |",
+    "kind": "definition"
+  },
+  {
+    "id": "C5",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 265,
+    "excerpt": "| C5 — produkt z pozycji | LineDetails/akcja fromLine, wspólny ProductDialog, ProductClient i kontroler create→LinkCreated, komunikaty niepewnego skutku | C1+C2, po stabilizacji barier C3; brak POST/PUT Draft i brak nadpisania linii |",
+    "kind": "definition"
+  },
+  {
+    "id": "C6",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 266,
+    "excerpt": "| C6 — spięcie i regresja | SalesInvoiceForm/save, kopiowanie/usuwanie, błędy i permissions, CSS istniejących dialogów, testy browser/API/SQL i pomiary | C3–C5; pełna macierz i końcowy raport, zatrzymanie przed 6D |",
+    "kind": "definition"
+  },
+  {
+    "id": "C-F01",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 92,
+    "excerpt": "| C-F01 | Ręczny wiersz; A1/A4/A5 | Ręczny tekst jest pełnoprawny. Brak SourceProductId nie jest błędem. Samo podobieństwo nazwy/indeksu/GTIN do katalogu niczego nie przypisuje; indeks nadal opcjonalny |",
+    "kind": "definition"
+  },
+  {
+    "id": "C-F02",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 93,
+    "excerpt": "| C-F02 | Wybór do wiersza; A4–A6 | Jawny wybór uruchamia Select. Tak samo w pustej i wypełnionej pozycji, również ponowny wybór tego samego ID. Bez pytania o nadpisanie, porównania i checkboxów pól |",
+    "kind": "definition"
+  },
+  {
+    "id": "C-F03",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 94,
+    "excerpt": "| C-F03 | Nowe pozycje z dialogu | Nowe GUID i ilość 1; kolejność dodania stabilna według kolejności jawnego zaznaczenia. Nie zastępować heurystycznie dowolnego pustego ręcznego wiersza; wybór do niego jest osobnym C-F02 |",
+    "kind": "definition"
+  },
+  {
+    "id": "C-F04",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 95,
+    "excerpt": "| C-F04 | Powtórzenie przy dodawaniu; plan §8.4 | Gdy SourceProductId już występuje: zwiększ ilość wskazanej pozycji / dodaj nową / anuluj. Przy wielu dopasowaniach wybór konkretnej pozycji po ID. Nie dotyczy Select do wskazanego wiersza |",
+    "kind": "definition"
+  },
+  {
+    "id": "C-F05",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 96,
+    "excerpt": "| C-F05 | Ręczna edycja po wyborze | Nazwa/cena/VAT i inne wartości mogą różnić się od baseline. Nie odpinać źródła, nie przesuwać snapshotu i nie wymuszać ponownej równości z produktem |",
+    "kind": "definition"
+  },
+  {
+    "id": "C-F06",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 97,
+    "excerpt": "| C-F06 | Produkt z pozycji; A3 | Edytowalny prefill we wspólnym formularzu; niezależny POST produktu, potem LinkCreated. Żadne edytowalne pole linii nie zmienia się wskutek linkowania, także null ilości, VAT, cena i kwalifikacje |",
+    "kind": "definition"
+  },
+  {
+    "id": "C-F07",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 98,
+    "excerpt": "| C-F07 | Kopie i usunięcie | Zachować chwilę kopiowania, ręczne wartości i ilość; nowy GUID. Wykorzystać zamrożone receptury R01 i osiągalność R02; usunięcie ostatniej kopii nie pozostawia zależności blokującej fakturę |",
+    "kind": "definition"
+  },
+  {
+    "id": "C-F08",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 99,
+    "excerpt": "| C-F08 | Zapis/ponowne otwarcie | Jedynie istniejący zapis Draft utrwala dane; GET nie ponawia komend, nie aktualizuje katalogu i nie uruchamia nowych resolverów dla zachowanych źródeł |",
+    "kind": "definition"
+  },
+  {
+    "id": "C-F09",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 100,
+    "excerpt": "| C-F09 | Nieaktywność i wersje | W nowym wyborze tylko aktywny produkt. Dezaktywacja/edycja między listą a resolve lub zapisem daje obsługiwany konflikt. Historyczne dane faktury pozostają autonomiczne |",
+    "kind": "definition"
+  },
+  {
+    "id": "C-F10",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 101,
+    "excerpt": "| C-F10 | Prawa i tenant | Nowy Select: prawa odczytu/edycji faktury i Products.Read; create/link dodatkowo Products.Write. Zwykła edycja/kopia zapisanej linii działa bez Products.Read |",
+    "kind": "definition"
+  },
+  {
+    "id": "C-F11",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 102,
+    "excerpt": "| C-F11 | Edytor i szczegóły | Ostatnia wartość aktywnej komórki jest rozstrzygnięta przed operacją; zachowany raw pól nieobjętych wyborem, rozwinięcia, fokus, wirtualizacja i leave guards |",
+    "kind": "definition"
+  },
+  {
+    "id": "C-F12",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 103,
+    "excerpt": "| C-F12 | Wyścigi i retry | Spóźniony wynik nie nadpisuje nowszej edycji/wyboru, innego dokumentu, waluty, tenanta lub sesji; niepewny POST nie tworzy drugiego produktu |",
+    "kind": "definition"
+  },
+  {
+    "id": "PLAN6C-R01",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 5,
+    "excerpt": "> **Decyzja właściciela 2026-12-20; status wykonania 2026-12-21:** niniejszy plan i C0–C6 zaakceptowane; zlecono implementację wyłącznie 6C. PLAN6C-R01–R04 wykonane: R01 — przegląd i zmiana całego zaznaczenia, także spoza bieżącej strony; R02 — jedno wspólne rozstrzygnięcie wielu powtórzeń, zwiększ/nowa/anuluj; R03 — widoczny postęp, anulowanie przed atomowym zastosowaniem całości; R04 — jawne potwierdzenie istnienia zapisanego produktu po błędzie LinkCreated, ponawianie wyłącznie powiązania. **Implementacja i weryfikacja zakończone: 6271/6271 (+132); 6C oczekuje na osobno zlecony niezależny audyt i decyzję właściciela, bez formalnego odbioru.** Formalny baseline nadal 6139/6139; 6D–6E nierozpoczęte. [Raport implementacji, macierze, ograniczenia i manifesty](../artifacts/stage6c-implementation/Stage6CImplementation20261221.md). Bez commita/push. Poniżej zachowano oryginalny plan przygotowany przed decyzją właściciela; historyczne zapisy o braku zgody na implementację nie zastępują późniejszego zlecenia.",
+    "kind": "owner-refinement",
+    "group": "PLAN6C-R01–R04",
+    "marker": "R01",
+    "meaning": "przegląd i zmiana całego zaznaczenia, także spoza bieżącej strony"
+  },
+  {
+    "id": "PLAN6C-R02",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 5,
+    "excerpt": "> **Decyzja właściciela 2026-12-20; status wykonania 2026-12-21:** niniejszy plan i C0–C6 zaakceptowane; zlecono implementację wyłącznie 6C. PLAN6C-R01–R04 wykonane: R01 — przegląd i zmiana całego zaznaczenia, także spoza bieżącej strony; R02 — jedno wspólne rozstrzygnięcie wielu powtórzeń, zwiększ/nowa/anuluj; R03 — widoczny postęp, anulowanie przed atomowym zastosowaniem całości; R04 — jawne potwierdzenie istnienia zapisanego produktu po błędzie LinkCreated, ponawianie wyłącznie powiązania. **Implementacja i weryfikacja zakończone: 6271/6271 (+132); 6C oczekuje na osobno zlecony niezależny audyt i decyzję właściciela, bez formalnego odbioru.** Formalny baseline nadal 6139/6139; 6D–6E nierozpoczęte. [Raport implementacji, macierze, ograniczenia i manifesty](../artifacts/stage6c-implementation/Stage6CImplementation20261221.md). Bez commita/push. Poniżej zachowano oryginalny plan przygotowany przed decyzją właściciela; historyczne zapisy o braku zgody na implementację nie zastępują późniejszego zlecenia.",
+    "kind": "owner-refinement",
+    "group": "PLAN6C-R01–R04",
+    "marker": "R02",
+    "meaning": "jedno wspólne rozstrzygnięcie wielu powtórzeń, zwiększ/nowa/anuluj"
+  },
+  {
+    "id": "PLAN6C-R03",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 5,
+    "excerpt": "> **Decyzja właściciela 2026-12-20; status wykonania 2026-12-21:** niniejszy plan i C0–C6 zaakceptowane; zlecono implementację wyłącznie 6C. PLAN6C-R01–R04 wykonane: R01 — przegląd i zmiana całego zaznaczenia, także spoza bieżącej strony; R02 — jedno wspólne rozstrzygnięcie wielu powtórzeń, zwiększ/nowa/anuluj; R03 — widoczny postęp, anulowanie przed atomowym zastosowaniem całości; R04 — jawne potwierdzenie istnienia zapisanego produktu po błędzie LinkCreated, ponawianie wyłącznie powiązania. **Implementacja i weryfikacja zakończone: 6271/6271 (+132); 6C oczekuje na osobno zlecony niezależny audyt i decyzję właściciela, bez formalnego odbioru.** Formalny baseline nadal 6139/6139; 6D–6E nierozpoczęte. [Raport implementacji, macierze, ograniczenia i manifesty](../artifacts/stage6c-implementation/Stage6CImplementation20261221.md). Bez commita/push. Poniżej zachowano oryginalny plan przygotowany przed decyzją właściciela; historyczne zapisy o braku zgody na implementację nie zastępują późniejszego zlecenia.",
+    "kind": "owner-refinement",
+    "group": "PLAN6C-R01–R04",
+    "marker": "R03",
+    "meaning": "widoczny postęp, anulowanie przed atomowym zastosowaniem całości"
+  },
+  {
+    "id": "PLAN6C-R04",
+    "document": "docs/Stage6CImplementationPreparation.md",
+    "line": 5,
+    "excerpt": "> **Decyzja właściciela 2026-12-20; status wykonania 2026-12-21:** niniejszy plan i C0–C6 zaakceptowane; zlecono implementację wyłącznie 6C. PLAN6C-R01–R04 wykonane: R01 — przegląd i zmiana całego zaznaczenia, także spoza bieżącej strony; R02 — jedno wspólne rozstrzygnięcie wielu powtórzeń, zwiększ/nowa/anuluj; R03 — widoczny postęp, anulowanie przed atomowym zastosowaniem całości; R04 — jawne potwierdzenie istnienia zapisanego produktu po błędzie LinkCreated, ponawianie wyłącznie powiązania. **Implementacja i weryfikacja zakończone: 6271/6271 (+132); 6C oczekuje na osobno zlecony niezależny audyt i decyzję właściciela, bez formalnego odbioru.** Formalny baseline nadal 6139/6139; 6D–6E nierozpoczęte. [Raport implementacji, macierze, ograniczenia i manifesty](../artifacts/stage6c-implementation/Stage6CImplementation20261221.md). Bez commita/push. Poniżej zachowano oryginalny plan przygotowany przed decyzją właściciela; historyczne zapisy o braku zgody na implementację nie zastępują późniejszego zlecenia.",
+    "kind": "owner-refinement",
+    "group": "PLAN6C-R01–R04",
+    "marker": "R04",
+    "meaning": "jawne potwierdzenie istnienia zapisanego produktu po błędzie LinkCreated, ponawianie wyłącznie powiązania"
+  },
+  {
+    "id": "D0",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 278,
+    "excerpt": "### D0 — kontrakty zachowań i wektory graniczne",
+    "kind": "definition"
+  },
+  {
+    "id": "D1",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 285,
+    "excerpt": "### D1 — serwerowy odczyt porównawczy",
+    "kind": "definition"
+  },
+  {
+    "id": "D2",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 292,
+    "excerpt": "### D2 — porównanie i statusy w React",
+    "kind": "definition"
+  },
+  {
+    "id": "D3",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 299,
+    "excerpt": "### D3 — protokół Refresh i atomowe akcje formularza",
+    "kind": "definition"
+  },
+  {
+    "id": "D4",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 306,
+    "excerpt": "### D4 — użytkowy Refresh pojedynczy i zbiorczy",
+    "kind": "definition"
+  },
+  {
+    "id": "D5",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 313,
+    "excerpt": "### D5 — atomowa zmiana waluty z propozycjami",
+    "kind": "definition"
+  },
+  {
+    "id": "D6",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 320,
+    "excerpt": "### D6 — integracja, autoryzacja i pomiary nowych operacji",
+    "kind": "definition"
+  },
+  {
+    "id": "D7",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 327,
+    "excerpt": "### D7 — obowiązkowa regresja i raport wykonawcy 6D",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F01",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 340,
+    "excerpt": "| D-F01 Trzy stany | Wszystkie relacje S/L/K; lokalna zmiana, źródło, oba, wartości już zgodne, LinkCreated z początkową różnicą, brak historii gestów po reopen | U01, P01, E01; D0/D2 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F02",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 341,
+    "excerpt": "| D-F02 Pełne mapowanie | Każde pole pięciu grup UI, osiem pól Identity, null/zero/brak ceny, Net/Gross, VAT/podstawa/None/dziedziczenie/kwalifikacja; cena starej waluty | U02/U03, I01, P01, E01; D0–D2 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F03",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 342,
+    "excerpt": "| D-F03 Wersje i świeżość | Tylko nowa wersja/opis/inny cennik bez różnicy pól; zmienione preferencje przy tej samej wersji produktu; reopen/focus/jawne sprawdzenie; 403/sieć jako nieznany stan | U03/U06, I01/I02, P01/P06, E01/E06; D1/D2 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F04",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 343,
+    "excerpt": "| D-F04 Brak automatycznej mutacji | Odczyt/GET/reopen/compare nie zmienia Draft/revision/savedRevision, SQL/RowVersion/historii/operacji; zapis zachowanych danych działa bez compare/Products.Read | U06, I01/I02, P01, E01/E06; D1/D2 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F05",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 344,
+    "excerpt": "| D-F05 Refresh jednej linii | Domyślnie brak wyboru; dokładna maska i baseline; Name pozostawia cenę, Price pozostawia VAT, local-only można świadomie zastąpić, pozostałe dane identyczne | U04/U05, I03, P02, E02; D3/D4 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F06",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 345,
+    "excerpt": "| D-F06 VAT/kwalifikacja | Atomowe Vat+Exemption, zw→inny i czyszczenie podstawy, niedostępny VAT tylko dla wybranej grupy, jawny wybór/cancel, brak kopiowania audytu Annex15 | U02/U04, I03, P02, E02; D0/D3/D4 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F07",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 346,
+    "excerpt": "| D-F07 Wiele niezależnych linii | Różne produkty i różne maski wielu linii tego samego produktu; zaznaczenia poza widokiem; przegląd celu, brak scalania ilości | U04/U08, I03, P03, E03; D3/D4 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F08",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 347,
+    "excerpt": "| D-F08 Atomowość porcji | 200/201 i wiele porcji, ostatnia błędna, zmiana produktu/preferencji między porcjami, cancel przed/w trakcie/przed apply, wybory zachowane | U08, I04, P03/P05, E03/E06; D3/D4/D6 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F09",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 348,
+    "excerpt": "| D-F09 Nieaktywność i prawa | Inactive widoczny bez Refresh, dezaktywacja po compare/resolve, Read/EditDraft/Deny i brak Write, obcy produkt/faktura, utrata praw podczas odczytu/zapisu | I02/I04, P05/P06, E06; D1/D4/D6 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F10",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 349,
+    "excerpt": "| D-F10 Kopie i sekwencje | Saved/unsaved Select→Refresh, Link→Refresh, kopia/kopia kopii→Refresh, waluta, zmiana/usunięcie oryginału i ostatniej zależności, brak mutacji receptur i obcych ID | U09, I03/I06, P02/P05, E02/E05; D3–D6 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F11",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 350,
+    "excerpt": "| D-F11 Nieaktualne niezapisane źródła | Stary produkt/kontekst w potrzebnym kroku lub kopii daje kontrolowaną odmowę; Draft zachowany. Brak rebase, cichego przepięcia i obietnicy, że zapis naprawi konflikt | U09, I06, P05, E05/E06; D0/D3/D6 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F12",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 351,
+    "excerpt": "| D-F12 Waluta i ceny | Dostępna/brak/0/Net/Gross, ręcznie zmieniona cena, inactive, ten sam produkt w wielu liniach, ręczne linie, brak Read; tylko Price baseline dla przyjętej propozycji | U07, I05, P04, E04; D5 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F13",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 352,
+    "excerpt": "| D-F13 Anulowanie/powtórna waluta | Cancel/Escape bez zmian; bieżąca waluta no-op; PLN→EUR→USD→PLN z/bez zapisu, brak przywracania dawnych ręcznych cen/kursów; stare odpowiedzi | U07/U10, I05/I06, P04/P05, E04/E05; D5/D6 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F14",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 353,
+    "excerpt": "| D-F14 Finanse | Cztery metody VAT × oba PriceBasis, zero, brak ceny, rabaty %/Amount/UnitAmount, waluty PLN/obca z/bez kursu, wyniki częściowe i VAT PLN. Literalne oczekiwania i istniejące wspólne wektory .NET/React | U05/U07, I05, P04, E04; D0/D5/D6 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F15",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 354,
+    "excerpt": "| D-F15 Raw/edytor | Ostatni tekst AG Grid przed porównaniem/Refresh/walutą/zapisem; invalid ceny równej parsowanemu baseline, zachowane invalid ilości/rabatu procentowego/innego wiersza, tylko wybrane pola czyszczone | U05, P02/P04/P06, E02/E04; D3–D6 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F16",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 355,
+    "excerpt": "| D-F16 Revision i late saved | Jeden apply +1, odmowa/odczyt bez +1; zapis revN z edycją revN+1 i usunięciem linii, kanoniczne metadane bez nadpisania wartości, kolejny PUT nie odtwarza kroków | U06/U10, I06, P05, E05; D3/D5/D6 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F17",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 356,
+    "excerpt": "| D-F17 Izolacja odpowiedzi | Sesja/tenant A→B→A/trasa/dokument/waluta/LineId/intencja/revision/version; odpowiedzi odwrotną kolejnością, po cancel, po ponownym otwarciu panelu | U06/U10, I02, P05, E06; D1–D6 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F18",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 357,
+    "excerpt": "| D-F18 Limity i R01 | Ilość max i pierwsze +1 poza zakresem z 6C nadal odrzucane na obu poziomach; 10000 linii, 32/33 kroków, 2000/2001 kontekstów, 10000/10001 receptur, granice bajtowe i niepodzielny graf | U08/U09, I04/I06, P03/P05, E03/E05, M03; D3/D6 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F19",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 358,
+    "excerpt": "| D-F19 Historia/idempotencja | Create/PUT/save-and-approve→GET/reopen, późniejszy zwykły PUT, approve/unapprove i historia bez odczytu katalogu, stare formaty/replay, niepewny wynik po COMMIT z zachowanym kluczem/payloadem | I05/I06, P05, E02/E04/E05; D3/D6/D7 |",
+    "kind": "definition"
+  },
+  {
+    "id": "D-F20",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 359,
+    "excerpt": "| D-F20 Wydajność/UX | Katalog 100 tys., pełny Refresh i waluta 1/100/1000/10000 linii, jeden/wiele produktów, długie kopie; rzeczywisty postęp/cancel, wirtualizacja, klawiatura/fokus i brak N+1 | M01–M03, P03/P06, E03/E04; D2/D4–D6 |",
+    "kind": "definition"
+  },
+  {
+    "id": "PLAN6D-R01",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 7,
+    "excerpt": "> **Akceptacja właściciela 2026-12-22:** plan D0–D7, D-F01–D-F20, macierz U/I/P/E/M, wszystkie 12 kryteriów i addytywny POST `/api/sales-invoices/product-sources/compare` zaakceptowane. Zlecono pełną implementację wyłącznie 6D z PLAN6D-R01–R04: **R01** — przed Refresh widoczne wszystkie nadpisywane wartości całej grupy, także L–K i raw/invalid; **R02** — zgodność wspólnych metadanych między porcjami compare, jawna odmowa niespójnego kompletu bez nieograniczonego retry; **R03** — rozróżnienie braku ceny, nieaktywności, niedostępności, braku praw, awarii/niekompletności i konfliktu w dialogu waluty; **R04** — konflikt niezapisanego źródła zachowuje Draft/instrukcje/kopie, z przyczyną i właściwymi działaniami, bez rebase. Implementacja zakończona i zweryfikowana wykonawczo; oczekuje na osobno zlecony niezależny audyt i decyzję właściciela, bez formalnego odbioru 6D/etapu 6. Baseline 6295/6295 bez zmian, 6E nierozpoczęte. Poniżej historyczny plan sprzed akceptacji; jego ograniczenie do analizy zastępuje niniejsze zlecenie implementacyjne.",
+    "kind": "owner-refinement",
+    "group": "PLAN6D-R01–R04",
+    "marker": "R01",
+    "meaning": "przed Refresh widoczne wszystkie nadpisywane wartości całej grupy, także L–K i raw/invalid"
+  },
+  {
+    "id": "PLAN6D-R02",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 7,
+    "excerpt": "> **Akceptacja właściciela 2026-12-22:** plan D0–D7, D-F01–D-F20, macierz U/I/P/E/M, wszystkie 12 kryteriów i addytywny POST `/api/sales-invoices/product-sources/compare` zaakceptowane. Zlecono pełną implementację wyłącznie 6D z PLAN6D-R01–R04: **R01** — przed Refresh widoczne wszystkie nadpisywane wartości całej grupy, także L–K i raw/invalid; **R02** — zgodność wspólnych metadanych między porcjami compare, jawna odmowa niespójnego kompletu bez nieograniczonego retry; **R03** — rozróżnienie braku ceny, nieaktywności, niedostępności, braku praw, awarii/niekompletności i konfliktu w dialogu waluty; **R04** — konflikt niezapisanego źródła zachowuje Draft/instrukcje/kopie, z przyczyną i właściwymi działaniami, bez rebase. Implementacja zakończona i zweryfikowana wykonawczo; oczekuje na osobno zlecony niezależny audyt i decyzję właściciela, bez formalnego odbioru 6D/etapu 6. Baseline 6295/6295 bez zmian, 6E nierozpoczęte. Poniżej historyczny plan sprzed akceptacji; jego ograniczenie do analizy zastępuje niniejsze zlecenie implementacyjne.",
+    "kind": "owner-refinement",
+    "group": "PLAN6D-R01–R04",
+    "marker": "R02",
+    "meaning": "zgodność wspólnych metadanych między porcjami compare, jawna odmowa niespójnego kompletu bez nieograniczonego retry"
+  },
+  {
+    "id": "PLAN6D-R03",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 7,
+    "excerpt": "> **Akceptacja właściciela 2026-12-22:** plan D0–D7, D-F01–D-F20, macierz U/I/P/E/M, wszystkie 12 kryteriów i addytywny POST `/api/sales-invoices/product-sources/compare` zaakceptowane. Zlecono pełną implementację wyłącznie 6D z PLAN6D-R01–R04: **R01** — przed Refresh widoczne wszystkie nadpisywane wartości całej grupy, także L–K i raw/invalid; **R02** — zgodność wspólnych metadanych między porcjami compare, jawna odmowa niespójnego kompletu bez nieograniczonego retry; **R03** — rozróżnienie braku ceny, nieaktywności, niedostępności, braku praw, awarii/niekompletności i konfliktu w dialogu waluty; **R04** — konflikt niezapisanego źródła zachowuje Draft/instrukcje/kopie, z przyczyną i właściwymi działaniami, bez rebase. Implementacja zakończona i zweryfikowana wykonawczo; oczekuje na osobno zlecony niezależny audyt i decyzję właściciela, bez formalnego odbioru 6D/etapu 6. Baseline 6295/6295 bez zmian, 6E nierozpoczęte. Poniżej historyczny plan sprzed akceptacji; jego ograniczenie do analizy zastępuje niniejsze zlecenie implementacyjne.",
+    "kind": "owner-refinement",
+    "group": "PLAN6D-R01–R04",
+    "marker": "R03",
+    "meaning": "rozróżnienie braku ceny, nieaktywności, niedostępności, braku praw, awarii/niekompletności i konfliktu w dialogu waluty"
+  },
+  {
+    "id": "PLAN6D-R04",
+    "document": "docs/Stage6DImplementationPreparation.md",
+    "line": 7,
+    "excerpt": "> **Akceptacja właściciela 2026-12-22:** plan D0–D7, D-F01–D-F20, macierz U/I/P/E/M, wszystkie 12 kryteriów i addytywny POST `/api/sales-invoices/product-sources/compare` zaakceptowane. Zlecono pełną implementację wyłącznie 6D z PLAN6D-R01–R04: **R01** — przed Refresh widoczne wszystkie nadpisywane wartości całej grupy, także L–K i raw/invalid; **R02** — zgodność wspólnych metadanych między porcjami compare, jawna odmowa niespójnego kompletu bez nieograniczonego retry; **R03** — rozróżnienie braku ceny, nieaktywności, niedostępności, braku praw, awarii/niekompletności i konfliktu w dialogu waluty; **R04** — konflikt niezapisanego źródła zachowuje Draft/instrukcje/kopie, z przyczyną i właściwymi działaniami, bez rebase. Implementacja zakończona i zweryfikowana wykonawczo; oczekuje na osobno zlecony niezależny audyt i decyzję właściciela, bez formalnego odbioru 6D/etapu 6. Baseline 6295/6295 bez zmian, 6E nierozpoczęte. Poniżej historyczny plan sprzed akceptacji; jego ograniczenie do analizy zastępuje niniejsze zlecenie implementacyjne.",
+    "kind": "owner-refinement",
+    "group": "PLAN6D-R01–R04",
+    "marker": "R04",
+    "meaning": "konflikt niezapisanego źródła zachowuje Draft/instrukcje/kopie, z przyczyną i właściwymi działaniami, bez rebase"
+  }
+]

@@ -8,6 +8,7 @@ import type { Basis, Line, LineResult, Issue } from './types';
 import { inputDecimal } from './exact';
 import { displayInput, displayMoney } from './format';
 import { LineDetails } from './LineDetails';
+import { LineActions } from './LineActions';
 import { useLineGridLayout } from './useLineGridLayout';
 import { lineGridRows, lineDetailId } from './lineGridRows';
 import type { LineGridRow } from './lineGridRows';
@@ -22,8 +23,9 @@ export function LineGrid({ sourceTools, state, dispatch, disabled, results, issu
   const reveal = useRef<string | null>(null);
   const rows = useMemo(() => lineGridRows(state.draft.lines, expanded), [state.draft.lines, expanded, disabled, issues]);
   const positions = useMemo(() => new Map(rows.flatMap((r, index) => r.kind === 'line' ? [[r.line.id, index] as const] : [])), [rows]);
-  const context = useRef({ state, dispatch, disabled, issues, closeDetails, revealDetails, catalog, defaultExemption, productTools, sourceTools });
-  context.current = { state, dispatch, disabled, issues, closeDetails, revealDetails, catalog, defaultExemption, productTools, sourceTools };
+  const context = useRef({ state, dispatch, disabled, issues, closeDetails, revealDetails, catalog, defaultExemption, productTools, sourceTools, expanded, details, duplicate, remove });
+  context.current = { state, dispatch, disabled, issues, closeDetails, revealDetails, catalog, defaultExemption, productTools, sourceTools, expanded, details, duplicate, remove };
+  useEffect(() => { grid.current?.refreshCells({ columns: ['details'], force: true }); }, [grid, disabled, productTools?.busy, expanded, state.draft.lines.length]);
   function revealDetails(id: string) {
     const api = grid.current;
     if (reveal.current !== id || !api || api.isDestroyed()) return;
@@ -102,15 +104,7 @@ export function LineGrid({ sourceTools, state, dispatch, disabled, results, issu
       {
         colId: 'details', headerName: 'Operacje', width: 120, pinned: 'right',
         suppressKeyboardEvent: p => p.event.target instanceof Element && !!p.event.target.closest('button') && ['Tab', 'Enter', ' '].includes(p.event.key),
-        cellRenderer: (p: { data?: LineGridRow }) => {
-          if (!p.data || p.data.kind !== 'line') return null;
-          const line = p.data.line, open = expanded.has(line.id);
-          return <div className="sales-line-actions" onKeyDown={e => { if (['Enter', ' ', 'Tab'].includes(e.key)) e.stopPropagation(); }}>
-            <button type="button" className="sales-icon-button" title={open ? 'Zamknij szczegóły' : 'Szczegóły'} aria-label={open ? 'Zamknij szczegóły' : 'Szczegóły'} aria-expanded={open} aria-controls={open ? lineDetailId(line.id) : undefined} onClick={() => details(line, true)}><img src={'/icons/chevron-' + (open ? 'up' : 'down') + '.svg'} alt="" /></button>
-            <button type="button" className="sales-icon-button" title="Duplikuj pozycję" aria-label="Duplikuj pozycję" disabled={disabled || productTools?.busy || state.draft.lines.length >= 10000} onClick={() => duplicate(line)}><img src="/icons/copy.svg" alt="" /></button>
-            <button type="button" className="sales-icon-button sales-delete-button" title="Usuń pozycję" aria-label="Usuń pozycję" disabled={disabled} onClick={() => remove(line)}><img src="/icons/trash.svg" alt="" /></button>
-          </div>;
-        },
+        cellRenderer: LineActions,
       },
     ];
   }, [disabled, state, taxCodes, results, issues, expanded, duplicate, remove, productTools]);
