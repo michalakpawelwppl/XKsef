@@ -1,3 +1,9 @@
+# Rejestr otwartych ustaleń — stan po formalnym odbiorze planu 7.0, 2026-12-29
+
+**Decyzja właściciela 2026-12-29:** plan etapu 7 i pakiet 7.0 zaakceptowane; S7-PLAN-AUD-R01 (Medium), R02 (Medium) i R03 (Low) formalnie zamknięte wyłącznie dokumentacyjnie po pozytywnym reaudycie (0 nowych ustaleń). [Odbiór i integralność dokumentów](Stage7PlanAcceptance20261229.md). **Pięć odziedziczonych Low poniżej nadal otwartych, bez zmiany severity lub warunków wznowienia; 4B-B Deferred, WPF poza zakresem. Baseline 6507/6507 bez zmian (+0); cały etap 7 nieodebrany, 7A nierozpoczęte i wymaga osobnego polecenia.** Historycznych raportów nie redagowano.
+
+## Historia rejestru sprzed odbioru planu 7.0 — zachowana bez zmian
+
 # Rejestr otwartych ustaleń — stan po formalnym odbiorze etapu 6, 2026-12-28
 
 Właściciel świadomie przyjął warunkowo pozytywny [reaudyt E9](Stage6EIndependentReaudit20261227.md), pięć pozostających otwartych Low i jego ograniczenia. **6E i cały etap 6 formalnie zamknięte 2026-12-28; nowy baseline 6507/6507 (+35 do 6D, +747 do etapu 5)**. [Formalna decyzja, pełne rozliczenie i warunki](Stage6EAcceptance20261228.md). Akceptacja ryzyka nie jest zamknięciem, naprawą ani obniżeniem klasyfikacji poniższych **pięciu otwartych Low**.
