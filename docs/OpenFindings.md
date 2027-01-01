@@ -1,3 +1,22 @@
+# Rejestr ustaleń — formalny odbiór 7A, 2027-01-01
+
+Właściciel formalnie zamknął 7A i ustanowił baseline **6747/6747 (+240)**. [Raport i przyjęte ograniczenia](Stage7AAcceptance20270101.md). Cały etap 7 nadal nieodebrany; 7B–7J nierozpoczęte.
+
+| Ustalenie | Aktualny status i decyzja |
+|---|---|
+| **S7A-REAUD-R01** | **Low, otwarte; ryzyko świadomie zaakceptowane 2027-01-01.** HTTP/1.0 z wadliwym chunk-size daje sanitowane 500 zamiast 400. Odmowa przed zapisem, SQL bez zmian, limit 32000 B i autoryzacja zachowane w zbadanym zakresie. Nie wykazano istotnego zagrożenia bezpieczeństwa, integralności, izolacji tenantów, dostępności lub stabilności. Właściciel przyjmuje brak weryfikacji produkcyjnego proxy/IIS i dużego obciążenia. Bez formalnego zamknięcia usterki; retest przy zmianie runtime/hostingu i osobnym wznowieniu |
+| **S6E-AUD-R02** | **Low, otwarte**; wcześniejsze warunki i akceptacja ryzyka zachowane: ograniczenia współbieżności, kontrolowane odmowy, historyczne luki wyników operacji i czterech dokumentów/replay. Bez nowej kampanii E9/XE/OS |
+| **S6E-REAUD-R01** | **Low, otwarte**; dawne opóźnienia UI/teardown i zasilania niewyjaśnione. Dodatni 434/434 i diagnoza innego testu REM3 nie zamykają ustalenia |
+| **S6B-AUD-R03** | **Low, otwarte**; starsze trasy nadal 500 zamiast 413 przy +1 B, brak kontrolowanych mutacji. Lokalny adapter profilu nie naprawia tych tras |
+| **OPT1-AUD-R01** | **Low, otwarte**; kontrola SQL nie jest pełnym parserem. Ponowna analiza przy aktualizacji EF lub objętych zapytań |
+| **4C-REAUD-R01** | **Low, otwarte**; diagnostyka historycznego rabatu/503, powrót przy wznowieniu 4B-B |
+
+**REM3-O01:** zachowana osobna, nieblokująca obserwacja odziedziczonego testu czasowego. Mechanizm odtworzony na starej i bieżącej bibliotece; brak nowych mutacji lub regresji ingressu. Dokładna historyczna telemetria planowania nie istnieje. Test/asercje/limity niezmienione; dodatnie powtórzenie nie jest podstawą diagnozy.
+
+**Formalnie zamknięte 2027-01-01:** S7A-AUD-R01 (historycznie Medium), S7A-AUD-R02/R03/R04/R05 (Low) oraz S7A-REAUD-R02 (Low), po niezależnym potwierdzeniu i decyzji właściciela. Historycznych raportów i severity nie redagowano. Otwarte Low: sześć; REM3 osobno. **4B-B Deferred; WPF poza rozwojem i obowiązkową regresją.**
+
+## Historia rejestru sprzed odbioru 7A — zachowana bez zmian
+
 # Rejestr otwartych ustaleń — stan po formalnym odbiorze planu 7.0, 2026-12-29
 
 **Decyzja właściciela 2026-12-29:** plan etapu 7 i pakiet 7.0 zaakceptowane; S7-PLAN-AUD-R01 (Medium), R02 (Medium) i R03 (Low) formalnie zamknięte wyłącznie dokumentacyjnie po pozytywnym reaudycie (0 nowych ustaleń). [Odbiór i integralność dokumentów](Stage7PlanAcceptance20261229.md). **Pięć odziedziczonych Low poniżej nadal otwartych, bez zmiany severity lub warunków wznowienia; 4B-B Deferred, WPF poza zakresem. Baseline 6507/6507 bez zmian (+0); cały etap 7 nieodebrany, 7A nierozpoczęte i wymaga osobnego polecenia.** Historycznych raportów nie redagowano.

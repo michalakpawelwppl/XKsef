@@ -8,6 +8,7 @@ const InvoicesPage = lazy(() => import('../modules/invoices/InvoicesPage').then(
 const ContractorsPage = lazy(() => import('../modules/contractors/ContractorsPage').then(module => ({ default: module.ContractorsPage })));
 const SalesForm = lazy(() => import('../features/salesInvoices/SalesInvoiceForm').then(module => ({ default: module.SalesInvoiceForm })));
 const VatSettings = lazy(() => import('../features/referenceData/VatSettingsPage').then(module => ({ default: module.VatSettingsPage })));
+const SellerProfile = lazy(() => import('../features/sellerProfile/SellerProfilePage').then(module => ({ default: module.SellerProfilePage })));
 const ProductsPage = lazy(() => import('../features/products/ProductsPage').then(module => ({ default: module.ProductsPage })));
 function Pending() { return <main className="status-page" role="status">Wczytywanie…</main>; }
 function SessionLayout() { return <SessionProvider><SessionGate /></SessionProvider>; }
@@ -39,6 +40,7 @@ export function App() {
         <Route path="products" element={<ProductsPage />} />
         <Route path="contractors" element={<ContractorsPage />} />
         <Route path="settings/vat" element={<VatSettings />} />
+        <Route path="settings/seller-profile" element={<SellerProfile />} />
         <Route path="sales-drafts" element={<Navigate to="/app/invoices/sales" replace />} />
         <Route path="sales-drafts/new" element={<SalesFormRoute />} />
         <Route path="sales-drafts/:id" element={<SalesFormRoute />} />

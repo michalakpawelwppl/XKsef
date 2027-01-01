@@ -10,7 +10,8 @@ using xKsef.Infrastructure.Persistence;
 using xKsef.Infrastructure.Products;
 using xKsef.Infrastructure.Tenants;
 
-var owner = Path.GetFullPath(args.Single());
+if (args.Length != 1 && (args.Length != 2 || args[1] != "--seller-profile")) throw new ArgumentException("Owned evidence directory and optional seller-profile mode required.");
+var owner = Path.GetFullPath(args[0]);
 var root = new DirectoryInfo(AppContext.BaseDirectory);
 while (root is not null && !File.Exists(Path.Combine(root.FullName, "xKsef.slnx"))) root = root.Parent;
 if (root is null || !owner.StartsWith(Path.Combine(root.FullName, "artifacts", "stage6c-implementation") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Owned evidence directory required.");
@@ -22,6 +23,7 @@ await connection.OpenAsync();
 await using (var check = connection.CreateCommand()) { check.CommandText = "SELECT CONVERT(int,SERVERPROPERTY('IsLocalDB'))"; if (Convert.ToInt32(await check.ExecuteScalarAsync()) != 1) throw new InvalidOperationException("LocalDB required."); }
 var counter = new CommandCounter();
 await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection).AddInterceptors(counter).Options);
+if (args.Length == 2) { await SellerProfileMeasurements.RunAsync(owner, connection, db, counter); return; }
 var tenant = await db.Set<xKsef.Domain.Products.Product>().GroupBy(p => p.TenantId).Where(g => g.Count() >= 100000).Select(g => g.Key).SingleAsync();
 var actor = await db.UserTenants.Where(t => t.TenantId == tenant).OrderBy(t => t.UserId).Select(t => t.UserId).FirstAsync();
 var ids = await db.Set<xKsef.Domain.Products.Product>().Where(p => p.TenantId == tenant).OrderBy(p => p.Id).Take(1000).Select(p => p.Id).ToArrayAsync();

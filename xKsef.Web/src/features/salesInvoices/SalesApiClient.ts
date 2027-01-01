@@ -5,6 +5,7 @@ import { ApiError } from '../../platform/api/ApiError';
 import type { Calculation, Draft, Invoice, Options } from './types';
 import { Exact } from './exact';
 import { calculationInput, writeDraft } from './productSources';
+import { readSellerSource } from '../sellerProfile/SellerProfileClient';
 const root = '/api/sales-invoices';
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ApiError(502, 'Nieprawidłowa odpowiedź API faktury.');
@@ -35,6 +36,7 @@ export class SalesApiClient {
     const r = object(await this.api.request<unknown>(`${root}/form-options`, { scope: 'tenant', signal }));
     if (!r.seller || !Array.isArray(r.series) || !Array.isArray(r.currencies) || !Array.isArray(r.taxCodes) || !Array.isArray(r.allowedActions)) throw new ApiError(502, 'Brak danych inicjalizujących formularz.');
     if (r.defaultTaxOrigin !== undefined && !validVatOrigin(r.defaultTaxOrigin)) throw new ApiError(502, 'Nieprawidłowe pochodzenie domyślnego VAT.');
+    if (r.sellerSource !== undefined && r.sellerSource !== null) readSellerSource(r.sellerSource);
     if (r.referenceCatalog !== undefined) {
       try { if (!validReferenceCatalog(r.referenceCatalog as Options["referenceCatalog"] & {}) || !validExemption(r.defaultExemption) || !(r.defaultTaxCode === null || typeof r.defaultTaxCode === "string" && r.taxCodes.includes(r.defaultTaxCode))) throw new Error(); } catch { throw new ApiError(502, "Nieprawidłowy katalog formularza."); }
     }

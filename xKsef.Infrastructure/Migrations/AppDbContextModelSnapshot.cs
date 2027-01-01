@@ -1955,6 +1955,47 @@ namespace xKsef.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("xKsef.Domain.Tenants.TenantSellerProfile", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("TenantId");
+
+                    b.ToTable("TenantSellerProfiles", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TenantSellerProfiles_Audit", "[UpdatedAt]>=[CreatedAt] AND LEN([CreatedBy])>0 AND LEN([UpdatedBy])>0 AND [TenantId]<>'00000000-0000-0000-0000-000000000000'");
+
+                            t.HasCheckConstraint("CK_TenantSellerProfiles_Data", "CASE WHEN ISJSON([Data])=1 THEN CASE WHEN LEFT(LTRIM([Data]),1)='{' AND JSON_VALUE([Data],'$.Version')='1' AND JSON_VALUE([Data],'$.Version') IS NOT NULL THEN 1 ELSE 0 END ELSE 0 END=1");
+                        });
+                });
+
             modelBuilder.Entity("xKsef.Domain.Tenants.UserTenant", b =>
                 {
                     b.Property<string>("UserId")
@@ -2765,6 +2806,15 @@ namespace xKsef.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("UserId", "TenantId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("xKsef.Domain.Tenants.TenantSellerProfile", b =>
+                {
+                    b.HasOne("xKsef.Domain.Tenants.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

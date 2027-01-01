@@ -98,7 +98,7 @@ public sealed class ProductSourceTests
         var before=Bytes(request);var saved=Bytes(request with {CreateSource=new("SavedInvoiceLine",Guid.Parse("60000000-0000-0000-0000-000000000002"),Guid.Parse("60000000-0000-0000-0000-000000000003"),"AAAAAAAAAAE=")});var local=Bytes(request with {CreateSource=new("LocalLine",null,Guid.Parse("60000000-0000-0000-0000-000000000003"),null)});
         Assert.True(saved>before);Assert.True(local>before);Assert.InRange(saved,1,256000);Assert.InRange(local,1,256000);
         var root=new DirectoryInfo(AppContext.BaseDirectory);while(root is not null&&!File.Exists(Path.Combine(root.FullName,"XKsef.slnx")))root=root.Parent;
-        File.WriteAllText(Path.Combine(root!.FullName,"artifacts","stage6b-implementation",$"r05-product-create-{Guid.NewGuid():N}.json"),JsonSerializer.Serialize(new{before,saved,local,limit=256000,prices=prices.Length},new JsonSerializerOptions{WriteIndented=true}));
+        File.WriteAllText(Path.Combine(xKsef.Tests.Infrastructure.TestEvidenceDirectory.For("stage6b-implementation"),$"r05-product-create-{Guid.NewGuid():N}.json"),JsonSerializer.Serialize(new{before,saved,local,limit=256000,prices=prices.Length},new JsonSerializerOptions{WriteIndented=true}));
     }
     [Theory]
     [InlineData(false,"349FF3779FBC03112E0D86292634F1D6FF9CC65D09F92BBD2CA57C9FC70C7DE0")]

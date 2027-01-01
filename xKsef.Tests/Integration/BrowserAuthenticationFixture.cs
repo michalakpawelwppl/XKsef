@@ -140,7 +140,7 @@ public sealed partial class BrowserAuthenticationTests
                     await db.Set<xKsef.Domain.SalesInvoices.Operations.SalesInvoiceOperation>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
                     await db.Invoices.Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
                     await db.SalesInvoices.Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
-                    foreach (var tenant in _tenants) await SqlServerTestDatabase.ExecuteAuthorizationMaintenanceAsync(db, tenant, $"DELETE FROM ProductPrices WHERE TenantId={tenant}; DELETE FROM Products WHERE TenantId={tenant};");
+                    foreach (var tenant in _tenants) await SqlServerTestDatabase.ExecuteAuthorizationMaintenanceAsync(db, tenant, $"DELETE FROM TenantSellerProfiles WHERE TenantId={tenant}; DELETE FROM ProductPrices WHERE TenantId={tenant}; DELETE FROM Products WHERE TenantId={tenant};");
                     await db.Set<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberReservation>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
                     await db.Set<xKsef.Domain.InvoiceNumberSeries.InvoiceNumberCounter>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
                     await db.Set<xKsef.Domain.SalesInvoices.History.SalesInvoiceBusinessEvent>().Where(row => _tenants.Contains(row.TenantId)).ExecuteDeleteAsync();
@@ -209,7 +209,8 @@ public sealed partial class BrowserAuthenticationTests
             if (method == HttpMethod.Post && body is xKsef.Contracts.SalesInvoices.ApproveSalesInvoiceRequest command && command.OperationId == Guid.Empty)
                 body = command with { OperationId = Guid.NewGuid() };
             using var request = new HttpRequestMessage(method, path);
-            if (body is not null) request.Content = JsonContent.Create(body);
+            if (body is HttpContent content) request.Content = content;
+            else if (body is not null) request.Content = JsonContent.Create(body);
             if (_cookies.Count > 0) request.Headers.TryAddWithoutValidation("Cookie", string.Join("; ", _cookies.Select(pair => pair.Key + "=" + pair.Value)));
             if (Token is not null) request.Headers.TryAddWithoutValidation(BrowserAuthentication.CsrfHeader, Token);
             if (authorization is not null) request.Headers.TryAddWithoutValidation("Authorization", authorization);

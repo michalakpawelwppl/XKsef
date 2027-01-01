@@ -1,0 +1,181 @@
+{
+  "decisionDate": "2027-01-01",
+  "authority": "explicit project owner decision",
+  "stage7AAccepted": true,
+  "stage7Accepted": false,
+  "laterStagesStarted": false,
+  "referenceHead": "f237f7030f897c4f74f7b14de630ea918037d3da",
+  "candidateFiles": 1347,
+  "verifiedHistoricalObjects": 16811,
+  "unchangedCandidate": true,
+  "newRegressionExecuted": false,
+  "formalBaseline": {
+    "total": 6747,
+    "previous": 6507,
+    "delta": 240,
+    "dotnetExcludingExactNamespace": "xKsef.Tests.Wpf.",
+    "dotnet": 4917,
+    "gusOffline": 13,
+    "react": 1269,
+    "standardPlaywright": 434,
+    "standardRetries": 0,
+    "realReactApiSql": 114,
+    "real": {
+      "vat": 4,
+      "products": 13,
+      "sources": 5,
+      "stage6c": 17,
+      "stage6d": 29,
+      "stage7a": 46
+    }
+  },
+  "closed": [
+    "S7A-AUD-R01",
+    "S7A-AUD-R02",
+    "S7A-AUD-R03",
+    "S7A-AUD-R04",
+    "S7A-AUD-R05",
+    "S7A-REAUD-R02"
+  ],
+  "openAcceptedLow": [
+    "S7A-REAUD-R01",
+    "S6E-AUD-R02",
+    "S6E-REAUD-R01",
+    "S6B-AUD-R03",
+    "OPT1-AUD-R01",
+    "4C-REAUD-R01"
+  ],
+  "nonblockingObservation": "REM3-O01: inherited timing-sensitive test; historical failed retained",
+  "acceptedRisk": "Malformed HTTP/1.0 chunk-size gives sanitized HTTP500 instead of400; production proxy/IIS and large-load behavior not verified",
+  "scope": [
+    "AGENTS.md",
+    "XKsef.Domain/Tenants/SellerProfileData.cs",
+    "XKsef.Domain/Tenants/TenantSellerProfile.cs",
+    "docs/Stage7AImplementation20261231.md",
+    "docs/Stage7AImplementationPreparation.md",
+    "docs/Stage7AIndependentAudit20261231.md",
+    "docs/Stage7AM7AOperatorRunbook.md",
+    "docs/Stage7AReaudit20261231.md",
+    "docs/Stage7AReauditRemediation20261231.md",
+    "docs/Stage7ARemediation20261231.md",
+    "docs/Stage7ASecondReaudit20270101.md",
+    "docs/Stage7ASecondReauditRemediation20270101.md",
+    "docs/Stage7AThirdReaudit20270101.md",
+    "xKesf.Application/SalesInvoices/SalesInvoiceService.cs",
+    "xKesf.Application/Tenants/ISellerProfileService.cs",
+    "xKesf.Application/Tenants/ITenantPermissionService.cs",
+    "xKesf.Application/Tenants/TenantPermissionPolicy.cs",
+    "xKsef.Api/Controllers/SalesInvoiceApiConfiguration.cs",
+    "xKsef.Api/Controllers/SellerProfileController.cs",
+    "xKsef.Api/ExceptionHandlers/SellerProfileExceptionHandler.cs",
+    "xKsef.Contracts/SalesInvoices/SalesInvoiceContracts.cs",
+    "xKsef.Contracts/Tenants/SellerProfileContracts.cs",
+    "xKsef.Infrastructure/DependencyInjection.cs",
+    "xKsef.Infrastructure/Migrations/20261230115702_AddTenantSellerProfiles.Designer.cs",
+    "xKsef.Infrastructure/Migrations/20261230115702_AddTenantSellerProfiles.cs",
+    "xKsef.Infrastructure/Migrations/AppDbContextModelSnapshot.cs",
+    "xKsef.Infrastructure/Persistance/AppDbContext.cs",
+    "xKsef.Infrastructure/Persistance/AuthorizationWriteInterceptor.cs",
+    "xKsef.Infrastructure/Persistance/Configuration/TenantSellerProfileConfiguration.cs",
+    "xKsef.Infrastructure/Persistance/SellerProfileTransactions.cs",
+    "xKsef.Infrastructure/Persistance/TenantAuthorizationTransactions.cs",
+    "xKsef.Infrastructure/Tenants/SellerProfileRepository.cs",
+    "xKsef.Infrastructure/Tenants/SellerProfileService.cs",
+    "xKsef.Tests/Application/SellerProfilePermissionTests.cs",
+    "xKsef.Tests/Application/TenantPermissionPolicyTests.cs",
+    "xKsef.Tests/Domain/ProductSourceTests.cs",
+    "xKsef.Tests/Domain/SellerProfileTests.cs",
+    "xKsef.Tests/Infrastructure/SqliteTestSchema.cs",
+    "xKsef.Tests/Infrastructure/StoredInvoiceModelAndMigrationTests.cs",
+    "xKsef.Tests/Infrastructure/TestEvidenceDirectory.cs",
+    "xKsef.Tests/Infrastructure/measure-react-transport.mjs",
+    "xKsef.Tests/Integration/BrowserAuthenticationFixture.cs",
+    "xKsef.Tests/Integration/ProductSourceSqlTests.cs",
+    "xKsef.Tests/Integration/SalesInvoice4CTests.cs",
+    "xKsef.Tests/Integration/SalesInvoiceTests.cs",
+    "xKsef.Tests/Integration/SellerProfileApiTests.cs",
+    "xKsef.Tests/Integration/SellerProfileFramingTests.cs",
+    "xKsef.Tests/Integration/SellerProfileIngressTests.cs",
+    "xKsef.Tests/Integration/SellerProfilePersistenceTests.cs",
+    "xKsef.Tests/Integration/SellerProfileRemediationTests.cs",
+    "xKsef.Tests/Integration/Stage6DSqlMeasurements.cs",
+    "xKsef.Web/playwright.stage7a.config.ts",
+    "xKsef.Web/src/app/App.tsx",
+    "xKsef.Web/src/app/AppShell.tsx",
+    "xKsef.Web/src/app/styles.css",
+    "xKsef.Web/src/features/products/ProductPermissions.tsx",
+    "xKsef.Web/src/features/salesInvoices/SalesApiClient.ts",
+    "xKsef.Web/src/features/salesInvoices/SalesInvoiceForm.tsx",
+    "xKsef.Web/src/features/salesInvoices/SellerSummary.tsx",
+    "xKsef.Web/src/features/salesInvoices/types.ts",
+    "xKsef.Web/src/features/sellerProfile/SellerProfileClient.test.ts",
+    "xKsef.Web/src/features/sellerProfile/SellerProfileClient.ts",
+    "xKsef.Web/src/features/sellerProfile/SellerProfilePage.tsx",
+    "xKsef.Web/src/features/sellerProfile/SellerProfileRemediation.test.ts",
+    "xKsef.Web/src/features/sellerProfile/profileEditor.ts",
+    "xKsef.Web/src/platform/api/ApiClient.ts",
+    "xKsef.Web/tests/e2e/seller-profile-remediation.spec.ts",
+    "xKsef.Web/tests/e2e/seller-profile.spec.ts",
+    "xKsef.Web/tests/e2e/settings-navigation.spec.ts",
+    "xKsef.Web/tests/stage6c/host/bootstrap/Program.cs",
+    "xKsef.Web/tests/stage6c/host/bootstrap/SellerProfileLockHolder.cs",
+    "xKsef.Web/tests/stage6c/product-integration.spec.ts",
+    "xKsef.Web/tests/stage6d/sql-probe/Program.cs",
+    "xKsef.Web/tests/stage6d/sql-probe/SellerProfileMeasurements.cs",
+    "xKsef.Web/tests/stage7a/README.md",
+    "xKsef.Web/tests/stage7a/seller-profile-framing.spec.ts",
+    "xKsef.Web/tests/stage7a/seller-profile-ingress.spec.ts",
+    "xKsef.Web/tests/stage7a/seller-profile-real.spec.ts",
+    "xKsef.Web/tests/stage7a/seller-profile-remediation.spec.ts",
+    "xKsef.Web/tests/stage7a/sellerProfileHttp.ts"
+  ],
+  "evidence": [
+    {
+      "path": "artifacts/stage7a-third-reaudit-20270101/third-reaudit-seal.json",
+      "sha256": "68B4B7172F756C895EC94D2A9DCE13F4B2279121AE46AF223BCF9604906C0B39"
+    },
+    {
+      "path": "artifacts/stage7a-third-reaudit-20270101/final-evidence-manifest.json",
+      "sha256": "70C6C9DC24F8E7ABEEEFE24A702BB9B15C4434047431DD25513ED1F1406B2D2B"
+    },
+    {
+      "path": "artifacts/stage7a-third-reaudit-20270101/candidate-entry.json",
+      "sha256": "F0CE66DA5EBB15851750DB54E86DF107FB311A3F9B47197DF64AFBBA8048B28C"
+    },
+    {
+      "path": "artifacts/stage7a-third-reaudit-20270101/candidate-source.zip",
+      "sha256": "AFBB9CB92EC7D311A41A5C4463B381054D2565329547F5D2C27949991DEDDB54"
+    },
+    {
+      "path": "artifacts/stage7a-third-reaudit-20270101/archive-verification.json",
+      "sha256": "49328D7BC491D5EAA3F2E1AFF7A93F45B43090D258921846DE39501200B39CCC"
+    },
+    {
+      "path": "artifacts/stage7a-third-reaudit-20270101/regression-summary.json",
+      "sha256": "FB7712A499DCCAE7EA56AEF663B18D8AF81620592A11FBE71E3FB7EE1FD8404D"
+    },
+    {
+      "path": "artifacts/stage7a-third-reaudit-20270101/candidate-final-verification.json",
+      "sha256": "A82FA0FCE7F0E4661994E7D2C7AC33AC931A66CA1E7FA3A146399C5C040CA474"
+    },
+    {
+      "path": "artifacts/stage7a-third-reaudit-20270101/owned-cleanup.json",
+      "sha256": "4E99F464E31BB3D7080EC7CFD5FC4359A5740582AB12AB8231ABC930D29D163E"
+    },
+    {
+      "path": "artifacts/stage7a-third-reaudit-20270101/http-evidence-final.json",
+      "sha256": "B40F05B4758BA39839DF6A10DC6EEDF3F81D5B2286F3ABBDE16D57AA582B8666"
+    },
+    {
+      "path": "artifacts/stage7a-third-reaudit-20270101/observation-analysis.json",
+      "sha256": "19D3C6563380A56C3A6A60A38381325730CDCF112CB11DB18FD06CFFD8A7FF9F"
+    },
+    {
+      "path": "artifacts/stage7a-acceptance-20270101/entry-verification.json",
+      "sha256": "366C38721374DDBF630BC434B3BB0E3B32CF3F65020A9C122BD1524F668988EE"
+    }
+  ],
+  "rawEvidenceLocalIgnored": true,
+  "externalCopyMade": false,
+  "userDatabaseModified": false
+}

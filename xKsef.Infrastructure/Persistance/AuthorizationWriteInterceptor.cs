@@ -18,6 +18,11 @@ internal sealed class AuthorizationWriteInterceptor : DbCommandInterceptor
         // Resolve FROM/JOIN aliases in the DML's own query scope. Scalar subqueries have their own bindings.
         // Supported shapes are static table targets and UPDATE/DELETE aliases, not CTE/derived targets or dynamic SQL.
         var sql = SqlText.Replace(command.CommandText, match => new string(' ', match.Length));
+        // A seller-profile CTE target is deliberately rejected rather than inferred as an unrelated alias.
+        // This bounded refusal is not a general SQL parser and does not broaden legacy source support.
+        if (Regex.IsMatch(sql, @"(?:^|;)\s*WITH\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
+            && Regex.IsMatch(sql, @"\bTenantSellerProfiles\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant) && Mutation.IsMatch(sql))
+            throw new InvalidOperationException("Seller profile CTE mutations are not supported; use tracked protected aggregate writes.");
         var depths = new int[sql.Length];
         var depth = 0;
         for (var i = 0; i < sql.Length; i++)
@@ -49,7 +54,7 @@ internal sealed class AuthorizationWriteInterceptor : DbCommandInterceptor
             }
             if (table.Equals("AspNetUsers", StringComparison.OrdinalIgnoreCase) && mutation.Groups["verb"].Value is var verb && (verb.Equals("DELETE", StringComparison.OrdinalIgnoreCase) || verb.Equals("TRUNCATE", StringComparison.OrdinalIgnoreCase)))
                 throw new NotSupportedException("User deletion with possible cross-tenant cascades requires the maintenance protocol.");
-            if (new[] { "Products", "ProductPrices" }.Contains(table, StringComparer.OrdinalIgnoreCase) && !(db.WritingProtectedAuthorization && data.CommandSource == CommandSource.SaveChanges)) throw new InvalidOperationException("Product DML must use tracked protected aggregate writes.");
+            if (new[] { "TenantSellerProfiles", "Products", "ProductPrices" }.Contains(table, StringComparer.OrdinalIgnoreCase) && !(db.WritingProtectedAuthorization && data.CommandSource == CommandSource.SaveChanges)) throw new InvalidOperationException("Source DML must use tracked protected aggregate writes.");
             if (table.Equals("SalesInvoiceLines", StringComparison.OrdinalIgnoreCase) && Regex.IsMatch(sql[mutation.Index..], @"\b(SourceProductId|ProductSourceSnapshot)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
                 && !(db.WritingProtectedAuthorization && data.CommandSource == CommandSource.SaveChanges)) throw new InvalidOperationException("Product source metadata requires prepared tracked writes.");
             if (new[] { "UserTenants", "TenantPermissionOverrides", "Tenants" }.Contains(table, StringComparer.OrdinalIgnoreCase) && !(db.WritingProtectedAuthorization && data.CommandSource == CommandSource.SaveChanges))

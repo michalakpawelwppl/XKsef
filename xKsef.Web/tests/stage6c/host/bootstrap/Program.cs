@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using xKsef.Infrastructure.Persistence;
 using xKsef.Infrastructure.ReferenceData;
 
+if (args is [var owner, "--hold-seller-profile-lock", var resource, var gate]) { await SellerProfileLockHolder.RunAsync(owner, resource, gate); return; }
 var output = Path.GetFullPath(args.Single());
 Directory.CreateDirectory(output);
 var proofFile = Path.Combine(output, "database-created.json");
@@ -24,7 +25,7 @@ await using (var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>
     await db.Database.MigrateAsync();
     await new ReferenceCatalogPublisher(db).PublishAsync(BundledReferenceCatalog.Read());
     var migrations = (await db.Database.GetAppliedMigrationsAsync()).ToArray();
-    if (migrations.Length != 25) throw new InvalidOperationException("Expected the unchanged 25 migrations.");
+    if (migrations.Length != 26 || migrations[^1] != "20261230115702_AddTenantSellerProfiles") throw new InvalidOperationException("Expected the original 25 migrations and additive seller profile migration.");
     await File.WriteAllTextAsync(Path.Combine(output,"database-ready.json"), JsonSerializer.Serialize(new { database, migrations, syntheticOnly = true }));
 }
 Console.WriteLine(database);

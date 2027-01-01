@@ -26,6 +26,7 @@ public static class TenantAuthorizationTransactions
         public Dictionary<string, string> Locks { get; } = new(StringComparer.Ordinal);
         public HashSet<Guid> Headers { get; } = [];
         public Dictionary<Guid, string> Series { get; } = [];
+        public bool SellerProfilePhase { get; set; }
     }
 
     private static readonly ConditionalWeakTable<DbTransaction, State> Transactions = new();
@@ -159,6 +160,22 @@ public static class TenantAuthorizationTransactions
             return;
         }
         var parts = resource.Split(':');
+        if (parts.Length >= 2 && parts[0] == "xKsef" && parts[1] == "vat-settings" && Get(db).SellerProfilePhase)
+            throw new InvalidOperationException("VAT sources must be acquired before seller profile sources.");
+        if (parts.Length == 3 && parts[0] == "xKsef" && parts[1] == "seller-profile")
+        {
+            var profileTenant = Guid.ParseExact(parts[2], "N");
+            await EnsureAsync(db, profileTenant, false, ct);
+            var profileState = Get(db);
+            if (profileState.Locks.TryGetValue(resource, out var profileMode))
+            {
+                if (profileMode != mode) throw new InvalidOperationException("Seller profile lock conversion is not supported.");
+                await VerifyAsync(db, resource, mode, ct); return;
+            }
+            if (profileState.Level >= 7 || profileState.Declared && !profileState.Preparing)
+                throw new InvalidOperationException("Declare seller profile protection before DML and before completing the resource declaration.");
+            profileState.SellerProfilePhase = true; profileState.Locks.Add(resource, mode); return;
+        }
         if (parts.Length < 4 || parts[0] != "xKsef" || parts[1] is not ("operation" or "invoice" or "counter")) return;
         var tenant = Guid.ParseExact(parts[2], "N");
         await EnsureAsync(db, tenant, false, ct);
@@ -177,7 +194,7 @@ public static class TenantAuthorizationTransactions
 
     private static void Advance(State state, int level, string key)
     {
-        if (state.Declared && !state.Preparing || level < state.Level || level == state.Level && StringComparer.Ordinal.Compare(key, state.LastKey) < 0)
+        if (state.SellerProfilePhase || state.Declared && !state.Preparing || level < state.Level || level == state.Level && StringComparer.Ordinal.Compare(key, state.LastKey) < 0)
             throw new InvalidOperationException("Resource was not declared or violates the transaction-wide lock hierarchy.");
         state.Level = level; state.LastKey = key;
     }
@@ -232,6 +249,7 @@ public static class TenantAuthorizationTransactions
         foreach (var id in ids)
         {
             var key = $"xKsef:product:{tenant:N}:{id:N}";
+            if (state.SellerProfilePhase && !state.Locks.ContainsKey(key)) throw new InvalidOperationException("Product sources must be acquired before seller profile sources.");
             if (state.Locks.TryGetValue(key, out var mode) && mode != "Shared") throw new InvalidOperationException("Product source locks cannot convert lock modes.");
             if (record) state.Locks[key] = "Shared";
         }

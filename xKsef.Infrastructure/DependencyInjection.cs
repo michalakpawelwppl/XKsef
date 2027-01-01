@@ -132,6 +132,10 @@ public static class DependencyInjection
         services.AddScoped<ITenantPermissionService, TenantPermissionService>();
         services.AddScoped<ITenantPermissionOverrideReader, TenantPermissionOverrideReader>();
         services.AddScoped<ITenantPermissionAdministrationService, TenantPermissionAdministrationService>();
+        services.AddScoped<SellerProfileRepository>();
+        services.AddScoped<SellerProfileService>();
+        services.AddScoped<ISellerProfileService>(provider => provider.GetRequiredService<SellerProfileService>());
+        services.AddScoped<ISellerProfileSourceReader>(provider => provider.GetRequiredService<SellerProfileService>());
         services.AddScoped<xKsef.Application.InvoiceNumbering.IInvoiceNumberSeriesRepository, InvoiceNumberSeriesRepository>();
         services.AddScoped<xKsef.Application.InvoiceNumbering.IInvoiceNumberSeriesService, xKsef.Application.InvoiceNumbering.InvoiceNumberSeriesService>();
         services.AddScoped<xKsef.Application.InvoiceNumbering.IInvoiceNumberingRepository, InvoiceNumberingRepository>();

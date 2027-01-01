@@ -30,7 +30,7 @@ public sealed partial class BrowserAuthenticationTests
         Assert.Equal(count, response.Items.Count); Assert.All(response.Items, item => { Assert.Equal("Active", item.Status); Assert.True(item.Source!.Price.Value.HasEntry); });
         var rounds = Convert.ToInt64(statistics["ServerRoundtrips"]); Assert.InRange(rounds, 1, 100);
         var root = new DirectoryInfo(AppContext.BaseDirectory); while (root is not null && !File.Exists(Path.Combine(root.FullName, "xKsef.slnx"))) root = root.Parent;
-        Assert.NotNull(root); var directory = Path.Combine(root.FullName, "artifacts", "stage6d-implementation"); Directory.CreateDirectory(directory);
+        Assert.NotNull(root); var directory = xKsef.Tests.Infrastructure.TestEvidenceDirectory.For("stage6d-implementation");
         await File.WriteAllTextAsync(Path.Combine(directory, $"M01-sql-{count}.json"), JsonSerializer.Serialize(new { count, elapsedMs = clock.Elapsed.TotalMilliseconds, serverRoundtrips = rounds, bytesReceived = statistics["BytesReceived"], bytesSent = statistics["BytesSent"], scope = "Real SqlClient protocol including authorization and native locks, synthetic fixture of 1/200 products; separate browser catalog measurement covers 100000." }));
     }
 }

@@ -72,14 +72,14 @@ public sealed class ProductSourceSqlTests
     }
     private static string Artifacts
     {
-        get {var path=new DirectoryInfo(AppContext.BaseDirectory);while(path is not null&&!File.Exists(Path.Combine(path.FullName,"XKsef.slnx")))path=path.Parent;return Path.Combine(path!.FullName,"artifacts","stage6b-implementation");}
+        get => xKsef.Tests.Infrastructure.TestEvidenceDirectory.For("stage6b-implementation");
     }
     private sealed record ReactTransport(int RequestBytes,string Sha256,long NodeMaxRssBytes);
     private static async Task<ReactTransport> ReactBytes(object request,string profile)
     {
         var stem=Path.Combine(Artifacts,$"r05-react-{profile}-{Guid.NewGuid():N}");var input=stem+".input.json";var output=stem+".result.json";
         await File.WriteAllBytesAsync(input,JsonSerializer.SerializeToUtf8Bytes(request,new JsonSerializerOptions(JsonSerializerDefaults.Web)));
-        var start=new ProcessStartInfo("node"){RedirectStandardOutput=true,RedirectStandardError=true};foreach(var arg in new[]{"--experimental-strip-types",Path.Combine(Artifacts,"measure-react-transport.mjs"),input,output})start.ArgumentList.Add(arg);
+        var start=new ProcessStartInfo("node"){RedirectStandardOutput=true,RedirectStandardError=true};foreach(var arg in new[]{"--experimental-strip-types",Path.Combine(xKsef.Tests.Infrastructure.TestEvidenceDirectory.RepositoryRoot,"xKsef.Tests","Infrastructure","measure-react-transport.mjs"),input,output})start.ArgumentList.Add(arg);
         using var process=Process.Start(start)!;var stdout=process.StandardOutput.ReadToEndAsync();var stderr=process.StandardError.ReadToEndAsync();await process.WaitForExitAsync();await File.WriteAllTextAsync(stem+".node.log",await stdout+Environment.NewLine+await stderr);Assert.Equal(0,process.ExitCode);
         return JsonSerializer.Deserialize<ReactTransport>(await File.ReadAllTextAsync(output),new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
     }
@@ -225,11 +225,15 @@ public sealed class ProductSourceSqlTests
         await db.Database.ExecuteSqlInterpolatedAsync($"INSERT SalesInvoiceIdentities(TenantId,InvoiceId) VALUES({tenant.Id},{invoice}); INSERT SalesInvoices(Id,TenantId,DocumentStatus,Kind,Currency,VatMethod,GlobalDiscountBasis,PdfLanguage,CreatedAt,UpdatedAt,CreatedBy,UpdatedBy,Revision,CalculationVersion,CalculationComplete,GlobalDiscountAmount,IsKsefRequired,HasUncertainOutcome,ResultsBeforeGlobalDiscount) VALUES({invoice},{tenant.Id},0,0,'PLN',0,0,0,SYSDATETIMEOFFSET(),SYSDATETIMEOFFSET(),'actor','actor',1,'sales-v4',0,0,1,0,0); INSERT SalesInvoiceLines(Id,TenantId,SalesInvoiceId,Ordinal,Description,Unit,Quantity,UnitPrice,PriceBasis,TaxCode,GlobalDiscountAllocation,VatRoundingAdjustment) VALUES({line},{tenant.Id},{invoice},1,N'Historical','szt.',1.125,12.12345678,0,'23',0,0);");
         const string projection="SELECT i.Id,i.RowVersion,i.Revision,i.Currency,i.CalculationVersion,l.Id LineId,l.Description,l.Quantity,l.UnitPrice FROM SalesInvoices i JOIN SalesInvoiceLines l ON i.TenantId=l.TenantId AND i.Id=l.SalesInvoiceId FOR JSON PATH,INCLUDE_NULL_VALUES";
         async Task<string> Hash(){await using var sql=new SqlConnection(owned.InstanceConnectionString);await sql.OpenAsync();await using var command=new SqlCommand(projection,sql);return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes((string)(await command.ExecuteScalarAsync())!)));}
-        var before=await Hash();await migrator.MigrateAsync();Assert.Equal(before,await Hash());Assert.Equal(25,(await db.Database.GetAppliedMigrationsAsync()).Count());
+        var before=await Hash();await migrator.MigrateAsync();Assert.Equal(before,await Hash());Assert.Equal(26,(await db.Database.GetAppliedMigrationsAsync()).Count());
         await migrator.MigrateAsync(stage6a);Assert.Equal(before,await Hash());await migrator.MigrateAsync();Assert.False(db.Database.HasPendingModelChanges());
         // The guarded registry's public coordinator creates v4 operations in API tests; raw isolated SQL probes Down independently of live lines.
         await using(var sql=new SqlConnection(owned.InstanceConnectionString)){await sql.OpenAsync();await using var command=new SqlCommand("INSERT SalesInvoiceOperations(TenantId,OperationId,InvoiceId,Kind,InitiatorId,InitiatorName,CreatedAt,HashVersion,InputHash,Status,ResultCode) VALUES(@tenant,NEWID(),@invoice,0,'actor','actor',SYSDATETIMEOFFSET(),'sales-invoice/v4',CONVERT(binary(32),0),0,'Pending'); DELETE FROM SalesInvoices WHERE Id=@invoice;",sql);command.Parameters.AddWithValue("@tenant",tenant.Id);command.Parameters.AddWithValue("@invoice",invoice);await command.ExecuteNonQueryAsync();}
         var error=await Assert.ThrowsAsync<SqlException>(()=>migrator.MigrateAsync(stage6a));Assert.Equal(51161,error.Number);Assert.Equal(25,(await db.Database.GetAppliedMigrationsAsync()).Count());
+        // EF commits each successful Down separately: empty M7-A was removed before the older 6B guard refused.
+        Assert.Equal(1,await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS Value FROM SalesInvoiceOperations WHERE TenantId={tenant.Id}").SingleAsync());
+        await migrator.MigrateAsync();Assert.Equal(26,(await db.Database.GetAppliedMigrationsAsync()).Count());
+        Assert.Equal(1,await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS Value FROM SalesInvoiceOperations WHERE TenantId={tenant.Id}").SingleAsync());
     }
     [Fact] public async Task ProductSources6BMetadataGuardCompositeFkIsJsonAndDeletedDraftDownProtection()
     {

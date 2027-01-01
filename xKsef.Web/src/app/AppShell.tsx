@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { useSession } from '../platform/session/SessionProvider';
 const futureModules = ['Banki i rozrachunki', 'Księgowość', 'Podatki', 'Środki trwałe', 'Kadry i płace', 'Administracja'];
-const settingsCategories = [{ label: 'VAT', path: '/app/settings/vat' }];
+const settingsCategories = [{ label: 'VAT', path: '/app/settings/vat' }, { label: 'Profil sprzedawcy', path: '/app/settings/seller-profile' }];
 export function AppShell() {
   const [handelExpanded, setHandelExpanded] = useState(false);
   const [kartotekiExpanded, setKartotekiExpanded] = useState(false);

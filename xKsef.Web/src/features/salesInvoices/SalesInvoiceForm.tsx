@@ -140,7 +140,7 @@ const issues = [
   const buyerChanged = linked && JSON.stringify(partyFromContractor(linked).address) !== JSON.stringify(buyer?.address) || linked && (linked.fullName !== buyer?.name || partyFromContractor(linked).identifier !== buyer?.identifier);
   return <main ref={form} className="sales-form">
     <header className="sales-form-heading"><h1>{invoice ? 'Faktura sprzedaży' : 'Nowa faktura sprzedaży'}</h1></header>
-    <SellerSummary seller={d.seller} />
+    <SellerSummary seller={d.seller} sourceMissing={options?.sellerSource?.status === 'Missing'} />
     {sellerChanged && <p>Snapshot różni się od bieżących danych firmy. <button disabled={!editable} onClick={() => patch({ seller: options.seller })}>Odśwież dane sprzedawcy</button></p>}
     {error && <p className="error-message" role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}{warning && <p className="error-message" role="alert">{warning}</p>}
     {!editable && <p>Dokument tylko do odczytu. Wyniki pochodzą z zapisanego dokumentu ({invoice?.calculationVersion}).</p>}

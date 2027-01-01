@@ -24,7 +24,7 @@ internal static class SqliteTestSchema
         connection.CreateFunction<string?, string?, string?>("TRY_CONVERT", TryConvert, isDeterministic: true);
 
         // Preserve every table, index, FK and CHECK. Adapt only SQL Server-specific SQLite syntax.
-        var schema = AdaptCheckSql(context.Database.GenerateCreateScript()).Replace("varbinary(max)", "BLOB", StringComparison.Ordinal);
+        var schema = AdaptCheckSql(context.Database.GenerateCreateScript()).Replace("varbinary(max)", "BLOB", StringComparison.Ordinal).Replace("nvarchar(max)", "TEXT", StringComparison.Ordinal);
         schema = Regex.Replace(schema, @"(\bDEFAULT\s*\(?\s*)N(?=')", "$1", RegexOptions.CultureInvariant);
         await using var command = connection.CreateCommand();
         command.CommandText = "PRAGMA foreign_keys = ON;\n" + schema;
@@ -34,7 +34,8 @@ internal static class SqliteTestSchema
 
     // SQLite treats SQL Server's unquoted type argument as a column. Preserve the CHECK,
     // quoting only the type token so the local scalar function can evaluate it.
-    internal static string AdaptCheckSql(string sql) => sql.Replace("TRY_CONVERT(uniqueidentifier,", "TRY_CONVERT('uniqueidentifier',", StringComparison.Ordinal);
+    internal static string AdaptCheckSql(string sql) => sql.Replace("TRY_CONVERT(uniqueidentifier,", "TRY_CONVERT('uniqueidentifier',", StringComparison.Ordinal)
+        .Replace("LEFT(LTRIM([Data]),1)", "substr(ltrim([Data]),1,1)", StringComparison.Ordinal);
 
     private static string? JsonValue(string? value, string? path)
     {

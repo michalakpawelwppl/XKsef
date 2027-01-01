@@ -7,7 +7,7 @@ using xKsef.Application.InvoiceNumbering;
 
 namespace xKsef.Application.SalesInvoices;
 
-public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITenantService tenants, IContractorService contractors, SalesInvoiceCalculator calculator, TimeProvider clock, SalesInvoiceIssuanceValidator issuanceValidator, ITenantPermissionService permissions, IInvoiceNumberSeriesRepository numberSeries, ISalesInvoiceApprovalSnapshotWriter snapshots, xKsef.Application.ReferenceData.IVatSettingsService references, ISalesInvoiceProductSources? productSources = null) : ISalesInvoiceService
+public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITenantService tenants, IContractorService contractors, SalesInvoiceCalculator calculator, TimeProvider clock, SalesInvoiceIssuanceValidator issuanceValidator, ITenantPermissionService permissions, IInvoiceNumberSeriesRepository numberSeries, ISalesInvoiceApprovalSnapshotWriter snapshots, xKsef.Application.ReferenceData.IVatSettingsService references, ISalesInvoiceProductSources? productSources = null, ISellerProfileSourceReader? sellerProfiles = null) : ISalesInvoiceService
 {
     public async Task<InvoiceCalculationResult> PreviewAsync(Guid tenantId, string userId, SalesInvoiceDraft draft, CancellationToken cancellationToken)
     {
@@ -24,11 +24,14 @@ public sealed class SalesInvoiceService(ISalesInvoiceRepository repository, ITen
         var rights = await permissions.GetPermissionsAsync(userId, tenantId, ct);
         var settings = await references.ReadAsync(tenantId, userId, ct);
         var seller = await tenants.GetTaxEntityAsync(tenantId, ct) ?? throw new KeyNotFoundException();
+        var source = sellerProfiles is null ? new xKsef.Contracts.Tenants.SellerProfileSourceDto("Missing", null, null, seller.Nip) : await sellerProfiles.ReadSourceAsync(tenantId, userId, ct);
+        static InvoiceAddress? Address(xKsef.Contracts.Tenants.SellerProfileAddressDto? a) => a is null ? null : new(a.CountryCode, a.Line1!, a.Line2, a.Gln);
+        var sellerData = new SalesInvoicePartyData { Name = source.Data?.Name, Identifier = source.Nip, Address = Address(source.Data?.Address), CorrespondenceAddress = Address(source.Data?.CorrespondenceAddress), Contacts = source.Data?.Contacts.Select(x => new InvoiceContact(x.Email, x.Phone)).ToArray() ?? [], Eori = source.Data?.Eori };
         var available = (await numberSeries.ListAsync(tenantId, ct)).Where(x => x.IsActive).Select(x => new xKsef.Contracts.SalesInvoices.SalesInvoiceFormSeriesDto(x.Id, x.Configuration.Name, x.Defaults.Any(d => d.InvoiceKind == SalesInvoiceKind.Vat))).ToArray();
         await AuthorizeAsync(tenantId, userId, TenantPermissions.SalesInvoicesRead, ct);
-        return new(SalesInvoiceContractMapper.ToDataDto(new() { Seller = new() { Name = seller.Name, Identifier = seller.Nip } }).Seller!, available,
+        return new(SalesInvoiceContractMapper.ToDataDto(new() { Seller = sellerData }).Seller!, available,
             settings.Catalog.Currencies.Where(c => c.IsActive && c.MinorUnits == 2 && c.Fa3Allowed && c.SalesV4Supported).OrderBy(c => c.Code == "PLN" ? 0 : 1).ThenBy(c => c.Code, StringComparer.Ordinal).Select(c => c.Code).ToArray(), settings.EffectiveCodes,
-            [new("create", rights.GetValueOrDefault(TenantPermissions.SalesInvoicesEditDraft), [])], settings.DefaultCode, settings.DefaultOrigin, settings.Catalog, settings.DefaultExemption);
+            [new("create", rights.GetValueOrDefault(TenantPermissions.SalesInvoicesEditDraft), [])], settings.DefaultCode, settings.DefaultOrigin, settings.Catalog, settings.DefaultExemption, source);
     }
     public async Task<PriceConversionResult> ConvertPriceAsync(Guid tenantId, string userId, SalesInvoiceDraft draft, Guid lineId, PriceBasis target, CancellationToken cancellationToken = default)
     {

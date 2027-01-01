@@ -23,7 +23,7 @@ for (const width of [1600, 800]) {
     await expect(toggle).toHaveAttribute('aria-expanded', 'false'); await expect(toggle).toHaveAttribute('aria-controls', 'settings-submenu');
     await toggle.click(); await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     const category = page.locator('#settings-submenu').getByRole('link', { name: 'VAT', exact: true });
-    await expect(page.locator('#settings-submenu').getByRole('link')).toHaveCount(1); await expect(category).toBeVisible(); await expect(category).toHaveAttribute('href', '/app/settings/vat');
+    await expect(page.locator('#settings-submenu').getByRole('link')).toHaveCount(2); await expect(category).toBeVisible(); await expect(category).toHaveAttribute('href', '/app/settings/vat');
     await category.click(); await expect(page).toHaveURL(/\/app\/settings\/vat$/);
     await expect(page.getByRole('heading', { name: 'Ustawienia VAT', exact: true })).toBeVisible();
     await expect(page.getByLabel('Ustawienia VAT firmy', { exact: true }).locator('tbody tr')).toHaveCount(14);

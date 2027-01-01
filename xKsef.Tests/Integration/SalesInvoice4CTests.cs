@@ -75,10 +75,13 @@ public sealed partial class BrowserAuthenticationTests
     public async Task Stage4CFormOptionsDoesNotRequireSeriesAdministration()
     {
         await using var f = await Fixture.CreateAsync(); var (tenant, browser, series) = await NumberingScenarioAsync(f);
+        using var profile = await browser.SendAsync(HttpMethod.Put, "/api/tenant/seller-profile", new { expectedVersion = (string?)null, data = new { name = "Seller without series administration" } }, tenantId: tenant);
+        Assert.Equal(HttpStatusCode.OK, profile.StatusCode);
         await OverrideAsync(f, tenant, TenantPermissions.InvoiceNumberSeriesManage, "Deny");
         using var response = await browser.SendAsync(HttpMethod.Get, "/api/sales-invoices/form-options", tenantId: tenant);
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync()); var options = (await response.Content.ReadFromJsonAsync<SalesInvoiceFormOptionsDto>())!;
         Assert.Contains(options.Series, x => x.Id == series.Id); Assert.Equal(135, options.Currencies.Count); Assert.NotNull(options.Seller.Name);
+        Assert.Equal("Seller without series administration", options.Seller.Name); Assert.Equal("Present", options.SellerSource!.Status);
         using var administration = await browser.SendAsync(HttpMethod.Get, "/api/invoice-number-series", tenantId: tenant); Assert.Equal(HttpStatusCode.Forbidden, administration.StatusCode);
     }
 }

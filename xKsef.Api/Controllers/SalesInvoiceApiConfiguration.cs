@@ -13,13 +13,14 @@ public static class SalesInvoiceApiConfiguration
     }
     public static IMvcBuilder AddSalesInvoiceApi(this IMvcBuilder builder)
     {
+        builder.Services.AddExceptionHandler<xKsef.Api.ExceptionHandlers.SellerProfileExceptionHandler>();
         builder.Services.Configure<ApiBehaviorOptions>(options =>
         {
             var previous = options.InvalidModelStateResponseFactory;
             options.InvalidModelStateResponseFactory = context =>
             {
                 var path = context.HttpContext.Request.Path;
-                if (!Handles(path)) return previous(context);
+                if (!Handles(path) && !xKsef.Api.ExceptionHandlers.SellerProfileExceptionHandler.Handles(path)) return previous(context);
                 var problem = new ValidationProblemDetails(context.ModelState) { Status = 400, Title = "Invalid request." };
                 problem.Extensions["code"] = "InvalidRequest"; problem.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
                 return new BadRequestObjectResult(problem) { ContentTypes = { "application/problem+json" } };

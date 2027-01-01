@@ -32,6 +32,7 @@ public sealed partial class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<UserTenant> UserTenants => Set<UserTenant>();
     public DbSet<TaxEntity> TaxEntities => Set<TaxEntity>();
+    public DbSet<TenantSellerProfile> TenantSellerProfiles => Set<TenantSellerProfile>();
     public DbSet<KsefCredential> KsefCredentials => Set<KsefCredential>();
 
     public DbSet<KsefAuthenticationContext> KsefAuthenticationContexts => Set<KsefAuthenticationContext>();
@@ -46,6 +47,7 @@ public sealed partial class AppDbContext : IdentityDbContext<ApplicationUser>
 
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
+        await SellerProfileTransactions.GuardWriteAsync(this, cancellationToken);
         await ProductWriteGuard.ValidateAsync(this, cancellationToken);
         GuardBusinessHistory();
         GuardSalesInvoiceOperations();
